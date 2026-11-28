@@ -21,7 +21,7 @@ export function RegisterForm({ onRegistered }: Props) {
     event.preventDefault();
     const parsed = registerSchema.safeParse({ email, password });
     if (!parsed.success) {
-      setValidationError(parsed.error.issues[0]?.message ?? "Invalid input");
+      setValidationError(parsed.error.issues[0].message);
       return;
     }
     setValidationError(null);

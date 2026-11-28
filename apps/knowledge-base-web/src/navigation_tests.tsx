@@ -1,0 +1,38 @@
+import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import { renderAtPath } from "../tests/support/memory_app";
+
+afterEach(() => {
+  cleanup();
+});
+
+describe("navigation links", () => {
+  // @scenario specs/apps/knowledge-base/web/behaviours/home.feature: The navigation links reach the home, register and log in pages
+  it("the Home link reaches the home page", async () => {
+    await renderAtPath("/login");
+
+    fireEvent.click(screen.getByRole("link", { name: "Home" }));
+
+    expect(await screen.findByText("You are not signed in.")).toBeTruthy();
+  });
+
+  // @scenario specs/apps/knowledge-base/web/behaviours/home.feature: The navigation links reach the home, register and log in pages
+  it("the Register link reaches the register page", async () => {
+    await renderAtPath("/");
+
+    fireEvent.click(screen.getByRole("link", { name: "Register" }));
+
+    expect(await screen.findByLabelText("Email")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Register" })).toBeTruthy();
+  });
+
+  // @scenario specs/apps/knowledge-base/web/behaviours/home.feature: The navigation links reach the home, register and log in pages
+  it("the Log in link reaches the log in page", async () => {
+    await renderAtPath("/");
+
+    fireEvent.click(screen.getByRole("link", { name: "Log in" }));
+
+    expect(await screen.findByLabelText("Email")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Log in" })).toBeTruthy();
+  });
+});

@@ -15,14 +15,17 @@
     "lint": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "npx biome lint .",
+        "command": "npx biome lint --error-on-warnings .",
         "cwd": "apps/knowledge-base-web-e2e"
       }
     },
     "test:e2e": {
       "executor": "nx:run-commands",
       "dependsOn": [
-        { "target": "db:migrate", "projects": ["knowledge-base-be"] }
+        {
+          "target": "db:migrate",
+          "projects": ["knowledge-base-be"]
+        }
       ],
       "options": {
         "command": "npx playwright test",

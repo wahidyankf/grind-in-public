@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { RegisterForm } from "./register_form";
+import { stubFetchJson } from "../tests/support/fetch_double";
 
 afterEach(() => {
   cleanup();
@@ -31,30 +32,32 @@ function fill(email: string, password: string) {
 }
 
 describe("RegisterForm", () => {
-  it("shows a validation error and does not call the API for a bad email", () => {
-    const fetchMock = vi.fn();
-    vi.stubGlobal("fetch", fetchMock);
-    renderForm();
+  // @scenario specs/apps/knowledge-base/web/behaviours/register.feature: An invalid email or a password outside 8 to 64 characters shows a validation error and sends no request
+  it.each([
+    ["not-an-email", "correct horse battery", "Enter a valid email"],
+    ["user@example.com", "abcdefg", "Password must be at least 8 characters"],
+    [
+      "user@example.com",
+      "a".repeat(65),
+      "Password must be at most 64 characters",
+    ],
+  ])(
+    "shows '%s' and '%s' as a validation error without calling the API",
+    (email, password, message) => {
+      const fetchMock = vi.fn();
+      vi.stubGlobal("fetch", fetchMock);
+      renderForm();
 
-    fill("not-an-email", "correct horse");
+      fill(email, password);
 
-    expect(screen.getByRole("alert").textContent).toBe("Enter a valid email");
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
+      expect(screen.getByRole("alert").textContent).toBe(message);
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
 
+  // @scenario specs/apps/knowledge-base/web/behaviours/register.feature: A server rejection of the registration shows the server message
   it("shows the server message when the email is taken", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(
-        new Response(
-          JSON.stringify({ message: "Email is already registered" }),
-          {
-            status: 409,
-            headers: { "Content-Type": "application/json" },
-          },
-        ),
-      ),
-    );
+    stubFetchJson(409, { message: "Email is already registered" });
     renderForm();
 
     fill("user@example.com", "correct horse");
@@ -64,16 +67,22 @@ describe("RegisterForm", () => {
     );
   });
 
-  it("calls onRegistered after a successful register", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(
-        new Response(JSON.stringify({ id: "1", email: "user@example.com" }), {
-          status: 201,
-          headers: { "Content-Type": "application/json" },
-        }),
-      ),
+  // @scenario specs/apps/knowledge-base/web/behaviours/register.feature: A server rejection of the registration shows the server message
+  it("shows the server message when the password is refused", async () => {
+    stubFetchJson(422, {
+      message: "Password must be 8 to 64 characters and not a common password",
+    });
+    renderForm();
+
+    fill("grace@example.com", "password");
+
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "Password must be 8 to 64 characters and not a common password",
     );
+  });
+
+  it("calls onRegistered after a successful register", async () => {
+    stubFetchJson(201, { id: "1", email: "user@example.com" });
     const onRegistered = renderForm();
 
     fill("user@example.com", "correct horse");

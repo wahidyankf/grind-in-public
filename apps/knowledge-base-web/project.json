@@ -3,6 +3,7 @@
   "name": "knowledge-base-web",
   "projectType": "application",
   "sourceRoot": "apps/knowledge-base-web",
+  "implicitDependencies": ["knowledge-base-be"],
   "targets": {
     "dev": {
       "executor": "nx:run-commands",
@@ -44,7 +45,7 @@
     "test:unit": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "npx vitest run",
+        "command": "npx vitest run --coverage",
         "cwd": "apps/knowledge-base-web"
       }
     },
@@ -55,13 +56,28 @@
         "cwd": "apps/knowledge-base-web"
       }
     },
+    "test:integration": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx vitest run --config vitest.integration.config.mts",
+        "cwd": "apps/knowledge-base-web"
+      }
+    },
+    "test:behaviour:coverage": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "./rhino behaviour coverage validate",
+        "cwd": "."
+      }
+    },
     "test:quick": {
       "executor": "nx:run-commands",
       "options": {
         "commands": [
           "npx nx typecheck knowledge-base-web",
           "npx nx lint knowledge-base-web",
-          "npx nx test:unit knowledge-base-web"
+          "npx nx test:unit knowledge-base-web",
+          "npx nx test:behaviour:coverage knowledge-base-web"
         ],
         "cwd": ".",
         "parallel": false
