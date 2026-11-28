@@ -1,11 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
-import { DEFAULT_DATABASE_URL } from "./config.js";
-import { createPool } from "./db.js";
-import { createSqlAuthStore } from "./sql_store.js";
+import { createSqlAuthStore } from "../../src/sql_store.js";
+import { openPool } from "./support.js";
 
-// Needs Postgres from compose.knowledge-base.yaml with migrations applied (npx nx db:migrate knowledge-base-be).
-const pool = createPool(process.env.DATABASE_URL ?? DEFAULT_DATABASE_URL);
+// Needs Postgres with migrations applied (npx nx run knowledge-base-be:db:migrate).
+const pool = openPool();
 const store = createSqlAuthStore(pool);
 
 afterAll(async () => {

@@ -5,17 +5,22 @@ export type Config = {
   port: number;
 };
 
+export type Environment = Record<string, string | undefined>;
+
 // Matches the defaults in compose.knowledge-base.yaml, so db:up works without setup.
 export const DEFAULT_DATABASE_URL =
   "postgresql://knowledge_base_be:knowledge_base_be@localhost:5232/knowledge_base_be";
 
 // Development only. Production must set JWT_SECRET.
-const DEV_JWT_SECRET = "development-only-secret-do-not-use-in-production";
+export const DEVELOPMENT_JWT_SECRET =
+  "development-only-secret-do-not-use-in-production";
 const MIN_PRODUCTION_SECRET_LENGTH = 32;
 
-export function buildConfig(env: NodeJS.ProcessEnv): Config {
+// Reads settings from the environment it is given, so no code reads process.env at import time.
+export function buildConfig(env: Environment): Config {
   const isProduction = env.NODE_ENV === "production";
-  const jwtSecret = env.JWT_SECRET ?? (isProduction ? "" : DEV_JWT_SECRET);
+  const jwtSecret =
+    env.JWT_SECRET ?? (isProduction ? "" : DEVELOPMENT_JWT_SECRET);
   // Fail at startup, not on the first login, when production has a weak secret.
   if (isProduction && jwtSecret.length < MIN_PRODUCTION_SECRET_LENGTH) {
     throw new Error(
@@ -34,6 +39,14 @@ export function buildConfig(env: NodeJS.ProcessEnv): Config {
   };
 }
 
+// Returns the database address without its user name and password, so startup can log it safely.
+export function redactDatabaseUrl(databaseUrl: string): string {
+  const url = new URL(databaseUrl);
+  url.username = "";
+  url.password = "";
+  return url.toString();
+}
+
 function parsePositiveInteger(
   name: string,
   value: string | undefined,
@@ -48,6 +61,3 @@ function parsePositiveInteger(
   }
   return parsed;
 }
-
-// Built once at import time, so the rest of the app reads a single object.
-export const config = buildConfig(process.env);

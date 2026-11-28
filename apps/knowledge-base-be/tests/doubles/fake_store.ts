@@ -1,15 +1,17 @@
 import { randomUUID } from "node:crypto";
-import type { AuthStore, StoredUser } from "./store.js";
+import type { AuthStore, StoredUser } from "../../src/store.js";
 
-// In-memory store for unit tests. It keeps no data between runs.
-export function createFakeAuthStore(): AuthStore {
+// In-memory store for unit tests. It keeps no data between runs. Unit tests pass newId so ids are fixed.
+export function createFakeAuthStore(
+  newId: () => string = randomUUID,
+): AuthStore {
   const usersByEmail = new Map<string, StoredUser>();
   return {
     async createUser({ email, passwordHash }) {
       if (usersByEmail.has(email)) {
         return null;
       }
-      const user: StoredUser = { id: randomUUID(), email, passwordHash };
+      const user: StoredUser = { id: newId(), email, passwordHash };
       usersByEmail.set(email, user);
       return { id: user.id, email: user.email };
     },

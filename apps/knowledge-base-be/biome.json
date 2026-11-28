@@ -1,5 +1,57 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
   "root": false,
-  "extends": "//"
+  "extends": "//",
+  "overrides": [
+    {
+      "includes": ["src/**/*_tests.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "node:fs": "Unit tests are hermetic. Use a test double for this instead.",
+                  "fs": "Unit tests are hermetic. Use a test double for this instead.",
+                  "node:fs/promises": "Unit tests are hermetic. Use a test double for this instead.",
+                  "fs/promises": "Unit tests are hermetic. Use a test double for this instead.",
+                  "node:child_process": "Unit tests are hermetic. Use a test double for this instead.",
+                  "child_process": "Unit tests are hermetic. Use a test double for this instead.",
+                  "node:net": "Unit tests are hermetic. Use a test double for this instead.",
+                  "net": "Unit tests are hermetic. Use a test double for this instead.",
+                  "node:http": "Unit tests are hermetic. Use a test double for this instead.",
+                  "http": "Unit tests are hermetic. Use a test double for this instead.",
+                  "node:https": "Unit tests are hermetic. Use a test double for this instead.",
+                  "https": "Unit tests are hermetic. Use a test double for this instead.",
+                  "node:crypto": "Unit tests are hermetic. Use a test double for this instead.",
+                  "crypto": "Unit tests are hermetic. Use a test double for this instead.",
+                  "node:os": "Unit tests are hermetic. Use a test double for this instead.",
+                  "os": "Unit tests are hermetic. Use a test double for this instead.",
+                  "node:dns": "Unit tests are hermetic. Use a test double for this instead.",
+                  "dns": "Unit tests are hermetic. Use a test double for this instead.",
+                  "node:timers": "Unit tests are hermetic. Use a test double for this instead.",
+                  "timers": "Unit tests are hermetic. Use a test double for this instead.",
+                  "node:timers/promises": "Unit tests are hermetic. Use a test double for this instead.",
+                  "timers/promises": "Unit tests are hermetic. Use a test double for this instead."
+                }
+              }
+            },
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "fetch": "Unit tests are hermetic. Use a test double for this instead.",
+                  "process": "Unit tests are hermetic. Use a test double for this instead.",
+                  "setTimeout": "Unit tests are hermetic. Use a test double for this instead.",
+                  "setInterval": "Unit tests are hermetic. Use a test double for this instead.",
+                  "XMLHttpRequest": "Unit tests are hermetic. Use a test double for this instead."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

@@ -12,5 +12,5 @@
     "noImplicitAny": true,
     "types": ["node"]
   },
-  "include": ["src/**/*.ts", "*.ts", "*.mts"]
+  "include": ["src/**/*.ts", "tests/**/*.ts", "*.ts", "*.mts"]
 }

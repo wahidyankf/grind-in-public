@@ -8,6 +8,7 @@ import {
   login,
   register,
 } from "./auth.js";
+import { currentSeconds } from "./clock.js";
 import type { Config } from "./config.js";
 import type { AuthStore } from "./store.js";
 
@@ -50,6 +51,7 @@ export function registerRoutes(
         config,
         body.data.email,
         body.data.password,
+        currentSeconds(),
       );
       return reply.code(200).send(session);
     } catch (error) {

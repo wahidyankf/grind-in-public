@@ -1,24 +1,34 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_DATABASE_URL, buildConfig } from "./config.js";
+import {
+  DEFAULT_DATABASE_URL,
+  DEVELOPMENT_JWT_SECRET,
+  buildConfig,
+  redactDatabaseUrl,
+} from "./config.js";
 
 const LONG_SECRET = "s".repeat(32);
 
 describe("buildConfig", () => {
+  // @scenario specs/apps/knowledge-base/be/behaviours/configuration.feature: Startup settings default to local values and are read from the environment
   it("uses local defaults when no env is set", () => {
-    const config = buildConfig({});
-    expect(config.databaseUrl).toBe(DEFAULT_DATABASE_URL);
-    expect(config.port).toBe(8200);
-    expect(config.accessTokenTtlSeconds).toBe(900);
+    expect(buildConfig({})).toEqual({
+      databaseUrl: DEFAULT_DATABASE_URL,
+      jwtSecret: DEVELOPMENT_JWT_SECRET,
+      accessTokenTtlSeconds: 900,
+      port: 8200,
+    });
   });
 
+  // @scenario specs/apps/knowledge-base/be/behaviours/configuration.feature: Startup settings default to local values and are read from the environment
   it("reads values from env", () => {
-    const config = buildConfig({
-      DATABASE_URL: "postgresql://example/db",
-      JWT_SECRET: LONG_SECRET,
-      PORT: "9000",
-      ACCESS_TOKEN_TTL_SECONDS: "60",
-    });
-    expect(config).toEqual({
+    expect(
+      buildConfig({
+        DATABASE_URL: "postgresql://example/db",
+        JWT_SECRET: LONG_SECRET,
+        PORT: "9000",
+        ACCESS_TOKEN_TTL_SECONDS: "60",
+      }),
+    ).toEqual({
       databaseUrl: "postgresql://example/db",
       jwtSecret: LONG_SECRET,
       accessTokenTtlSeconds: 60,
@@ -26,23 +36,40 @@ describe("buildConfig", () => {
     });
   });
 
-  it("rejects a non-integer PORT", () => {
-    expect(() => buildConfig({ PORT: "abc" })).toThrow("PORT");
-  });
-
-  it("rejects a zero token lifetime", () => {
-    expect(() => buildConfig({ ACCESS_TOKEN_TTL_SECONDS: "0" })).toThrow(
-      "ACCESS_TOKEN_TTL_SECONDS",
+  // @scenario specs/apps/knowledge-base/be/behaviours/configuration.feature: A non-integer or non-positive PORT or token lifetime stops startup with an error
+  it.each([
+    ["PORT", "abc"],
+    ["PORT", "0"],
+    ["ACCESS_TOKEN_TTL_SECONDS", "0"],
+    ["ACCESS_TOKEN_TTL_SECONDS", "1.5"],
+  ])("rejects %s set to %s", (variable, value) => {
+    expect(() => buildConfig({ [variable]: value })).toThrow(
+      `${variable} must be a positive integer`,
     );
   });
 
-  it("rejects a missing JWT_SECRET in production", () => {
-    expect(() => buildConfig({ NODE_ENV: "production" })).toThrow("JWT_SECRET");
+  // @scenario specs/apps/knowledge-base/be/behaviours/configuration.feature: Production refuses to start without a JWT_SECRET of at least 32 characters
+  it.each([
+    ["JWT_SECRET is not set", undefined],
+    ["JWT_SECRET is 31 characters long", "s".repeat(31)],
+  ])("refuses production when %s", (_label, secret) => {
+    expect(() =>
+      buildConfig({ NODE_ENV: "production", JWT_SECRET: secret }),
+    ).toThrow("JWT_SECRET must be at least 32 characters in production");
   });
 
-  it("rejects a short JWT_SECRET in production", () => {
-    expect(() =>
-      buildConfig({ NODE_ENV: "production", JWT_SECRET: "short" }),
-    ).toThrow("JWT_SECRET");
+  it("accepts a production secret of 32 characters", () => {
+    expect(
+      buildConfig({ NODE_ENV: "production", JWT_SECRET: LONG_SECRET })
+        .jwtSecret,
+    ).toBe(LONG_SECRET);
+  });
+});
+
+describe("redactDatabaseUrl", () => {
+  it("removes the user name and password", () => {
+    expect(redactDatabaseUrl(DEFAULT_DATABASE_URL)).toBe(
+      "postgresql://localhost:5232/knowledge_base_be",
+    );
   });
 });

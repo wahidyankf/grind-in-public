@@ -61,6 +61,7 @@ export async function login(
   config: Pick<Config, "jwtSecret" | "accessTokenTtlSeconds">,
   rawEmail: string,
   password: string,
+  nowSeconds: number,
 ): Promise<LoginResult> {
   const email = rawEmail.trim().toLowerCase();
   const user = await store.findUserByEmail(email);
@@ -73,6 +74,7 @@ export async function login(
     user.id,
     config.jwtSecret,
     config.accessTokenTtlSeconds,
+    nowSeconds,
   );
   return {
     accessToken,
