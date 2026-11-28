@@ -485,6 +485,23 @@ jobs:
             --entry integration-edutech-be \
             --base "${BASE_SHA}" --head "${HEAD_SHA}"
 
+      # RHINO discards a failing child's output, so the registry runs this suite through
+      # scripts/tee-output.sh, which keeps the whole log. A failing run shows its end here
+      # and uploads the file.
+      - name: Show the end of the output
+        if: failure()
+        run: |
+          tail -n 120 local-tmp/gate-logs/integration-edutech-be.log || true
+
+      - name: Keep the output
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: integration-edutech-be-output
+          path: local-tmp/gate-logs/integration-edutech-be.log
+          retention-days: 7
+          if-no-files-found: warn
+
   integration-edutech-web:
     name: integration-edutech-web
     runs-on: ubuntu-24.04
@@ -523,6 +540,23 @@ jobs:
           ./rhino gate run --surface pull-request \
             --entry integration-edutech-web \
             --base "${BASE_SHA}" --head "${HEAD_SHA}"
+
+      # RHINO discards a failing child's output, so the registry runs this suite through
+      # scripts/tee-output.sh, which keeps the whole log. A failing run shows its end here
+      # and uploads the file.
+      - name: Show the end of the output
+        if: failure()
+        run: |
+          tail -n 120 local-tmp/gate-logs/integration-edutech-web.log || true
+
+      - name: Keep the output
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: integration-edutech-web-output
+          path: local-tmp/gate-logs/integration-edutech-web.log
+          retention-days: 7
+          if-no-files-found: warn
 
   integration-knowledge-base-be:
     name: integration-knowledge-base-be
@@ -563,6 +597,23 @@ jobs:
             --entry integration-knowledge-base-be \
             --base "${BASE_SHA}" --head "${HEAD_SHA}"
 
+      # RHINO discards a failing child's output, so the registry runs this suite through
+      # scripts/tee-output.sh, which keeps the whole log. A failing run shows its end here
+      # and uploads the file.
+      - name: Show the end of the output
+        if: failure()
+        run: |
+          tail -n 120 local-tmp/gate-logs/integration-knowledge-base-be.log || true
+
+      - name: Keep the output
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: integration-knowledge-base-be-output
+          path: local-tmp/gate-logs/integration-knowledge-base-be.log
+          retention-days: 7
+          if-no-files-found: warn
+
   integration-knowledge-base-web:
     name: integration-knowledge-base-web
     runs-on: ubuntu-24.04
@@ -601,6 +652,23 @@ jobs:
           ./rhino gate run --surface pull-request \
             --entry integration-knowledge-base-web \
             --base "${BASE_SHA}" --head "${HEAD_SHA}"
+
+      # RHINO discards a failing child's output, so the registry runs this suite through
+      # scripts/tee-output.sh, which keeps the whole log. A failing run shows its end here
+      # and uploads the file.
+      - name: Show the end of the output
+        if: failure()
+        run: |
+          tail -n 120 local-tmp/gate-logs/integration-knowledge-base-web.log || true
+
+      - name: Keep the output
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: integration-knowledge-base-web-output
+          path: local-tmp/gate-logs/integration-knowledge-base-web.log
+          retention-days: 7
+          if-no-files-found: warn
 
   quality-gate:
     name: quality-gate

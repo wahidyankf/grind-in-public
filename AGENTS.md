@@ -186,6 +186,9 @@ before it succeeds. The pull-request entries run in these jobs:
 - `verify-clean`: format-staged, then a failure if the replay changed any file.
 - `quick-<project>` and `integration-<project>`: one job for each quick and integration entry.
 
+Each integration job runs its suite through `scripts/tee-output.sh`, which keeps the full output in
+`local-tmp/gate-logs/`, and a failing job prints the end of that log and uploads it.
+
 The scheduled surface runs the three end-to-end entries in `.github/workflows/main-test.yml`: on each push to `main`,
 once a day, and on manual dispatch.
 

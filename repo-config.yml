@@ -406,52 +406,72 @@ gates:
     - id: integration-edutech-be
       type: check
       command:
-        executable: npm
+        executable: bash
         args:
+          - { literal: scripts/tee-output.sh }
+          - { literal: local-tmp/gate-logs/integration-edutech-be.log }
+          - { literal: -- }
+          - { literal: npm }
           - { literal: exec }
           - { literal: -- }
           - { literal: nx }
           - { literal: run }
           - { literal: edutech-be:test:integration }
+          - { literal: --output-style=static }
       run-on:
         pull-request:
           reason: "C17: runs on every pull request."
     - id: integration-edutech-web
       type: check
       command:
-        executable: npm
+        executable: bash
         args:
+          - { literal: scripts/tee-output.sh }
+          - { literal: local-tmp/gate-logs/integration-edutech-web.log }
+          - { literal: -- }
+          - { literal: npm }
           - { literal: exec }
           - { literal: -- }
           - { literal: nx }
           - { literal: run }
           - { literal: edutech-web:test:integration }
+          - { literal: --output-style=static }
       run-on:
         pull-request:
           reason: "C17: runs on every pull request."
     - id: integration-knowledge-base-be
       type: check
       command:
-        executable: npm
+        executable: bash
         args:
+          - { literal: scripts/tee-output.sh }
+          - { literal: local-tmp/gate-logs/integration-knowledge-base-be.log }
+          - { literal: -- }
+          - { literal: npm }
           - { literal: exec }
           - { literal: -- }
           - { literal: nx }
           - { literal: run }
           - { literal: knowledge-base-be:test:integration }
+          - { literal: --output-style=static }
       run-on:
         pull-request:
           reason: "C17: runs on every pull request."
     - id: integration-knowledge-base-web
       type: check
       command:
-        executable: npm
+        executable: bash
         args:
+          - { literal: scripts/tee-output.sh }
+          - { literal: local-tmp/gate-logs/integration-knowledge-base-web.log }
+          - { literal: -- }
+          - { literal: npm }
           - { literal: exec }
           - { literal: -- }
           - { literal: nx }
           - { literal: run }
           - { literal: knowledge-base-web:test:integration }
+          - { literal: --output-style=static }
       run-on:
         pull-request:
           reason: "C17: runs on every pull request."

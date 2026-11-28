@@ -19,5 +19,7 @@ validation.
 - [check-spelling.sh](check-spelling.sh): fails on forbidden non-British spellings in `apps`, `specs`, `scripts`, and
   `.husky`.
 - [check-hooks.sh](check-hooks.sh): checks that Git runs the husky hooks and that each hook file is executable.
+- [tee-output.sh](tee-output.sh): runs one command, streams its output, and keeps the whole output in a log file. The
+  integration gates run through it, so a failing pull-request job can show and upload its log.
 - [public-safety/](public-safety/README.md): the public-safety scanner, with its regression tests under
   `public-safety/tests/`.
