@@ -4,5 +4,58 @@
   "extends": "//",
   "files": {
     "includes": ["**", "!public"]
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["app/**/*_tests.ts", "app/**/*_tests.tsx"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "node:fs": "Unit tests are hermetic. Take a test double or port instead of this module.",
+                  "fs": "Unit tests are hermetic. Take a test double or port instead of this module.",
+                  "node:fs/promises": "Unit tests are hermetic. Take a test double or port instead of this module.",
+                  "fs/promises": "Unit tests are hermetic. Take a test double or port instead of this module.",
+                  "node:child_process": "Unit tests are hermetic. Take a test double or port instead of this module.",
+                  "child_process": "Unit tests are hermetic. Take a test double or port instead of this module.",
+                  "node:net": "Unit tests are hermetic. Take a test double or port instead of this module.",
+                  "net": "Unit tests are hermetic. Take a test double or port instead of this module.",
+                  "node:http": "Unit tests are hermetic. Take a test double or port instead of this module.",
+                  "http": "Unit tests are hermetic. Take a test double or port instead of this module.",
+                  "node:https": "Unit tests are hermetic. Take a test double or port instead of this module.",
+                  "https": "Unit tests are hermetic. Take a test double or port instead of this module.",
+                  "node:crypto": "Unit tests are hermetic. Take a test double or port instead of this module.",
+                  "crypto": "Unit tests are hermetic. Take a test double or port instead of this module.",
+                  "node:os": "Unit tests are hermetic. Take a test double or port instead of this module.",
+                  "os": "Unit tests are hermetic. Take a test double or port instead of this module.",
+                  "node:timers": "Unit tests are hermetic. Take a test double or port instead of this module.",
+                  "timers": "Unit tests are hermetic. Take a test double or port instead of this module.",
+                  "node:timers/promises": "Unit tests are hermetic. Take a test double or port instead of this module.",
+                  "timers/promises": "Unit tests are hermetic. Take a test double or port instead of this module.",
+                  "node:dns": "Unit tests are hermetic. Take a test double or port instead of this module.",
+                  "dns": "Unit tests are hermetic. Take a test double or port instead of this module."
+                }
+              }
+            },
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "fetch": "Unit tests are hermetic. Take a clock, timer or network double instead of this global.",
+                  "process": "Unit tests are hermetic. Take a clock, timer or network double instead of this global.",
+                  "XMLHttpRequest": "Unit tests are hermetic. Take a clock, timer or network double instead of this global.",
+                  "WebSocket": "Unit tests are hermetic. Take a clock, timer or network double instead of this global.",
+                  "setTimeout": "Unit tests are hermetic. Take a clock, timer or network double instead of this global.",
+                  "setInterval": "Unit tests are hermetic. Take a clock, timer or network double instead of this global."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }
