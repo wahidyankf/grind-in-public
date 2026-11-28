@@ -11,5 +11,13 @@ validation.
 
 ## Directory Map
 
-- [check-repo.sh](check-repo.sh) is what `npm run test:repo` runs: every deterministic repository mechanism in one
-  ordered pass, cheapest first.
+- [format-staged.sh](format-staged.sh): formats the staged files with Prettier. The pre-commit gate runs it, and the
+  pull request replays it.
+- [check-commit-message.sh](check-commit-message.sh): checks one commit message with commitlint. The commit-msg hook and
+  the pull request run it.
+- [check-commit-range.sh](check-commit-range.sh): checks each commit in a range with commitlint, one commit at a time.
+- [check-spelling.sh](check-spelling.sh): fails on forbidden non-British spellings in `apps`, `specs`, `scripts`, and
+  `.husky`.
+- [check-hooks.sh](check-hooks.sh): checks that Git runs the husky hooks and that each hook file is executable.
+- [public-safety/](public-safety/README.md): the public-safety scanner, with its regression tests under
+  `public-safety/tests/`.
