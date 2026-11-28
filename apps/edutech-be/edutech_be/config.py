@@ -3,7 +3,9 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 # Matches the defaults in compose.edutech.yaml, so db:up works without setup.
-DEFAULT_DATABASE_URL = "postgresql+psycopg://edutech_be:edutech_be@localhost:5432/edutech_be"
+DEFAULT_DATABASE_URL = (
+    "postgresql+psycopg://edutech_be:edutech_be@localhost:5432/edutech_be"
+)
 
 # Short access tokens limit the harm from a leak; refresh tokens keep users signed in.
 DEFAULT_ACCESS_TOKEN_TTL_SECONDS = 900
@@ -29,5 +31,6 @@ def build_settings(env: Mapping[str, str]) -> Settings:
     )
 
 
-# Built once at import time, so the rest of the app reads a single object.
-settings = build_settings(os.environ)
+def settings_from_environment(environ: Mapping[str, str] = os.environ) -> Settings:
+    # The default refers to the process environment. Only a call reads it.
+    return build_settings(environ)

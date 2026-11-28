@@ -2,9 +2,10 @@ from logging.config import fileConfig
 
 from alembic import context
 
-from edutech_be.config import settings
+from edutech_be.config import settings_from_environment
 from edutech_be.db import create_db_engine
 
+settings = settings_from_environment()
 config = context.config
 
 if config.config_file_name is not None:

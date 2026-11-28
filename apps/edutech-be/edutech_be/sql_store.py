@@ -1,10 +1,10 @@
 from datetime import datetime
+from typing import Any, Protocol
 from uuid import UUID
 
 from sqlalchemy import (
     Column,
     ColumnElement,
-    Connection,
     DateTime,
     MetaData,
     Table,
@@ -53,10 +53,19 @@ auth_tokens = Table(
 )
 
 
+class SqlConnection(Protocol):
+    """The one call SqlAuthStore makes on a connection.
+
+    A unit test can pass a double here instead of a real connection.
+    """
+
+    def execute(self, statement: Any) -> Any: ...
+
+
 class SqlAuthStore:
     """AuthStore on SQLAlchemy Core. Never commits; the caller owns the transaction."""
 
-    def __init__(self, connection: Connection) -> None:
+    def __init__(self, connection: SqlConnection) -> None:
         self._connection = connection
 
     def find_user_by_email(self, email: str) -> User | None:

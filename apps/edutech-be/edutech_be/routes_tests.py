@@ -1,38 +1,67 @@
 from collections.abc import Iterator
+from datetime import UTC, datetime
 
 import pytest
+from fastapi import Request
 from fastapi.testclient import TestClient
 
-from edutech_be.fake_store import FakeAuthStore
-from edutech_be.main import app
+from edutech_be.config import Settings, build_settings
+from edutech_be.main import create_app
 from edutech_be.routes import get_store
+from tests.doubles.fake_database import FakeConnection, FakeEngine
+from tests.doubles.fake_store import FakeAuthStore
+from tests.doubles.ports import ManualClock, ports_with_clock
 
+NOW = datetime(2026, 10, 15, 12, 0, tzinfo=UTC)
 PASSWORD = "correct horse"
-
-
-def test_health_returns_ok() -> None:
-    response = TestClient(app).get("/health")
-
-    assert response.status_code == 200
-    assert response.json() == {"status": "ok"}
+# "password" is in the common list, so the weak-password outline can use it.
+COMMON = frozenset({"password"})
+# The defaults: 900 seconds for access tokens, 604800 seconds for refresh tokens.
+SETTINGS: Settings = build_settings({})
 
 
 @pytest.fixture
-def client() -> Iterator[TestClient]:
-    store = FakeAuthStore()
+def clock() -> ManualClock:
+    return ManualClock(NOW)
+
+
+@pytest.fixture
+def store() -> FakeAuthStore:
+    return FakeAuthStore()
+
+
+@pytest.fixture
+def client(clock: ManualClock, store: FakeAuthStore) -> Iterator[TestClient]:
+    app = create_app(
+        SETTINGS,
+        ports_with_clock(clock, COMMON),
+        engine_factory=lambda _: FakeEngine(FakeConnection()),
+    )
     app.dependency_overrides[get_store] = lambda: store
     yield TestClient(app)
-    app.dependency_overrides.clear()
+
+
+def _register(client: TestClient, email: str = "a@example.com") -> None:
+    client.post("/auth/register", json={"email": email, "password": PASSWORD})
 
 
 def _register_and_login(client: TestClient) -> dict[str, str]:
-    client.post("/auth/register", json={"email": "a@example.com", "password": PASSWORD})
+    _register(client)
     response = client.post(
         "/auth/login", json={"email": "a@example.com", "password": PASSWORD}
     )
     return response.json()
 
 
+# @scenario specs/apps/edutech/be/behaviours/health.feature: Health check answers ok
+def test_health_returns_ok(client: TestClient) -> None:
+    response = client.get("/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
+
+# @scenario specs/apps/edutech/be/behaviours/register.feature: Registering a new user returns 201 with the normalized email
 def test_register_returns_201_with_normalized_email(client: TestClient) -> None:
     response = client.post(
         "/auth/register", json={"email": " A@Example.com ", "password": PASSWORD}
@@ -42,32 +71,60 @@ def test_register_returns_201_with_normalized_email(client: TestClient) -> None:
     assert response.json() == {"email": "a@example.com"}
 
 
+# @scenario specs/apps/edutech/be/behaviours/register.feature: Registering a taken email returns 409
 def test_register_with_taken_email_is_409(client: TestClient) -> None:
-    body = {"email": "a@example.com", "password": PASSWORD}
-    client.post("/auth/register", json=body)
+    _register(client)
 
-    response = client.post("/auth/register", json=body)
+    response = client.post(
+        "/auth/register",
+        json={"email": "A@example.com", "password": "another long passphrase"},
+    )
 
     assert response.status_code == 409
     assert response.json() == {"detail": "Email is already registered"}
+    login = client.post(
+        "/auth/login", json={"email": "a@example.com", "password": PASSWORD}
+    )
+    assert login.status_code == 200
 
 
-def test_register_with_weak_password_is_422(client: TestClient) -> None:
+# @scenario specs/apps/edutech/be/behaviours/register.feature: Registering with a weak password returns 422
+@pytest.mark.parametrize("password", ["abcdefg", "a" * 65, "PASSWORD"])
+def test_register_with_weak_password_is_422(client: TestClient, password: str) -> None:
     response = client.post(
-        "/auth/register", json={"email": "a@example.com", "password": "short"}
+        "/auth/register", json={"email": "a@example.com", "password": password}
     )
 
     assert response.status_code == 422
+    assert response.json() == {
+        "detail": "Password must be 8 to 64 characters and not a common password"
+    }
 
 
+# @scenario specs/apps/edutech/be/behaviours/register.feature: Registering with a malformed email returns 422
 def test_register_with_bad_email_is_422(client: TestClient) -> None:
     response = client.post(
         "/auth/register", json={"email": "not-an-email", "password": PASSWORD}
     )
 
     assert response.status_code == 422
+    assert response.json() == {"detail": "Invalid email"}
 
 
+# @scenario specs/apps/edutech/be/behaviours/register.feature: A password of exactly 8 or 64 characters is accepted
+@pytest.mark.parametrize("password", ["abcdefgh", "a" * 64])
+def test_register_accepts_passwords_of_8_and_64_characters(
+    client: TestClient, password: str
+) -> None:
+    response = client.post(
+        "/auth/register", json={"email": "a@example.com", "password": password}
+    )
+
+    assert response.status_code == 201
+    assert response.json() == {"email": "a@example.com"}
+
+
+# @scenario specs/apps/edutech/be/behaviours/login.feature: Logging in returns bearer tokens and an expiry
 def test_login_returns_bearer_tokens_and_expiry(client: TestClient) -> None:
     tokens = _register_and_login(client)
 
@@ -76,20 +133,28 @@ def test_login_returns_bearer_tokens_and_expiry(client: TestClient) -> None:
     assert tokens["access_token"] and tokens["refresh_token"]
 
 
-def test_login_failures_return_the_same_401(client: TestClient) -> None:
-    client.post("/auth/register", json={"email": "a@example.com", "password": PASSWORD})
+# @scenario specs/apps/edutech/be/behaviours/login.feature: Every login failure returns the same 401
+@pytest.mark.parametrize(
+    ("email", "password"),
+    [
+        ("a@example.com", "wrong password here"),
+        ("nobody@example.com", PASSWORD),
+        ("not-an-email", PASSWORD),
+    ],
+)
+def test_login_failures_return_the_same_401(
+    client: TestClient, email: str, password: str
+) -> None:
+    _register(client)
 
-    wrong_password = client.post(
-        "/auth/login", json={"email": "a@example.com", "password": "wrong password"}
-    )
-    unknown_email = client.post(
-        "/auth/login", json={"email": "nobody@example.com", "password": PASSWORD}
-    )
+    response = client.post("/auth/login", json={"email": email, "password": password})
 
-    assert wrong_password.status_code == unknown_email.status_code == 401
-    assert wrong_password.json() == unknown_email.json()
+    assert response.status_code == 401
+    assert response.json() == {"detail": "Invalid email or password"}
+    assert response.headers["WWW-Authenticate"] == "Bearer"
 
 
+# @scenario specs/apps/edutech/be/behaviours/session.feature: The current user is returned for a valid access token
 def test_me_returns_the_current_user(client: TestClient) -> None:
     tokens = _register_and_login(client)
 
@@ -102,13 +167,20 @@ def test_me_returns_the_current_user(client: TestClient) -> None:
     assert set(response.json()) == {"id", "email"}
 
 
-def test_me_without_token_is_401_with_bearer_challenge(client: TestClient) -> None:
-    response = client.get("/auth/me")
+# @scenario specs/apps/edutech/be/behaviours/session.feature: A missing or invalid access token is refused with a bearer challenge
+@pytest.mark.parametrize("headers", [{}, {"Authorization": "Bearer an-invalid-token"}])
+def test_me_without_a_valid_access_token_is_401_with_bearer_challenge(
+    client: TestClient, headers: dict[str, str]
+) -> None:
+    _register_and_login(client)
+
+    response = client.get("/auth/me", headers=headers)
 
     assert response.status_code == 401
     assert response.headers["WWW-Authenticate"] == "Bearer"
 
 
+# @scenario specs/apps/edutech/be/behaviours/session.feature: A refresh token cannot be used as an access token
 def test_me_with_refresh_token_is_401(client: TestClient) -> None:
     tokens = _register_and_login(client)
 
@@ -119,6 +191,20 @@ def test_me_with_refresh_token_is_401(client: TestClient) -> None:
     assert response.status_code == 401
 
 
+# @scenario specs/apps/edutech/be/behaviours/session.feature: An access token stops working after its lifetime
+def test_access_token_stops_working_after_its_lifetime(
+    client: TestClient, clock: ManualClock
+) -> None:
+    tokens = _register_and_login(client)
+    headers = {"Authorization": f"Bearer {tokens['access_token']}"}
+    assert client.get("/auth/me", headers=headers).status_code == 200
+
+    clock.advance(900)
+
+    assert client.get("/auth/me", headers=headers).status_code == 401
+
+
+# @scenario specs/apps/edutech/be/behaviours/session.feature: A refresh token yields a new access token
 def test_refresh_returns_a_new_access_token(client: TestClient) -> None:
     tokens = _register_and_login(client)
 
@@ -130,14 +216,43 @@ def test_refresh_returns_a_new_access_token(client: TestClient) -> None:
     assert response.json()["token_type"] == "bearer"
     assert response.json()["expires_in"] == 900
     assert "refresh_token" not in response.json()
+    new_headers = {"Authorization": f"Bearer {response.json()['access_token']}"}
+    assert client.get("/auth/me", headers=new_headers).status_code == 200
 
 
-def test_refresh_with_bad_token_is_401(client: TestClient) -> None:
+# @scenario specs/apps/edutech/be/behaviours/session.feature: A bad, expired or access-type token is refused at refresh
+def test_refresh_with_unknown_token_is_401(client: TestClient) -> None:
+    _register_and_login(client)
+
     response = client.post("/auth/refresh", json={"refresh_token": "nope"})
 
     assert response.status_code == 401
 
 
+def test_refresh_with_expired_refresh_token_is_401(
+    client: TestClient, clock: ManualClock
+) -> None:
+    tokens = _register_and_login(client)
+
+    clock.advance(604800)
+
+    response = client.post(
+        "/auth/refresh", json={"refresh_token": tokens["refresh_token"]}
+    )
+    assert response.status_code == 401
+
+
+def test_refresh_with_access_token_is_401(client: TestClient) -> None:
+    tokens = _register_and_login(client)
+
+    response = client.post(
+        "/auth/refresh", json={"refresh_token": tokens["access_token"]}
+    )
+
+    assert response.status_code == 401
+
+
+# @scenario specs/apps/edutech/be/behaviours/session.feature: Logging out revokes both tokens
 def test_logout_returns_204_and_revokes_the_tokens(client: TestClient) -> None:
     tokens = _register_and_login(client)
     headers = {"Authorization": f"Bearer {tokens['access_token']}"}
@@ -154,3 +269,37 @@ def test_logout_returns_204_and_revokes_the_tokens(client: TestClient) -> None:
         ).status_code
         == 401
     )
+
+
+# @scenario specs/apps/edutech/be/behaviours/session.feature: Logging out revokes both tokens
+def test_logout_with_another_users_refresh_token_is_401(client: TestClient) -> None:
+    alice = _register_and_login(client)
+    client.post(
+        "/auth/register",
+        json={"email": "bob@example.com", "password": "another password"},
+    )
+    bob = client.post(
+        "/auth/login", json={"email": "bob@example.com", "password": "another password"}
+    ).json()
+
+    response = client.post(
+        "/auth/logout",
+        headers={"Authorization": f"Bearer {alice['access_token']}"},
+        json={"refresh_token": bob["refresh_token"]},
+    )
+
+    assert response.status_code == 401
+
+
+def test_get_store_opens_one_transaction_per_request_and_commits_it() -> None:
+    engine = FakeEngine(FakeConnection())
+    app = create_app(SETTINGS, ports_with_clock(ManualClock(NOW)))
+    app.state.engine = engine
+
+    generator = get_store(Request({"type": "http", "app": app}))
+    store = next(generator)
+
+    assert store.find_user_by_email("a@example.com") is None
+    assert engine.transactions_committed == 0
+    next(generator, None)
+    assert engine.transactions_committed == 1

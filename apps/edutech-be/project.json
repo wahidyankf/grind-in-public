@@ -7,14 +7,14 @@
     "dev": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "uv run uvicorn edutech_be.main:app --reload",
+        "command": "uv run uvicorn edutech_be.main:create_default_app --factory --reload",
         "cwd": "apps/edutech-be"
       }
     },
     "start": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "uv run uvicorn edutech_be.main:app",
+        "command": "uv run uvicorn edutech_be.main:create_default_app --factory",
         "cwd": "apps/edutech-be"
       }
     },
@@ -42,15 +42,31 @@
     "test:unit": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "uv run pytest -m \"not integration\"",
+        "command": "uv run pytest",
         "cwd": "apps/edutech-be"
       }
     },
     "test:integration": {
       "executor": "nx:run-commands",
+      "dependsOn": ["db:up", "db:migrate"],
       "options": {
-        "command": "uv run pytest -m integration",
+        "command": "uv run pytest tests/integration --no-cov",
         "cwd": "apps/edutech-be"
+      }
+    },
+    "test:e2e": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["db:up", "db:migrate"],
+      "options": {
+        "command": "uv run pytest tests/e2e --no-cov",
+        "cwd": "apps/edutech-be"
+      }
+    },
+    "test:behaviour:coverage": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "./rhino behaviour coverage validate",
+        "cwd": "."
       }
     },
     "db:up": {
@@ -94,7 +110,8 @@
         "commands": [
           "npx nx typecheck edutech-be",
           "npx nx lint edutech-be",
-          "npx nx test:unit edutech-be"
+          "npx nx test:unit edutech-be",
+          "npx nx test:behaviour:coverage edutech-be"
         ],
         "cwd": ".",
         "parallel": false

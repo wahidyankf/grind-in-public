@@ -3,7 +3,7 @@
 ### Health check (FastAPI, run with `npx nx dev edutech-be`)
 GET {{baseUrl}}/health
 
-### Backend: register (creates the user; same response if the email exists)
+### Backend: register (creates the user; returns 409 when the email already exists)
 POST {{baseUrl}}/auth/register
 Content-Type: application/json
 

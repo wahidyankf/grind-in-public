@@ -1,5 +1,4 @@
 from collections.abc import Iterator
-from datetime import UTC, datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -9,7 +8,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel
 
 from edutech_be import auth
-from edutech_be.config import Settings, settings
+from edutech_be.config import Settings
 from edutech_be.sql_store import SqlAuthStore
 from edutech_be.store import AuthStore
 
@@ -60,12 +59,12 @@ def get_store(request: HTTPRequest) -> Iterator[AuthStore]:
         yield SqlAuthStore(connection)
 
 
-def get_settings() -> Settings:
-    return settings
+def get_settings(request: HTTPRequest) -> Settings:
+    return request.app.state.settings
 
 
-def _now() -> datetime:
-    return datetime.now(UTC)
+def get_ports(request: HTTPRequest) -> auth.AuthPorts:
+    return request.app.state.ports
 
 
 def _unauthorized(detail: str) -> HTTPException:
@@ -90,10 +89,12 @@ def _bearer_token(
     response_model=RegisterResponse,
 )
 def register(
-    body: RegisterRequest, store: Annotated[AuthStore, Depends(get_store)]
+    body: RegisterRequest,
+    store: Annotated[AuthStore, Depends(get_store)],
+    ports: Annotated[auth.AuthPorts, Depends(get_ports)],
 ) -> RegisterResponse:
     try:
-        email = auth.register(store, body.email, body.password, _now())
+        email = auth.register(store, ports, body.email, body.password)
     except auth.InvalidEmail:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT, "Invalid email"
@@ -114,10 +115,11 @@ def register(
 def login(
     body: LoginRequest,
     store: Annotated[AuthStore, Depends(get_store)],
+    ports: Annotated[auth.AuthPorts, Depends(get_ports)],
     current_settings: Annotated[Settings, Depends(get_settings)],
 ) -> LoginResponse:
     try:
-        pair = auth.login(store, current_settings, body.email, body.password, _now())
+        pair = auth.login(store, ports, current_settings, body.email, body.password)
     except auth.InvalidCredentials:
         raise _unauthorized("Invalid email or password") from None
     return LoginResponse(
@@ -131,10 +133,11 @@ def login(
 def refresh(
     body: RefreshRequest,
     store: Annotated[AuthStore, Depends(get_store)],
+    ports: Annotated[auth.AuthPorts, Depends(get_ports)],
     current_settings: Annotated[Settings, Depends(get_settings)],
 ) -> AccessTokenResponse:
     try:
-        token = auth.refresh(store, current_settings, body.refresh_token, _now())
+        token = auth.refresh(store, ports, current_settings, body.refresh_token)
     except auth.InvalidToken:
         raise _unauthorized("Invalid or expired token") from None
     return AccessTokenResponse(access_token=token.token, expires_in=token.expires_in)
@@ -145,9 +148,10 @@ def logout(
     body: RefreshRequest,
     access_token: Annotated[str, Depends(_bearer_token)],
     store: Annotated[AuthStore, Depends(get_store)],
+    ports: Annotated[auth.AuthPorts, Depends(get_ports)],
 ) -> None:
     try:
-        auth.logout(store, access_token, body.refresh_token, _now())
+        auth.logout(store, ports, access_token, body.refresh_token)
     except auth.InvalidToken:
         raise _unauthorized("Invalid or expired token") from None
 
@@ -156,9 +160,10 @@ def logout(
 def me(
     access_token: Annotated[str, Depends(_bearer_token)],
     store: Annotated[AuthStore, Depends(get_store)],
+    ports: Annotated[auth.AuthPorts, Depends(get_ports)],
 ) -> MeResponse:
     try:
-        user = auth.get_current_user(store, access_token, _now())
+        user = auth.get_current_user(store, ports, access_token)
     except auth.InvalidToken:
         raise _unauthorized("Invalid or expired token") from None
     return MeResponse(id=user.id, email=user.email)
