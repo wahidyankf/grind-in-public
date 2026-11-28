@@ -6,4 +6,5 @@ specification, not before.
 
 ## Directory Map
 
-No application carries specifications at present, so no directory appears here.
+- `edutech/`: the edutech application, with its API and web behaviour corpora.
+- `knowledge-base/`: the knowledge-base application, with its API and web behaviour corpora.
