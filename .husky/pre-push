@@ -1,64 +1,8 @@
-set -e
+#!/usr/bin/env bash
+# The last local check before anything reaches a remote. Git's ref-update lines
+# on stdin are the typed input the gate reads, so nothing else is forwarded.
+set -euo pipefail
+root=$(git rev-parse --show-toplevel)
+export PATH="$root/node_modules/.bin:$PATH"
 
-# The last local moment before anything reaches the remote, which for a public
-# repository is the moment publication begins.
-#
-# Git supplies the ref updates on stdin. The loop below reads them to decide
-# which projects are affected, so the stream is read once into a variable.
-ref_updates=$(cat)
-
-ZERO_SHA="0000000000000000000000000000000000000000"
-# Git represents a newly created remote ref with the all-zero object ID. Its
-# empty tree lets git diff evaluate the first push using normal range logic.
-EMPTY_TREE=$(git hash-object -t tree /dev/null)
-# Multiple ref updates can arrive in one hook invocation; defer this shared
-# check until every update has established whether repository checks apply.
-SHOULD_CHECK_REPO=0
-
-if ! git rev-parse --verify --quiet origin/main >/dev/null; then
-	printf 'ERROR: origin/main is required for affected pre-push checks.\n' >&2
-	printf 'Fetch origin/main, then retry the push.\n' >&2
-	exit 1
-fi
-
-# Markdown checks run on every push, as they did when RHINO's pre-push gate ran them.
-npm run check:markdown-links
-npm run check:markdown-line-length
-
-# Git provides: local ref, local SHA, remote ref, and remote SHA for each ref
-# update. Each non-deletion is checked against the mainline baseline, while the
-# repository check remains scoped to its own pushed range. The heredoc keeps
-# the loop in this shell, so SHOULD_CHECK_REPO survives it.
-while read -r local_ref local_sha remote_ref remote_sha; do
-	if [ -z "$local_ref" ]; then
-		# The capture ends in a newline, so the last read yields a blank line.
-		continue
-	fi
-
-	if [ "$local_sha" = "$ZERO_SHA" ]; then
-		# A deletion has no local commit to inspect or validate.
-		continue
-	fi
-
-	# Always compare with main, rather than the remote ref, so Nx selects every
-	# project affected by the branch's accumulated change set.
-	NX_NO_CLOUD=true npm exec -- nx affected -t test:quick --base=origin/main --head="$local_sha"
-
-	base_sha="$remote_sha"
-	if [ "$remote_sha" = "$ZERO_SHA" ]; then
-		# A first push has no remote commit, so diff against the empty tree.
-		base_sha="$EMPTY_TREE"
-	fi
-
-	if ! git diff --quiet "$base_sha" "$local_sha" -- \
-		specs scripts .github .husky package.json nx.json 'apps/*/project.json' \
-		repo-config.yml rhino rhino.lock; then
-		SHOULD_CHECK_REPO=1
-	fi
-done <<REFS
-$ref_updates
-REFS
-
-if [ "$SHOULD_CHECK_REPO" -eq 1 ]; then
-	NX_NO_CLOUD=true npm run test:repo
-fi
+exec ./rhino gate run --surface pre-push --push-updates-stdin

@@ -19,6 +19,8 @@
   "ignores": [
     "**/node_modules/**",
     "worktrees/**",
+    // Copied byte-identically from ose-rules, so its README is not reformatted here.
+    "scripts/public-safety/**",
     // Next.js starter docs. `next dev` rewrites the AGENTS.md block, so its long lines stay as generated.
     "apps/edutech-web/AGENTS.md",
     "apps/edutech-web/README.md",

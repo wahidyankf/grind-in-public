@@ -4,13 +4,19 @@
       "cache": true
     },
     "test:quick": {
-      "cache": true
-    },
-    "test:coverage": {
-      "cache": true
+      "cache": false
     },
     "test:unit": {
       "cache": true
+    },
+    "test:integration": {
+      "cache": false
+    },
+    "test:e2e": {
+      "cache": false
+    },
+    "test:behaviour:coverage": {
+      "cache": false
     },
     "typecheck": {
       "cache": true

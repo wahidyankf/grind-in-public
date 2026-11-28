@@ -1,3 +1,9 @@
-# Format staged files before anything is recorded. lint-staged runs Prettier on
-# the staged files and stages the result.
-npx --no -- lint-staged
+#!/usr/bin/env bash
+# Format the staged files before the commit is recorded. The gate formats only
+# the paths Git staged; everything else is left alone.
+set -euo pipefail
+root=$(git rev-parse --show-toplevel)
+# Use the locked project tools from this checkout, not whatever is on the shell PATH.
+export PATH="$root/node_modules/.bin:$PATH"
+
+exec ./rhino gate run --surface pre-commit

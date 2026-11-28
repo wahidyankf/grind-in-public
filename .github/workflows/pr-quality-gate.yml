@@ -1,0 +1,636 @@
+name: PR Quality Gate
+
+# Every registry entry that runs on pull-request runs here, through the pinned RHINO.
+# No job copies a gate's command. Each job names its entries with --entry, and
+# together the jobs cover all 26 pull-request entries exactly once:
+#
+#   checks                  public-safety-tree, public-safety-tests, repo-config, internal-link,
+#                           mermaid, markdownlint, format-check, python-format, british-spelling,
+#                           hooks-health, behaviour-coverage
+#   commit-messages         commit-message, commit-history, public-safety-range, public-safety-message
+#   verify-clean            format-staged, then fails if the replay changed any file
+#   quick-<project>         one job for each quick target, six in all
+#   integration-<project>   one job for each integration target, four in all
+#
+# quality-gate is the one check to require. It fails unless every job above succeeded,
+# and a skipped or cancelled job counts as a failure.
+#
+# Every action reference names a full commit SHA, with the release tag it was
+# resolved from in a trailing comment.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-quality-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  NX_NO_CLOUD: "true"
+  NX_DAEMON: "false"
+
+jobs:
+  checks:
+    name: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          # Range gates read the base and head commits, so the history must be here.
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24.21.0"
+          cache: npm
+
+      - run: npm ci
+
+      # The interpreter and uv are pinned to the versions the edutech-be project was locked with.
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13.18"
+
+      - uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
+        with:
+          version: 0.12.16
+          checksum: 8e5c6e5523dffc2dcf615bd995554c84c9feb4e577808a3fb8698a639d3f8d9c
+
+      - name: Sync the edutech-be Python environment
+        working-directory: apps/edutech-be
+        run: uv sync --locked
+
+      # Proves the pin resolves and verifies on a runner with an empty cache,
+      # which is the state every adopter starts from. A failure here is a broken
+      # pin rather than a failing gate, and the two deserve different names.
+      - name: Pinned RHINO bootstrap
+        run: |
+          set -eu
+          # The wrapper refuses on a digest or identity mismatch, so reaching this
+          # comparison at all already means both verified.
+          pinned=$(sed -n 's/^version=//p' rhino.lock)
+          test "$(./rhino version)" = "${pinned%%-*}"
+
+      - name: Run the pull-request checks
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          ./rhino gate run --surface pull-request \
+            --entry public-safety-tree \
+            --entry public-safety-tests \
+            --entry repo-config \
+            --entry internal-link \
+            --entry mermaid \
+            --entry markdownlint \
+            --entry format-check \
+            --entry python-format \
+            --entry british-spelling \
+            --entry hooks-health \
+            --entry behaviour-coverage \
+            --base "${BASE_SHA}" --head "${HEAD_SHA}"
+
+  commit-messages:
+    name: commit-messages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          # Range gates read the base and head commits, so the history must be here.
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24.21.0"
+          cache: npm
+
+      - run: npm ci
+
+      # Proves the pin resolves and verifies on a runner with an empty cache,
+      # which is the state every adopter starts from. A failure here is a broken
+      # pin rather than a failing gate, and the two deserve different names.
+      - name: Pinned RHINO bootstrap
+        run: |
+          set -eu
+          # The wrapper refuses on a digest or identity mismatch, so reaching this
+          # comparison at all already means both verified.
+          pinned=$(sed -n 's/^version=//p' rhino.lock)
+          test "$(./rhino version)" = "${pinned%%-*}"
+
+      - name: Run the commit-message and public-safety range checks
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          ./rhino gate run --surface pull-request \
+            --entry commit-message \
+            --entry commit-history \
+            --entry public-safety-range \
+            --entry public-safety-message \
+            --base "${BASE_SHA}" --head "${HEAD_SHA}"
+
+  verify-clean:
+    name: verify-clean
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          # Range gates read the base and head commits, so the history must be here.
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24.21.0"
+          cache: npm
+
+      - run: npm ci
+
+      # Proves the pin resolves and verifies on a runner with an empty cache,
+      # which is the state every adopter starts from. A failure here is a broken
+      # pin rather than a failing gate, and the two deserve different names.
+      - name: Pinned RHINO bootstrap
+        run: |
+          set -eu
+          # The wrapper refuses on a digest or identity mismatch, so reaching this
+          # comparison at all already means both verified.
+          pinned=$(sed -n 's/^version=//p' rhino.lock)
+          test "$(./rhino version)" = "${pinned%%-*}"
+
+      - name: Replay the format-staged mutation for the pull-request range
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          ./rhino gate run --surface pull-request \
+            --entry format-staged \
+            --base "${BASE_SHA}" --head "${HEAD_SHA}"
+
+      # format-staged rewrites files in the range. Any change left in the tree is a
+      # commit that was not formatted, so this step fails on any difference.
+      - name: Fail if the replay changed any file
+        run: git diff --exit-code
+
+  quick-edutech-be:
+    name: quick-edutech-be
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          # Range gates read the base and head commits, so the history must be here.
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24.21.0"
+          cache: npm
+
+      - run: npm ci
+
+      # The interpreter and uv are pinned to the versions the edutech-be project was locked with.
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13.18"
+
+      - uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
+        with:
+          version: 0.12.16
+          checksum: 8e5c6e5523dffc2dcf615bd995554c84c9feb4e577808a3fb8698a639d3f8d9c
+
+      - name: Sync the edutech-be Python environment
+        working-directory: apps/edutech-be
+        run: uv sync --locked
+
+      # Proves the pin resolves and verifies on a runner with an empty cache,
+      # which is the state every adopter starts from. A failure here is a broken
+      # pin rather than a failing gate, and the two deserve different names.
+      - name: Pinned RHINO bootstrap
+        run: |
+          set -eu
+          # The wrapper refuses on a digest or identity mismatch, so reaching this
+          # comparison at all already means both verified.
+          pinned=$(sed -n 's/^version=//p' rhino.lock)
+          test "$(./rhino version)" = "${pinned%%-*}"
+
+      - name: Run the edutech-be quick suite
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          ./rhino gate run --surface pull-request \
+            --entry quick-edutech-be \
+            --base "${BASE_SHA}" --head "${HEAD_SHA}"
+
+  quick-edutech-web:
+    name: quick-edutech-web
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          # Range gates read the base and head commits, so the history must be here.
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24.21.0"
+          cache: npm
+
+      - run: npm ci
+
+      # Proves the pin resolves and verifies on a runner with an empty cache,
+      # which is the state every adopter starts from. A failure here is a broken
+      # pin rather than a failing gate, and the two deserve different names.
+      - name: Pinned RHINO bootstrap
+        run: |
+          set -eu
+          # The wrapper refuses on a digest or identity mismatch, so reaching this
+          # comparison at all already means both verified.
+          pinned=$(sed -n 's/^version=//p' rhino.lock)
+          test "$(./rhino version)" = "${pinned%%-*}"
+
+      - name: Run the edutech-web quick suite
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          ./rhino gate run --surface pull-request \
+            --entry quick-edutech-web \
+            --base "${BASE_SHA}" --head "${HEAD_SHA}"
+
+  quick-edutech-web-e2e:
+    name: quick-edutech-web-e2e
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          # Range gates read the base and head commits, so the history must be here.
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24.21.0"
+          cache: npm
+
+      - run: npm ci
+
+      # Proves the pin resolves and verifies on a runner with an empty cache,
+      # which is the state every adopter starts from. A failure here is a broken
+      # pin rather than a failing gate, and the two deserve different names.
+      - name: Pinned RHINO bootstrap
+        run: |
+          set -eu
+          # The wrapper refuses on a digest or identity mismatch, so reaching this
+          # comparison at all already means both verified.
+          pinned=$(sed -n 's/^version=//p' rhino.lock)
+          test "$(./rhino version)" = "${pinned%%-*}"
+
+      - name: Run the edutech-web-e2e quick suite
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          ./rhino gate run --surface pull-request \
+            --entry quick-edutech-web-e2e \
+            --base "${BASE_SHA}" --head "${HEAD_SHA}"
+
+  quick-knowledge-base-be:
+    name: quick-knowledge-base-be
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          # Range gates read the base and head commits, so the history must be here.
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24.21.0"
+          cache: npm
+
+      - run: npm ci
+
+      # Proves the pin resolves and verifies on a runner with an empty cache,
+      # which is the state every adopter starts from. A failure here is a broken
+      # pin rather than a failing gate, and the two deserve different names.
+      - name: Pinned RHINO bootstrap
+        run: |
+          set -eu
+          # The wrapper refuses on a digest or identity mismatch, so reaching this
+          # comparison at all already means both verified.
+          pinned=$(sed -n 's/^version=//p' rhino.lock)
+          test "$(./rhino version)" = "${pinned%%-*}"
+
+      - name: Run the knowledge-base-be quick suite
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          ./rhino gate run --surface pull-request \
+            --entry quick-knowledge-base-be \
+            --base "${BASE_SHA}" --head "${HEAD_SHA}"
+
+  quick-knowledge-base-web:
+    name: quick-knowledge-base-web
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          # Range gates read the base and head commits, so the history must be here.
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24.21.0"
+          cache: npm
+
+      - run: npm ci
+
+      # Proves the pin resolves and verifies on a runner with an empty cache,
+      # which is the state every adopter starts from. A failure here is a broken
+      # pin rather than a failing gate, and the two deserve different names.
+      - name: Pinned RHINO bootstrap
+        run: |
+          set -eu
+          # The wrapper refuses on a digest or identity mismatch, so reaching this
+          # comparison at all already means both verified.
+          pinned=$(sed -n 's/^version=//p' rhino.lock)
+          test "$(./rhino version)" = "${pinned%%-*}"
+
+      - name: Run the knowledge-base-web quick suite
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          ./rhino gate run --surface pull-request \
+            --entry quick-knowledge-base-web \
+            --base "${BASE_SHA}" --head "${HEAD_SHA}"
+
+  quick-knowledge-base-web-e2e:
+    name: quick-knowledge-base-web-e2e
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          # Range gates read the base and head commits, so the history must be here.
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24.21.0"
+          cache: npm
+
+      - run: npm ci
+
+      # Proves the pin resolves and verifies on a runner with an empty cache,
+      # which is the state every adopter starts from. A failure here is a broken
+      # pin rather than a failing gate, and the two deserve different names.
+      - name: Pinned RHINO bootstrap
+        run: |
+          set -eu
+          # The wrapper refuses on a digest or identity mismatch, so reaching this
+          # comparison at all already means both verified.
+          pinned=$(sed -n 's/^version=//p' rhino.lock)
+          test "$(./rhino version)" = "${pinned%%-*}"
+
+      - name: Run the knowledge-base-web-e2e quick suite
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          ./rhino gate run --surface pull-request \
+            --entry quick-knowledge-base-web-e2e \
+            --base "${BASE_SHA}" --head "${HEAD_SHA}"
+
+  integration-edutech-be:
+    name: integration-edutech-be
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          # Range gates read the base and head commits, so the history must be here.
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24.21.0"
+          cache: npm
+
+      - run: npm ci
+
+      # The interpreter and uv are pinned to the versions the edutech-be project was locked with.
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13.18"
+
+      - uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
+        with:
+          version: 0.12.16
+          checksum: 8e5c6e5523dffc2dcf615bd995554c84c9feb4e577808a3fb8698a639d3f8d9c
+
+      - name: Sync the edutech-be Python environment
+        working-directory: apps/edutech-be
+        run: uv sync --locked
+
+      # Proves the pin resolves and verifies on a runner with an empty cache,
+      # which is the state every adopter starts from. A failure here is a broken
+      # pin rather than a failing gate, and the two deserve different names.
+      - name: Pinned RHINO bootstrap
+        run: |
+          set -eu
+          # The wrapper refuses on a digest or identity mismatch, so reaching this
+          # comparison at all already means both verified.
+          pinned=$(sed -n 's/^version=//p' rhino.lock)
+          test "$(./rhino version)" = "${pinned%%-*}"
+
+      - name: Run the edutech-be integration suite
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          ./rhino gate run --surface pull-request \
+            --entry integration-edutech-be \
+            --base "${BASE_SHA}" --head "${HEAD_SHA}"
+
+  integration-edutech-web:
+    name: integration-edutech-web
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          # Range gates read the base and head commits, so the history must be here.
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24.21.0"
+          cache: npm
+
+      - run: npm ci
+
+      # Proves the pin resolves and verifies on a runner with an empty cache,
+      # which is the state every adopter starts from. A failure here is a broken
+      # pin rather than a failing gate, and the two deserve different names.
+      - name: Pinned RHINO bootstrap
+        run: |
+          set -eu
+          # The wrapper refuses on a digest or identity mismatch, so reaching this
+          # comparison at all already means both verified.
+          pinned=$(sed -n 's/^version=//p' rhino.lock)
+          test "$(./rhino version)" = "${pinned%%-*}"
+
+      - name: Run the edutech-web integration suite
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          ./rhino gate run --surface pull-request \
+            --entry integration-edutech-web \
+            --base "${BASE_SHA}" --head "${HEAD_SHA}"
+
+  integration-knowledge-base-be:
+    name: integration-knowledge-base-be
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          # Range gates read the base and head commits, so the history must be here.
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24.21.0"
+          cache: npm
+
+      - run: npm ci
+
+      # Proves the pin resolves and verifies on a runner with an empty cache,
+      # which is the state every adopter starts from. A failure here is a broken
+      # pin rather than a failing gate, and the two deserve different names.
+      - name: Pinned RHINO bootstrap
+        run: |
+          set -eu
+          # The wrapper refuses on a digest or identity mismatch, so reaching this
+          # comparison at all already means both verified.
+          pinned=$(sed -n 's/^version=//p' rhino.lock)
+          test "$(./rhino version)" = "${pinned%%-*}"
+
+      - name: Run the knowledge-base-be integration suite
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          ./rhino gate run --surface pull-request \
+            --entry integration-knowledge-base-be \
+            --base "${BASE_SHA}" --head "${HEAD_SHA}"
+
+  integration-knowledge-base-web:
+    name: integration-knowledge-base-web
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          # Range gates read the base and head commits, so the history must be here.
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24.21.0"
+          cache: npm
+
+      - run: npm ci
+
+      # Proves the pin resolves and verifies on a runner with an empty cache,
+      # which is the state every adopter starts from. A failure here is a broken
+      # pin rather than a failing gate, and the two deserve different names.
+      - name: Pinned RHINO bootstrap
+        run: |
+          set -eu
+          # The wrapper refuses on a digest or identity mismatch, so reaching this
+          # comparison at all already means both verified.
+          pinned=$(sed -n 's/^version=//p' rhino.lock)
+          test "$(./rhino version)" = "${pinned%%-*}"
+
+      - name: Run the knowledge-base-web integration suite
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          ./rhino gate run --surface pull-request \
+            --entry integration-knowledge-base-web \
+            --base "${BASE_SHA}" --head "${HEAD_SHA}"
+
+  quality-gate:
+    name: quality-gate
+    # The single required status check. needs names every gate job, so a job that
+    # is skipped or cancelled is read as a failure rather than ignored.
+    needs:
+      [
+        checks,
+        commit-messages,
+        verify-clean,
+        quick-edutech-be,
+        quick-edutech-web,
+        quick-edutech-web-e2e,
+        quick-knowledge-base-be,
+        quick-knowledge-base-web,
+        quick-knowledge-base-web-e2e,
+        integration-edutech-be,
+        integration-edutech-web,
+        integration-knowledge-base-be,
+        integration-knowledge-base-web,
+      ]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every gate job to succeed
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          set -eu
+          echo "${NEEDS}" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "${NEEDS}" | jq -e 'all(.[]; .result == "success")' > /dev/null
+          echo "All quality gates passed."

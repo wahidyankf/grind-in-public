@@ -16,22 +16,24 @@
     "libs/*"
   ],
   "scripts": {
+    "bootstrap": "npm ci && bash scripts/check-hooks.sh",
     "build": "nx run-many -t build",
-    "validate:config": "./rhino repo-config validate",
-    "check:markdown-links": "./rhino md internal-link validate",
+    "check:hooks": "bash scripts/check-hooks.sh",
     "check:markdown-line-length": "markdownlint-cli2",
+    "check:markdown-links": "./rhino md internal-link validate",
+    "check:spelling": "bash scripts/check-spelling.sh",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "nx run-many -t lint",
     "prepare": "husky",
     "test": "npm run test:quick",
-    "test:coverage": "nx run-many -t test:coverage",
+    "test:behaviour:coverage": "./rhino behaviour coverage validate",
     "test:e2e": "nx run-many -t test:e2e",
     "test:integration": "nx run-many -t test:integration",
-    "test:repo": "./scripts/check-repo.sh",
-    "test:unit": "nx run-many -t test:unit",
     "test:quick": "nx run-many -t test:quick",
-    "typecheck": "nx run-many -t typecheck"
+    "test:unit": "nx run-many -t test:unit",
+    "typecheck": "nx run-many -t typecheck",
+    "validate:config": "./rhino repo-config validate"
   },
   "repository": {
     "type": "git",
@@ -54,14 +56,10 @@
     "@commitlint/cli": "21.2.3",
     "@commitlint/config-conventional": "21.2.3",
     "husky": "9.1.7",
-    "lint-staged": "17.6.0",
     "markdownlint-cli2": "0.23.3",
     "nx": "23.3.0",
     "prettier": "3.9.9",
     "tsx": "4.23.15",
     "typescript": "7.0.2"
-  },
-  "lint-staged": {
-    "*.{js,cjs,mjs,jsx,ts,cts,mts,tsx,json,jsonc,css,scss,md,mdx,yaml,yml,html}": "prettier --write"
   }
 }
