@@ -25,7 +25,7 @@ def test_the_database_url_defaults_to_the_compose_database_when_unset(
     start_server,
 ) -> None:
     # The default address is the compose database. If it answers, the account
-    # lands in it. If not, the failed connection must name that address in the log.
+    # lands in it. If not, the failed connection must name that host and port.
     server = start_server({"DATABASE_URL": None})
     email = f"{unique_local_part('ada')}@example.com"
 
@@ -37,8 +37,10 @@ def test_the_database_url_defaults_to_the_compose_database_when_unset(
         assert user_count(database_engine(DEFAULT_DATABASE_URL), email) == 1
     else:
         assert response.status_code == 500
-        log = wait_for_log(server, "5432", "edutech_be")
-        assert "5432" in log or "edutech_be" in log
+        default = make_url(DEFAULT_DATABASE_URL)
+        log = wait_for_log(server, f"port {default.port} failed")
+        assert default.host in log
+        assert f"port {default.port} failed" in log
 
 
 # @scenario specs/apps/edutech/be/behaviours/configuration.feature: The database URL defaults to the local compose database and is set by DATABASE_URL

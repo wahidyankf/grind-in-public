@@ -2,14 +2,14 @@ from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Connection
+from sqlalchemy import Connection, func, select
 
 from edutech_be import auth
 from edutech_be.auth import AuthPorts
 from edutech_be.config import build_settings
 from edutech_be.main import create_app
 from edutech_be.routes import get_store
-from edutech_be.sql_store import SqlAuthStore
+from edutech_be.sql_store import SqlAuthStore, users
 from tests.doubles.ports import ManualClock
 
 pytestmark = pytest.mark.integration
@@ -280,3 +280,13 @@ def test_the_auth_service_still_checks_duplicates_case_insensitively(
 
     with pytest.raises(auth.EmailTaken):
         auth.register(store, ports, "ADA@example.com", "another long passphrase")
+
+    # Only one row may exist for the address, whatever the letter case. The stored email is normalised.
+    rows = (
+        connection.execute(
+            select(users.c.email).where(func.lower(users.c.email) == EMAIL)
+        )
+        .scalars()
+        .all()
+    )
+    assert rows == [EMAIL]

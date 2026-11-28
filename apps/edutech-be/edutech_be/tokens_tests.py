@@ -1,6 +1,15 @@
 from edutech_be.tokens import TOKEN_BYTES, generate_token, hash_token
 
 
+def test_generated_tokens_are_long_and_unique() -> None:
+    # The default random source is the real one; no fake is injected.
+    tokens = [generate_token() for _ in range(5)]
+
+    # 32 random bytes, base64url without padding
+    assert all(len(token) >= 43 for token in tokens)
+    assert len(set(tokens)) == len(tokens)
+
+
 def test_generated_token_is_url_safe_base64_without_padding() -> None:
     token = generate_token(lambda size: bytes(range(size)))
 
