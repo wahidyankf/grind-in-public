@@ -52,15 +52,17 @@ technology-specific Nx plugins and uses Nx only as a raw task runner.
 
 Markdown links and diagrams are checked by [RHINO](https://github.com/wahidyankf/rhino), a Rust CLI consumed through a
 checksum-pinned wrapper. Its policy lives in `repo-config.yml`. Markdown line length is checked by markdownlint. Git
-hooks use husky, and Nx runs the tests. Run `npm run test:repo` for the deterministic repository checks.
+hooks use husky: pre-commit formats the staged files, commit-msg checks the message, and pre-push screens the pushed
+commits. The pull request runs every other check, and Nx runs the tests. Run `npm test` for the quick tests.
 
 Node and npm versions are pinned with [Volta](https://volta.sh) in the root `package.json`. Install Volta, then run
 `npm install` from the repository root. Biome lints, and Prettier formats. Every app pins exact dependency versions, and
 a package shared by two apps has the same version in both. Each version is more than a week old and has no known
 advisory.
 
-The `edutech-*` and `knowledge-base-*` apps live here. They are standalone and carry no Gherkin corpus. Their local
-Postgres databases run from the root Compose files `compose.edutech.yaml` and `compose.knowledge-base.yaml`.
+The `edutech-*` and `knowledge-base-*` apps live here and are standalone. Their behaviour is specified in Gherkin under
+[`specs/`](specs/README.md). Their local Postgres databases run from the root Compose files `compose.edutech.yaml` and
+`compose.knowledge-base.yaml`.
 
 ## Specs
 

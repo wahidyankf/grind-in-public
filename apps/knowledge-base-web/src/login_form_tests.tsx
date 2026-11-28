@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LoginForm } from "./login_form";
+import { stubFetchJson } from "../tests/support/fetch_double";
 
 afterEach(() => {
   cleanup();
@@ -31,16 +32,9 @@ function fill(email: string, password: string) {
 }
 
 describe("LoginForm", () => {
+  // @scenario specs/apps/knowledge-base/web/behaviours/login.feature: A wrong password shows the server message
   it("shows the server message for a wrong password", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(
-        new Response(JSON.stringify({ message: "Invalid email or password" }), {
-          status: 401,
-          headers: { "Content-Type": "application/json" },
-        }),
-      ),
-    );
+    stubFetchJson(401, { message: "Invalid email or password" });
     renderForm();
 
     fill("user@example.com", "wrong horse");
@@ -50,21 +44,31 @@ describe("LoginForm", () => {
     );
   });
 
+  // @scenario specs/apps/knowledge-base/web/behaviours/login.feature: An invalid email or an empty password shows a validation error and sends no request
+  it.each([
+    ["not-an-email", "correct horse battery", "Enter a valid email"],
+    ["user@example.com", "", "Enter your password"],
+  ])(
+    "shows '%s' and '%s' as a validation error without calling the API",
+    (email, password, message) => {
+      const fetchMock = vi.fn();
+      vi.stubGlobal("fetch", fetchMock);
+      renderForm();
+
+      fill(email, password);
+
+      expect(screen.getByRole("alert").textContent).toBe(message);
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
+
   it("passes the session to onLoggedIn after a successful login", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(
-        new Response(
-          JSON.stringify({
-            accessToken: "token",
-            tokenType: "bearer",
-            expiresIn: 900,
-            user: { id: "1", email: "user@example.com" },
-          }),
-          { status: 200, headers: { "Content-Type": "application/json" } },
-        ),
-      ),
-    );
+    stubFetchJson(200, {
+      accessToken: "token",
+      tokenType: "bearer",
+      expiresIn: 900,
+      user: { id: "1", email: "user@example.com" },
+    });
     const onLoggedIn = renderForm();
 
     fill("user@example.com", "correct horse");

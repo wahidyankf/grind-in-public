@@ -1,9 +1,27 @@
 import { defineConfig, devices } from "@playwright/test";
+import {
+  API_ORIGIN,
+  API_PORT,
+  WEB_ORIGIN,
+  WEB_PORT,
+} from "./tests/support/ports";
 
-const webPort = 3200;
-const backendPort = 8200;
+// The API gets its port from the e2e settings and its other settings from its own defaults, so the
+// token lifetime and secret the tests expect are the backend's defaults.
+const apiEnv: Record<string, string> = {
+  ...Object.fromEntries(
+    Object.entries(process.env).filter(
+      (entry): entry is [string, string] => entry[1] !== undefined,
+    ),
+  ),
+  PORT: String(API_PORT),
+};
+delete apiEnv.ACCESS_TOKEN_TTL_SECONDS;
+delete apiEnv.JWT_SECRET;
+delete apiEnv.NODE_ENV;
 
 // Tests run against the production builds, so they match what ships.
+// Both servers refuse to start on a port that is already in use, and no server is reused.
 export default defineConfig({
   testDir: "./tests",
   fullyParallel: true,
@@ -11,7 +29,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: "list",
   use: {
-    baseURL: `http://localhost:${webPort}`,
+    baseURL: WEB_ORIGIN,
     trace: "on-first-retry",
   },
   projects: [
@@ -24,16 +42,18 @@ export default defineConfig({
     {
       command:
         "npm --prefix ../knowledge-base-be run build && npm --prefix ../knowledge-base-be run start",
+      env: apiEnv,
       // Wait for the health check, not just an open port, so tests start only when the API is ready.
-      url: `http://localhost:${backendPort}/api/health`,
-      reuseExistingServer: !process.env.CI,
+      url: `${API_ORIGIN}/api/health`,
+      reuseExistingServer: false,
       timeout: 240_000,
     },
     {
-      command:
-        "npm --prefix ../knowledge-base-web run build && npm --prefix ../knowledge-base-web run start",
-      url: `http://localhost:${webPort}/api/health`,
-      reuseExistingServer: !process.env.CI,
+      // The preview server forwards /api to the API port, and --strictPort fails the run if the port is taken.
+      command: `npm --prefix ../knowledge-base-web run build && npm --prefix ../knowledge-base-web run start -- --host 127.0.0.1 --port ${WEB_PORT} --strictPort`,
+      env: { ...process.env, KB_API_PORT: String(API_PORT) },
+      url: `${WEB_ORIGIN}/api/health`,
+      reuseExistingServer: false,
       timeout: 240_000,
     },
   ],

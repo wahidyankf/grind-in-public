@@ -1,0 +1,72 @@
+name: Main Test
+
+# The scheduled surface runs here, once a day and after each change lands on main.
+# It holds the end-to-end targets that no pull request waits for (C17), so a
+# failure here means main has drifted red outside any pull request.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Daily, well outside the working day in the maintainer's timezone.
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NX_NO_CLOUD: "true"
+  NX_DAEMON: "false"
+
+jobs:
+  scheduled-surface:
+    name: scheduled-surface
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24.21.0"
+          cache: npm
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13.18"
+
+      - uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
+        with:
+          version: 0.12.16
+          checksum: 8e5c6e5523dffc2dcf615bd995554c84c9feb4e577808a3fb8698a639d3f8d9c
+
+      - name: Sync the edutech-be Python environment
+        working-directory: apps/edutech-be
+        run: uv sync --locked
+
+      - run: npm ci
+
+      # The end-to-end suites drive a real browser, installed from the workspace's own
+      # @playwright/test version, so the browser always matches the test runner.
+      - name: Install the Chromium browser for the end-to-end suites
+        run: npm exec -- playwright install --with-deps chromium
+
+      # Proves the pin resolves and verifies on a runner with an empty cache,
+      # which is the state every adopter starts from. A failure here is a broken
+      # pin rather than a failing gate, and the two deserve different names.
+      - name: Pinned RHINO bootstrap
+        run: |
+          set -eu
+          # The wrapper refuses on a digest or identity mismatch, so reaching this
+          # comparison at all already means both verified.
+          pinned=$(sed -n 's/^version=//p' rhino.lock)
+          test "$(./rhino version)" = "${pinned%%-*}"
+
+      # The surface runs every declared scheduled gate, in declaration order, and
+      # nothing is filtered by hand. A run that narrowed itself would report green
+      # for a subset nobody chose.
+      - name: Run the scheduled surface
+        run: |
+          set -eu
+          ./rhino gate run --surface scheduled

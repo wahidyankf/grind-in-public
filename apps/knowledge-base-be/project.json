@@ -57,6 +57,7 @@
     },
     "test:integration": {
       "executor": "nx:run-commands",
+      "dependsOn": ["db:up", "db:migrate"],
       "options": {
         "command": "npm run test:integration",
         "cwd": "apps/knowledge-base-be"
@@ -104,7 +105,8 @@
         "commands": [
           "npx nx typecheck knowledge-base-be",
           "npx nx lint knowledge-base-be",
-          "npx nx test:unit knowledge-base-be"
+          "npx nx test:unit knowledge-base-be",
+          "npx nx test:behaviour:coverage knowledge-base-be"
         ],
         "cwd": ".",
         "parallel": false
@@ -114,6 +116,13 @@
       "executor": "nx:run-commands",
       "options": {
         "command": "npx nx watch --projects=knowledge-base-be --initialRun -- npx nx run-many -t typecheck lint test:unit -p knowledge-base-be --output-style=stream",
+        "cwd": "."
+      }
+    },
+    "test:behaviour:coverage": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "./rhino behaviour coverage validate",
         "cwd": "."
       }
     }

@@ -16,23 +16,63 @@ dev = [
     "httpx>=0.28.1",
     "pyright>=1.1.414",
     "pytest>=9.1.1",
+    "pytest-cov>=7.1.0",
     "pytest-watcher>=0.6.3",
     "ruff>=0.17.0",
 ]
 
+# Unit run: "uv run pytest" collects only the colocated unit tests and measures them.
+# The integration and e2e runs select their own directory and pass --no-cov.
 [tool.pytest.ini_options]
 testpaths = ["edutech_be"]
 python_files = ["*_tests.py"]
-addopts = "--ignore-glob=*_production_tests.py"
+addopts = "--cov=edutech_be"
 pythonpath = ["."]
-markers = ["integration: needs the Postgres container from compose.edutech.yaml"]
+markers = [
+    "integration: needs the Postgres database named by DATABASE_URL",
+    "e2e: starts the app with uvicorn and calls it over loopback HTTP",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["edutech_be"]
+# Unit test files are test code, not production code, so they are not measured.
+omit = ["*_tests.py"]
+
+[tool.coverage.report]
+fail_under = 99
+show_missing = true
 
 [tool.ruff]
 line-length = 88
 target-version = "py313"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "B", "UP"]
+select = ["E", "F", "I", "B", "UP", "TID"]
+
+# Hermetic unit tests: the colocated unit tests may not reach the clock, the environment,
+# the network, processes, or randomness. They take doubles instead (see tests/doubles).
+# The negated pattern keeps the ban off production code, tests/integration, and tests/e2e.
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"os.environ".msg = "Unit tests read no environment. Pass a Mapping instead."
+"os.getenv".msg = "Unit tests read no environment. Pass a Mapping instead."
+"subprocess".msg = "Unit tests start no processes. Use a double."
+"socket".msg = "Unit tests open no sockets. Use a double."
+"urllib.request".msg = "Unit tests make no network calls. Use a double."
+"time.time".msg = "Unit tests read no clock. Inject a clock."
+"datetime.datetime.now".msg = "Unit tests read no clock. Inject a clock."
+"datetime.datetime.utcnow".msg = "Unit tests read no clock. Inject a clock."
+"random".msg = "Unit tests use no randomness. Inject a source."
+"secrets".msg = "Unit tests use no randomness. Inject a source."
+"uuid.uuid4".msg = "Unit tests use no randomness. Inject an id source."
+
+[tool.ruff.lint.per-file-ignores]
+# Scenario binding comments ("# @scenario <feature-path>: <scenario name>") keep the full scenario name on one line
+# by the binding contract, and a comment cannot wrap. E501 is ignored only in the files that hold those bindings.
+"!edutech_be/*_tests.py" = ["TID251"]
+"edutech_be/*_tests.py" = ["E501"]
+"tests/integration/**" = ["E501"]
+"tests/e2e/**" = ["E501"]
 
 [tool.pyright]
 include = ["edutech_be"]

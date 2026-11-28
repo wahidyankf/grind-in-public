@@ -44,7 +44,7 @@
     "test:unit": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "npx vitest run",
+        "command": "npx vitest run --coverage",
         "cwd": "apps/edutech-web"
       }
     },
@@ -61,7 +61,8 @@
         "commands": [
           "npx nx typecheck edutech-web",
           "npx nx lint edutech-web",
-          "npx nx test:unit edutech-web"
+          "npx nx test:unit edutech-web",
+          "npx nx test:behaviour:coverage edutech-web"
         ],
         "cwd": ".",
         "parallel": false
@@ -71,6 +72,21 @@
       "executor": "nx:run-commands",
       "options": {
         "command": "npx nx watch --projects=edutech-web --initialRun -- npx nx run-many -t typecheck lint test:unit -p edutech-web --output-style=stream",
+        "cwd": "."
+      }
+    },
+    "test:integration": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build"],
+      "options": {
+        "command": "npx vitest run --config vitest.integration.config.mts",
+        "cwd": "apps/edutech-web"
+      }
+    },
+    "test:behaviour:coverage": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "./rhino behaviour coverage validate",
         "cwd": "."
       }
     }

@@ -43,6 +43,11 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+# Coverage outputs: Coverage.py data and HTML reports, and the JSON that Istanbul and Vitest write.
+.coverage
+.coverage.*
+htmlcov/
+coverage-final.json
 .pyright/
 # Go: compiled binaries, test binaries, and coverage profiles.
 *.exe

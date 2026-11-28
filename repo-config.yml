@@ -1,5 +1,5 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/wahidyankf/rhino/v0.16.7/schemas/repo-config/v2.schema.json
-# Read only by RHINO's Markdown checks (internal links and Mermaid). Nothing else reads this file.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/wahidyankf/rhino/v0.19.0/schemas/repo-config/v2.schema.json
+# Read by RHINO's Markdown, behaviour, and gate checks. Nothing else reads this file.
 schema: rhino/repo-config/v2
 
 repository: {}
@@ -12,11 +12,15 @@ scan:
     - local-tmp
     - generated-reports
     - dist
+    - worktrees
 
 policies:
   markdown:
     internal-link:
-      exclude-sources: []
+      # Vendored copy of the ose-rules scanner README. Its links point at ose-rules
+      # governance files this repository does not hold (category: vendored).
+      exclude-sources:
+        - scripts/public-safety/README.md
     mermaid:
       authoring-rule: rendered
       node-label-graphemes: 32
@@ -49,3 +53,470 @@ policies:
         - "#000000"
         - "#FFFFFF"
       require-default-class: true
+
+  behaviour:
+    corpus:
+      - specs/apps/edutech/be/behaviours
+      - specs/apps/edutech/web/behaviours
+      - specs/apps/knowledge-base/be/behaviours
+      - specs/apps/knowledge-base/web/behaviours
+    levels:
+      unit:
+        - apps/edutech-be/edutech_be/*_tests.py
+        - apps/edutech-web/app/**/*_tests.ts
+        - apps/edutech-web/app/**/*_tests.tsx
+        - apps/knowledge-base-be/src/*_tests.ts
+        - apps/knowledge-base-web/src/*_tests.ts
+        - apps/knowledge-base-web/src/*_tests.tsx
+      integration:
+        - apps/edutech-be/tests/integration/*_tests.py
+        - apps/edutech-web/tests/integration/*_tests.ts
+        - apps/knowledge-base-be/tests/integration/*_tests.ts
+        - apps/knowledge-base-web/tests/integration/*_tests.tsx
+      e2e:
+        - apps/edutech-be/tests/e2e/*_tests.py
+        - apps/edutech-web-e2e/tests/*.spec.ts
+        - apps/knowledge-base-web-e2e/tests/*.spec.ts
+
+gates:
+  composition:
+    pull-request: { relation: at-least }
+  # The C6 placement: each local surface holds only the work its allowed list
+  # names (W07), and every other check runs at the pull-request surface.
+  wiring:
+    hooks:
+      directory: .husky
+    ci:
+      directory: .github/workflows
+    local-surfaces:
+      pre-commit: [format-staged]
+      commit-msg: [commit-message]
+      pre-push: [public-safety-range]
+  entries:
+    - id: format-staged
+      type: mutation
+      inputs:
+        staged: { kind: files }
+      mutation: { local: apply-index, ci: verify-clean }
+      command:
+        executable: bash
+        args:
+          - { literal: scripts/format-staged.sh }
+          - { input: staged.paths, expand: repeat }
+      run-on:
+        pre-commit:
+          bind:
+            staged: { source: git-index }
+        pull-request:
+          bind:
+            staged: { source: explicit-range, range: explicit }
+    - id: commit-message
+      type: check
+      inputs:
+        message: { kind: commit-message }
+      command:
+        executable: bash
+        args:
+          - { literal: scripts/check-commit-message.sh }
+        environment:
+          RHINO_GATE_MESSAGE: { input: message.text }
+      run-on:
+        commit-msg:
+          bind:
+            message: { source: hook-message-file }
+        pull-request:
+          bind:
+            message: { source: explicit-range, range: explicit }
+    - id: public-safety-range
+      type: check
+      inputs:
+        range: { kind: commit-range }
+      command:
+        executable: bash
+        args:
+          - { literal: scripts/public-safety/check.sh }
+        environment:
+          PUBLIC_SAFETY_BASE: { input: range.base }
+          PUBLIC_SAFETY_HEAD: { input: range.head }
+      run-on:
+        pre-push:
+          bind:
+            range: { source: push-updates, fallback: refs/remotes/origin/main }
+        pull-request:
+          bind:
+            range: { source: explicit-range, range: explicit }
+    - id: commit-history
+      type: check
+      inputs:
+        range: { kind: commit-range }
+      command:
+        executable: bash
+        args:
+          - { literal: scripts/check-commit-range.sh }
+          - { input: range.base, expand: single }
+          - { input: range.head, expand: single }
+      run-on:
+        pull-request:
+          reason:
+            "Commitlint must receive each immutable commit separately, rather
+            than one concatenated message stream."
+          bind:
+            range: { source: explicit-range, range: explicit }
+    - id: public-safety-tree
+      type: check
+      command:
+        executable: bash
+        args:
+          - { literal: scripts/public-safety/check.sh }
+      run-on:
+        pull-request:
+          reason:
+            "C11: the tree scan runs at pull-request; pre-push screens the
+            pushed range alone."
+    - id: public-safety-message
+      type: check
+      inputs:
+        message: { kind: commit-message }
+      command:
+        executable: bash
+        args:
+          - { literal: scripts/public-safety/check.sh }
+        environment:
+          PUBLIC_SAFETY_MESSAGE: { input: message.text }
+      run-on:
+        pull-request:
+          reason:
+            "C11: messages are screened at pull-request and again at pre-push
+            over the range."
+          bind:
+            message: { source: explicit-range, range: explicit }
+    - id: public-safety-tests
+      type: check
+      command:
+        executable: bash
+        args:
+          - { literal: scripts/public-safety/tests/run.sh }
+      run-on:
+        pull-request:
+          reason:
+            "The scanner regression suite needs the pull-request checkout; local
+            hooks must remain bounded."
+    - id: repo-config
+      type: check
+      command:
+        executable: ./rhino
+        args:
+          - { literal: repo-config }
+          - { literal: validate }
+      run-on:
+        pull-request:
+          reason:
+            "C6: a check outside the local hooks' allowed lists runs at
+            pull-request only."
+    - id: internal-link
+      type: check
+      command:
+        executable: ./rhino
+        args:
+          - { literal: md }
+          - { literal: internal-link }
+          - { literal: validate }
+      run-on:
+        pull-request:
+          reason:
+            "C6: a check outside the local hooks' allowed lists runs at
+            pull-request only."
+    - id: mermaid
+      type: check
+      command:
+        executable: ./rhino
+        args:
+          - { literal: md }
+          - { literal: mermaid }
+          - { literal: validate }
+      run-on:
+        pull-request:
+          reason:
+            "C6: a check outside the local hooks' allowed lists runs at
+            pull-request only."
+    - id: markdownlint
+      type: check
+      command:
+        executable: npm
+        args:
+          - { literal: run }
+          - { literal: check:markdown-line-length }
+      run-on:
+        pull-request:
+          reason:
+            "C6: a check outside the local hooks' allowed lists runs at
+            pull-request only."
+    - id: format-check
+      type: check
+      command:
+        executable: npm
+        args:
+          - { literal: run }
+          - { literal: format:check }
+      run-on:
+        pull-request:
+          reason:
+            "C6: a check outside the local hooks' allowed lists runs at
+            pull-request only."
+    - id: python-format
+      type: check
+      command:
+        executable: npm
+        args:
+          - { literal: exec }
+          - { literal: -- }
+          - { literal: nx }
+          - { literal: run }
+          - { literal: edutech-be:format }
+      run-on:
+        pull-request:
+          reason:
+            "C6: a check outside the local hooks' allowed lists runs at
+            pull-request only."
+    - id: british-spelling
+      type: check
+      command:
+        executable: bash
+        args:
+          - { literal: scripts/check-spelling.sh }
+      run-on:
+        pull-request:
+          reason:
+            "C6: a check outside the local hooks' allowed lists runs at
+            pull-request only."
+    - id: hooks-health
+      type: check
+      command:
+        executable: bash
+        args:
+          - { literal: scripts/check-hooks.sh }
+      run-on:
+        pull-request:
+          reason:
+            "C6: a check outside the local hooks' allowed lists runs at
+            pull-request only."
+    - id: behaviour-coverage
+      type: check
+      command:
+        executable: ./rhino
+        args:
+          - { literal: behaviour }
+          - { literal: coverage }
+          - { literal: validate }
+      run-on:
+        pull-request:
+          reason:
+            "C13: the behaviour corpus is bound at pull-request, and the scan
+            needs the whole tree."
+    - id: quick-edutech-be
+      type: check
+      command:
+        executable: npm
+        args:
+          - { literal: exec }
+          - { literal: -- }
+          - { literal: nx }
+          - { literal: run }
+          - { literal: edutech-be:test:quick }
+      run-on:
+        pull-request:
+          reason:
+            "C6 and C17: a quick suite outside the local hooks' allowed lists
+            runs on every pull request."
+    - id: quick-edutech-web
+      type: check
+      command:
+        executable: npm
+        args:
+          - { literal: exec }
+          - { literal: -- }
+          - { literal: nx }
+          - { literal: run }
+          - { literal: edutech-web:test:quick }
+      run-on:
+        pull-request:
+          reason:
+            "C6 and C17: a quick suite outside the local hooks' allowed lists
+            runs on every pull request."
+    - id: quick-edutech-web-e2e
+      type: check
+      command:
+        executable: npm
+        args:
+          - { literal: exec }
+          - { literal: -- }
+          - { literal: nx }
+          - { literal: run }
+          - { literal: edutech-web-e2e:test:quick }
+      run-on:
+        pull-request:
+          reason:
+            "C6 and C17: a quick suite outside the local hooks' allowed lists
+            runs on every pull request."
+    - id: quick-knowledge-base-be
+      type: check
+      command:
+        executable: npm
+        args:
+          - { literal: exec }
+          - { literal: -- }
+          - { literal: nx }
+          - { literal: run }
+          - { literal: knowledge-base-be:test:quick }
+      run-on:
+        pull-request:
+          reason:
+            "C6 and C17: a quick suite outside the local hooks' allowed lists
+            runs on every pull request."
+    - id: quick-knowledge-base-web
+      type: check
+      command:
+        executable: npm
+        args:
+          - { literal: exec }
+          - { literal: -- }
+          - { literal: nx }
+          - { literal: run }
+          - { literal: knowledge-base-web:test:quick }
+      run-on:
+        pull-request:
+          reason:
+            "C6 and C17: a quick suite outside the local hooks' allowed lists
+            runs on every pull request."
+    - id: quick-knowledge-base-web-e2e
+      type: check
+      command:
+        executable: npm
+        args:
+          - { literal: exec }
+          - { literal: -- }
+          - { literal: nx }
+          - { literal: run }
+          - { literal: knowledge-base-web-e2e:test:quick }
+      run-on:
+        pull-request:
+          reason:
+            "C6 and C17: a quick suite outside the local hooks' allowed lists
+            runs on every pull request."
+    - id: integration-edutech-be
+      type: check
+      command:
+        executable: bash
+        args:
+          - { literal: scripts/tee-output.sh }
+          - { literal: local-tmp/gate-logs/integration-edutech-be.log }
+          - { literal: -- }
+          - { literal: npm }
+          - { literal: exec }
+          - { literal: -- }
+          - { literal: nx }
+          - { literal: run }
+          - { literal: edutech-be:test:integration }
+          - { literal: --output-style=static }
+      run-on:
+        pull-request:
+          reason: "C17: runs on every pull request."
+    - id: integration-edutech-web
+      type: check
+      command:
+        executable: bash
+        args:
+          - { literal: scripts/tee-output.sh }
+          - { literal: local-tmp/gate-logs/integration-edutech-web.log }
+          - { literal: -- }
+          - { literal: npm }
+          - { literal: exec }
+          - { literal: -- }
+          - { literal: nx }
+          - { literal: run }
+          - { literal: edutech-web:test:integration }
+          - { literal: --output-style=static }
+      run-on:
+        pull-request:
+          reason: "C17: runs on every pull request."
+    - id: integration-knowledge-base-be
+      type: check
+      command:
+        executable: bash
+        args:
+          - { literal: scripts/tee-output.sh }
+          - { literal: local-tmp/gate-logs/integration-knowledge-base-be.log }
+          - { literal: -- }
+          - { literal: npm }
+          - { literal: exec }
+          - { literal: -- }
+          - { literal: nx }
+          - { literal: run }
+          - { literal: knowledge-base-be:test:integration }
+          - { literal: --output-style=static }
+      run-on:
+        pull-request:
+          reason: "C17: runs on every pull request."
+    - id: integration-knowledge-base-web
+      type: check
+      command:
+        executable: bash
+        args:
+          - { literal: scripts/tee-output.sh }
+          - { literal: local-tmp/gate-logs/integration-knowledge-base-web.log }
+          - { literal: -- }
+          - { literal: npm }
+          - { literal: exec }
+          - { literal: -- }
+          - { literal: nx }
+          - { literal: run }
+          - { literal: knowledge-base-web:test:integration }
+          - { literal: --output-style=static }
+      run-on:
+        pull-request:
+          reason: "C17: runs on every pull request."
+    - id: e2e-edutech-be
+      type: check
+      command:
+        executable: npm
+        args:
+          - { literal: exec }
+          - { literal: -- }
+          - { literal: nx }
+          - { literal: run }
+          - { literal: edutech-be:test:e2e }
+      run-on:
+        scheduled:
+          reason:
+            "C17: end-to-end runs in the scheduled and main workflow, never per
+            pull request."
+    - id: e2e-edutech-web
+      type: check
+      command:
+        executable: npm
+        args:
+          - { literal: exec }
+          - { literal: -- }
+          - { literal: nx }
+          - { literal: run }
+          - { literal: edutech-web-e2e:test:e2e }
+      run-on:
+        scheduled:
+          reason:
+            "C17: end-to-end runs in the scheduled and main workflow, never per
+            pull request."
+    - id: e2e-knowledge-base
+      type: check
+      command:
+        executable: npm
+        args:
+          - { literal: exec }
+          - { literal: -- }
+          - { literal: nx }
+          - { literal: run }
+          - { literal: knowledge-base-web-e2e:test:e2e }
+      run-on:
+        scheduled:
+          reason:
+            "C17: end-to-end runs in the scheduled and main workflow, never per
+            pull request."

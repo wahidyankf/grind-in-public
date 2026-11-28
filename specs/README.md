@@ -15,8 +15,9 @@ as-built boundaries.
 
 ## Current Specifications
 
-No subject carries specifications at present. A directory appears under `specs/apps/` when the application it mirrors
-gains a specification, not before.
+Two applications carry specifications so far: `specs/apps/edutech/` and `specs/apps/knowledge-base/`, each with API and
+web `behaviours/` corpora. A directory appears under `specs/apps/` when the application it mirrors gains a
+specification, not before.
 
 Repository tooling under `scripts/` carries no Gherkin corpus. The corpus rule binds applications and libraries, and a
 feature file no adapter consumes would claim coverage it does not have; those scripts are proved by the test file beside
