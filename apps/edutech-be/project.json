@@ -92,6 +92,7 @@
     },
     "db:migrate": {
       "executor": "nx:run-commands",
+      "dependsOn": ["db:up"],
       "options": {
         "command": "uv run alembic upgrade head",
         "cwd": "apps/edutech-be"
