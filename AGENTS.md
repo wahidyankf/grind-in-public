@@ -134,6 +134,11 @@ floor, and no behaviour binding. Evidence: `rg -n drill apps .github package.jso
   in the workflow files under `.github/workflows`.
 - Commit and push only when the owner asks. Landing on `main` is not deploying.
 - Keep test data synthetic and isolated.
+- Production data access: an agent never connects to, queries, or changes a production database or other production data
+  store. This covers a client CLI, ORM, migration tool, script, pipeline step, or MCP or database tool, and also a
+  read-only query. For production, give the human only the query or command text, one line on what it does, and what
+  result to paste back. The human reviews and runs it. Local, test, and agent-created ephemeral databases, such as the
+  Postgres from `db:up`, are not production.
 - Remove the test containers, volumes, and networks this work leaked only by exact name, found through their compose
   label `com.docker.compose.project.working_dir` under this checkout, and never with a blanket prune.
 - Diagrams are Mermaid with `accTitle` and `accDescr`. Keep labels short and plain. Colours come only from the
