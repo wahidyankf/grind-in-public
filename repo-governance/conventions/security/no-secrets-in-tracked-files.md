@@ -31,8 +31,8 @@ leaves every other copy open.
 
 Outside version history, in the locations recorded by the census that [Environment Variable
 Contract][catalog-environment-variable-contract] defines: real environment files, an ignored secrets directory, a
-platform's secret store, or a password manager. The committed template holds names and placeholders only, and agent
-access to real files is governed by [Agent Environment-File Access][catalog-agent-env-file-access].
+platform's secret store, or a password manager. This repository tracks no environment template, and agent access to real
+files is governed by [Agent Environment-File Access][catalog-agent-env-file-access].
 
 An ignore rule reduces accidental tracking; it is not a security boundary, because a forced add walks straight past it.
 The leak scan that [Agent Environment-File Access][catalog-agent-env-file-access] defines refuses that add only for a
@@ -71,12 +71,16 @@ harmless.
 
 ## Agent Tool Access
 
-Agent tools must not directly read, write, or edit `.env*` files, except `.env.example`. Paths under `secrets/` and
-`credentials/` are also protected. The repository owns these restrictions.
-[`.agents/agent-policy.json`][catalog-agent-policy-json] declares the path patterns for `scripts/agent-policy-hook.sh`;
-the tracked `.serena/project.yml` excludes the same paths from semantic indexing. Claude Code, OpenCode, and Command
-Code native bindings enforce their own physical checkout; neutral routing covers cross-repository operations.
-Compute-admission exemptions do not waive these restrictions.
+Agent tools must not directly read, write, or edit `.env*` files. Paths under `secrets/` and `credentials/` are also
+protected, and no `*.local.yml` file is opened. The repository owns these restrictions, and they bind every harness.
+
+What enforces them here is narrower than the rule:
+
+- [`.agents/agent-policy.json`](../../../.agents/agent-policy.json) declares the path patterns that the
+  [Pi extension](../../development/agents/harness-adapters/005-pi-policy-extension.md) judges. No other harness has a
+  tracked guard in this repository, so there the rule is unenforced.
+- The tracked `.serena/project.yml` excludes environment files, and only those, from semantic indexing.
+- The tracked-path guard refuses a forced add of a protected path before it enters history.
 
 [catalog-public-outbound-safety]:
   https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/conventions/security/public-outbound-safety.md
@@ -84,5 +88,3 @@ Compute-admission exemptions do not waive these restrictions.
   https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/conventions/security/environment-variable-contract.md
 [catalog-agent-env-file-access]:
   https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/conventions/security/agent-env-file-access.md
-[catalog-agent-policy-json]:
-  https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/.agents/agent-policy.json
