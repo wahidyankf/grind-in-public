@@ -28,13 +28,14 @@ adopted.
 
 ## Authorization
 
-No adopted document grants a standing permission, with one exception that the owner asked for: listing a machine in the
-local agent context permits dispatch to it, under every condition and safety rule of
-[Remote Dispatch](../development/workflow/remote-dispatch.md).
+Dispatch goes only to machines that the [local agent context](../conventions/structure/local-agent-context.md) lists,
+under every condition and safety rule of [Remote Dispatch](../development/workflow/remote-dispatch.md). A listing is not
+permission.
 
-Each of these otherwise needs the owner's authorization for that one operation: skipping a hook or gate; a force or
+Each of these needs the owner's authorization for that one operation: skipping a hook or gate; a force or
 history-rewriting Git operation; deleting anything the task did not create; a merge, release, or deploy; writing in
-another repository; and access to another machine. Production data stores stay closed to agents, as AGENTS.md states.
+another repository; and access to another machine, dispatch included. Production data stores stay closed to agents, as
+AGENTS.md states. No adopted document grants a standing permission for any of these.
 
 ## Precedence
 
