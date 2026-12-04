@@ -2,11 +2,13 @@ name: PR Quality Gate
 
 # Every registry entry that runs on pull-request runs here, through the pinned RHINO.
 # No job copies a gate's command. Each job names its entries with --entry, and
-# together the jobs cover all 26 pull-request entries exactly once:
+# together the jobs cover all 34 pull-request entries exactly once:
 #
 #   checks                  public-safety-tree, public-safety-tests, repo-config, internal-link,
 #                           mermaid, markdownlint, format-check, python-format, british-spelling,
-#                           hooks-health, behaviour-coverage
+#                           hooks-health, behaviour-coverage, staged-environment, word-budget,
+#                           harness-adapters, tracked-paths-tests, local-adapters-tests,
+#                           pi-agent-policy-tests, remote-dispatch-refusal, remote-dispatch-tests
 #   commit-messages         commit-message, commit-history, public-safety-range, public-safety-message
 #   verify-clean            format-staged, then fails if the replay changed any file
 #   quick-<project>         one job for each quick target, six in all
@@ -96,6 +98,14 @@ jobs:
             --entry british-spelling \
             --entry hooks-health \
             --entry behaviour-coverage \
+            --entry staged-environment \
+            --entry word-budget \
+            --entry harness-adapters \
+            --entry tracked-paths-tests \
+            --entry local-adapters-tests \
+            --entry pi-agent-policy-tests \
+            --entry remote-dispatch-refusal \
+            --entry remote-dispatch-tests \
             --base "${BASE_SHA}" --head "${HEAD_SHA}"
 
   commit-messages:

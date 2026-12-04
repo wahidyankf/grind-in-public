@@ -25,7 +25,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "nx run-many -t lint",
-    "prepare": "husky",
+    "prepare": "husky && bash scripts/generate-local-adapters.sh",
     "test": "npm run test:quick",
     "test:behaviour:coverage": "./rhino behaviour coverage validate",
     "test:e2e": "nx run-many -t test:e2e",
