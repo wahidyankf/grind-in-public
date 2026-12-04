@@ -44,13 +44,11 @@ Run use-local-context with need "read the notes folder about release steps".
 
 ## Related Workflows
 
-- [Dev Artifact Clean-Up][catalog-dev-artifact-clean-up] removes what a task left behind, on this machine or a target.
+- Clean-up removes only what the task itself created, on this machine or a target, and never by force.
 
 [Local Agent Context](../../conventions/structure/local-agent-context.md) owns what the file holds. This workflow
 implements [Evidence Over Assertion][catalog-evidence-over-assertion] and
 [Fail Closed](../../principles/fail-closed.md).
 
-[catalog-dev-artifact-clean-up]:
-  https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/workflows/maintenance/dev-artifact-clean-up.md
 [catalog-evidence-over-assertion]:
   https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/principles/evidence-over-assertion.md

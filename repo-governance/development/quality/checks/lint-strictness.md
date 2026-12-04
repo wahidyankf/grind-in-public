@@ -47,7 +47,7 @@ the day it goes live, and every later failure belongs to the change that caused 
 
 Suppress a rule only at the spots where following it would cost clarity or reproducibility while buying no real safety.
 Every waiver sits at the point of suppression, as an inline directive or a commented entry in the tool's configuration,
-and states its reason.
+and states its reason. An agent proposes a waiver to its caller and never adds one unasked.
 
 Never suppress silently, and never disable a rule across the repository to quiet one file. A waiver nobody can find is
 indistinguishable from a rule nobody enforces.

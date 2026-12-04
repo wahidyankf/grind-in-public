@@ -70,12 +70,12 @@
     {
       "id": "instruction",
       "path": "AGENTS.md",
-      "digest": "85d854bdeaaafeac17b8f12542f303bc416419de13cd015c48676785a4301f09"
+      "digest": "98cde9a584616e2a9f897834d2c054a09f68170c1f2cbd0ea2ea708efab37e36"
     },
     {
       "id": "agent/repo-setup-manager",
       "path": "agents/repo-setup-manager.md",
-      "digest": "4d958f53e99a311b37cb32532e2d10b671b64a0d77bc881d02b8e7e048948872"
+      "digest": "46325d75b73143b7ce9bd5f7275760fc66ca9ba48ee3043fe3e4e406463694f4"
     },
     {
       "id": "agent/swe-api-tester",

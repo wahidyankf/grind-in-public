@@ -114,10 +114,15 @@ alive() {
 	done <"$STUB_PIDS"
 	return 1
 }
+# The stub records itself and its child, so a check of the run covers the parent as well.
+recorded() {
+	[[ $(grep -c '^[0-9][0-9]*$' "$STUB_PIDS") == 2 ]] || fail "$1: the stub did not record two process IDs"
+}
 gone() {
 	if [[ ! -s "$STUB_PIDS" ]] || alive; then
 		fail "$1: a process was left behind"
 	fi
+	recorded "$1"
 }
 # timed NAME MAX [env-assignment...]: run the script and require it to return within MAX seconds.
 timed() {
@@ -140,7 +145,7 @@ gone 'stuck generation'
 # The signal reaches every process of the run, not only the first.
 # The stubs expand their own variables.
 # shellcheck disable=SC2016
-printf '#!/usr/bin/env bash\nsleep 40 &\nprintf "%%s\\n%%s\\n" "$" "$!" >"$STUB_PIDS"\nwait\n' >"$root/rhino"
+printf '#!/usr/bin/env bash\nsleep 40 &\nprintf "%%s\\n%%s\\n" "$$" "$!" >"$STUB_PIDS"\nwait\n' >"$root/rhino"
 timed 'a run with a child' 10
 one_warning 'a run with a child'
 sleep 1
@@ -148,11 +153,12 @@ gone 'a run with a child'
 
 # A run that does not stop is never killed outright; the caller is released anyway.
 # shellcheck disable=SC2016
-printf '#!/usr/bin/env bash\ntrap "" TERM\nsleep 40 &\nprintf "%%s\\n%%s\\n" "$" "$!" >"$STUB_PIDS"\nwait\n' \
+printf '#!/usr/bin/env bash\ntrap "" TERM\nsleep 40 &\nprintf "%%s\\n%%s\\n" "$$" "$!" >"$STUB_PIDS"\nwait\n' \
 	>"$root/rhino"
 timed 'a run ignoring TERM' 15
 one_warning 'a run ignoring TERM'
 alive || fail 'a run ignoring TERM: it was killed outright'
+recorded 'a run ignoring TERM'
 while IFS= read -r pid; do
 	kill -KILL "$pid" 2>/dev/null || true
 done <"$STUB_PIDS"

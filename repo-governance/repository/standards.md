@@ -26,6 +26,16 @@ rules they cite, and the machine-local customization rules were adopted by expli
 A copied rule links to the catalog at that commit for a document this repository did not adopt. No plan system was
 adopted.
 
+## Authorization
+
+No adopted document grants a standing permission, with one exception that the owner asked for: listing a machine in the
+local agent context permits dispatch to it, under every condition and safety rule of
+[Remote Dispatch](../development/workflow/remote-dispatch.md).
+
+Each of these otherwise needs the owner's authorization for that one operation: skipping a hook or gate; a force or
+history-rewriting Git operation; deleting anything the task did not create; a merge, release, or deploy; writing in
+another repository; and access to another machine. Production data stores stay closed to agents, as AGENTS.md states.
+
 ## Precedence
 
 Where an adopted document disagrees with [AGENTS.md](../../AGENTS.md) or with a document in this directory, this

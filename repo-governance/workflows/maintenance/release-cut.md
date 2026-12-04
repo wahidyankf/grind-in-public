@@ -11,9 +11,8 @@ when_to_use: >-
 
 ## Entry
 
-The revision is on the default branch via the repository's integration path, and the release is authorized. An adopted
-[Upstream Tool Defects](../../development/workflow/upstream-tool-defects.md) standard authorizes releasing a covered
-tool's merged fix.
+The revision is on the default branch via the repository's integration path, and the owner authorized this release. No
+adopted document authorizes a release by itself.
 
 - `version` (`string`, required): the version to publish, chosen by the change class
   [Public Contract](../../development/quality/architecture/public-contract.md) assigns.
@@ -53,7 +52,7 @@ Run release-cut for version 1.4.0 at revision <full-commit-id>.
 ## Related Workflows
 
 - [Dependency Bump Planning][c4] can snapshot eligible bumps first.
-- [Dev Artifact Clean-Up][c5] removes the release checkout and build scratch afterwards.
+- Afterwards, remove the release checkout and build scratch that this run created, never by force.
 
 ## Adopter Decision: Build Location
 
@@ -97,8 +96,6 @@ existing tag, dirty tree, or mismatched revision stops the run.
   https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/conventions/security/public-outbound-safety.md
 [c4]:
   https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/workflows/maintenance/dependency-bump-planning.md
-[c5]:
-  https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/workflows/maintenance/dev-artifact-clean-up.md
 [c6]:
   https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/principles/immutability.md
 [c7]:

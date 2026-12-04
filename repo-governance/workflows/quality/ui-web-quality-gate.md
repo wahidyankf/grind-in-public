@@ -77,8 +77,8 @@ no row.
 | `FAIL`               | gives each open blocking row an owner (idea brief, plan item, or issue), continues  |
 | `BLOCKED`            | records the cause (tooling, input-changed, or unavailable), then acts as for `FAIL` |
 
-No verdict stops the caller. Merge readiness stays with the repository's deterministic gates and [Pull Request
-Merge][catalog-pull-request-merge].
+No verdict stops the caller. Merge readiness stays with the repository's deterministic gates, and each merge needs the
+owner's authorization for that pull request.
 
 ## Ledger
 
@@ -104,5 +104,3 @@ Run ui-web-quality-gate on the staging address and its checkout specification.
   https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/development/workflow/quality-gate-contract/002-sequence-and-termination.md
 [catalog-002-sequence-and-termination-termination]:
   https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/development/workflow/quality-gate-contract/002-sequence-and-termination.md#termination
-[catalog-pull-request-merge]:
-  https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/development/workflow/pull-request-merge.md

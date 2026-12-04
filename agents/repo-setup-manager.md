@@ -41,7 +41,7 @@ once [Execution][c2] has entered the checkout, or proves readiness on request.
    none of its own.
 4. **Run the baseline.** Run each in-scope gate and keep its command, pass, fail, and skip counts, and the full output
    of every failure. Where the repository admits compute through an admission guard, each command passes through it
-   once, per [Resource-Aware Development][c3]. A gate that inspected nothing is recorded as not run, per
+   once. A gate that inspected nothing is recorded as not run, per
    [Software Quality Enforcement](../repo-governance/development/quality/checks/software-quality-enforcement.md).
 5. **Triage each failure.** A missing regenerable artifact is regenerated with the declared command and the gate re-run,
    per [Triage and Investigation][l1]. What still fails after a clean regeneration is a defect.
@@ -95,6 +95,4 @@ for example through [SWE Debugger](swe-debugger.md).
   https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/conventions/structure/plans/011-phase-boundaries-and-delivery-choices.md
 [c2]:
   https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/workflows/plan/plan-execution.md
-[c3]:
-  https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/development/workflow/resource-aware-development.md
 [l1]: ../repo-governance/development/quality/evidence/preexisting-error-resolution/001-triage-and-investigation.md

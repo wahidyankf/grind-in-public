@@ -56,8 +56,8 @@ designated directory. Without one, a check fails on unwanted scratch, or a test 
 
 ## Reclaimed Only on Purpose
 
-No ambient or background cleanup ever empties a designated directory. A finished task's scratch is removed under [Dev
-Artifact Clean-Up][c2]; any other entry is reclaimed deliberately, once unmodified for an age the adopter states.
+No ambient or background cleanup ever empties a designated directory. A finished task removes the scratch it created.
+Removing any other entry needs the owner's authorization.
 
 ## Other Rules Win Where They Apply
 
@@ -89,8 +89,6 @@ Continuity][c5]: a report written as work proceeds survives the loss of the cont
 
 [c1]:
   https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/conventions/structure/file-naming/001-portable-names.md
-[c2]:
-  https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/workflows/maintenance/dev-artifact-clean-up.md
 [c3]:
   https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/conventions/structure/plans/016-evidence-files.md
 [c4]:

@@ -60,7 +60,8 @@ request description or in the plan that introduces the bump:
 
 A waiver names the package and the pinned version, each vulnerability that requires the recent version with a link to
 its advisory, each severity, the pinned version's release date, a brief justification, and who applied it. It is kept in
-a long-lived waiver register at a location the adopter records, so the exception outlives the change that made it.
+a long-lived waiver register at a location the adopter records, so the exception outlives the change that made it. In
+this repository the owner approves each waiver before the version is pinned.
 
 ## Pin Exactly
 

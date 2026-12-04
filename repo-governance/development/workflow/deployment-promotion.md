@@ -25,15 +25,17 @@ This standard implements [Explicit Over Implicit][c1] and [Evidence Over Asserti
 - **A pointer receives no commits.** It only moves to a commit already on the trunk, and the platform builds from it;
   nobody deploys a locally built artifact.
 - **A lagging pointer is normal:** newer commits are delivered, not yet promoted.
-- **Forward moves only.** Promoting a newer trunk commit fast-forwards the pointer. Any other move is a force update
-  that follows [No Destructive Git Operations][c4], so a rollback is a revert on the trunk, promoted forward.
+- **Forward moves only.** Promoting a newer trunk commit fast-forwards the pointer. Any other move is a force update,
+  which needs the owner's authorization for that one operation, so a rollback is a revert on the trunk, promoted
+  forward.
 
 ## Who Moves a Pointer
 
 A production pointer moves only by a deliberate promotion of a chosen commit, made by whoever the adopter records as
 deployment authority. No workflow, hook, scheduled job, or plan step advances it; an automatic advance would turn every
-landing into a deployment. Before it moves, the commit is on the trunk with its gates passed, and a promotion run from a
-checkout starts on the trunk with a clean working tree.
+landing into a deployment. This repository records no deployment authority, so each promotion needs the owner's
+authorization. Before it moves, the commit is on the trunk with its gates passed, and a promotion run from a checkout
+starts on the trunk with a clean working tree.
 
 For a non-production tier the adopter records one option:
 
@@ -42,8 +44,7 @@ For a non-production tier the adopter records one option:
   - Trade-off: every change is chosen, and the tier lags until someone acts
 - Option: gated automation
   - The pointer moves when: a workflow that passed the full test suite on a trunk commit moves it
-  - Trade-off: the tier tracks the trunk with evidence attached; a bypass, allowed only while the gate itself is broken
-    and the tier must ship urgently, is recorded with its reason
+  - Trade-off: the tier tracks the trunk with evidence attached; a broken gate stops promotion until it is repaired
 
 ## Build Gating
 
@@ -83,8 +84,6 @@ Contract][c6].
   https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/principles/evidence-over-assertion.md
 [c3]:
   https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/development/workflow/integration-path.md
-[c4]:
-  https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/development/workflow/no-destructive-git-operations.md
 [c5]:
   https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/development/workflow/remote-status-polling.md
 [c6]:

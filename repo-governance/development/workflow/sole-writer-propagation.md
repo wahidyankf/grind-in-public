@@ -44,9 +44,8 @@ A single writer bound to a frozen ledger lets three cycles suffice:
    `resolved` with no edit.
 6. **No recursion.** A propagation never starts its own gate or another propagation; the caller decides whether to audit
    again, keeping the call graph acyclic.
-7. **No delivery.** A propagation never commits, pushes, or opens a pull request; its caller owns delivery. One named
-   exception: `pr-review-propagation` commits each repair to the reviewed change's own branch and pushes only that
-   branch.
+7. **No delivery.** A propagation never commits, pushes, or opens a pull request; its caller owns delivery, and delivers
+   only what the owner authorized.
 8. **Revert on red exit.** When the gate's exit tooling run turns red, the writer reverts the causing repairs and marks
    those rows `not-resolved`.
 

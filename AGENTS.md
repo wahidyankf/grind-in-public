@@ -49,6 +49,7 @@ Nx is used only as a raw task runner. Do not add Nx plugins.
 - Third-party actions are pinned to a full commit SHA, with the release tag in a trailing comment. The versions are held
   in the workflow files under `.github/workflows`.
 - Commit and push only when the owner asks. Landing on `main` is not deploying.
+- Skip a hook or force a Git operation only with the owner's authorization for that one operation.
 - Keep test data synthetic and isolated.
 - Production data access: an agent never connects to, queries, inspects, or changes a production database or other
   production data store directly. This covers a direct connection, client CLI, ORM, script, or MCP or database tool, and

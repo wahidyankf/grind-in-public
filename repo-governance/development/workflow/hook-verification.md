@@ -1,8 +1,7 @@
 ---
 description: >-
-  Requires explicit per-operation authorization, or the worktree-to-PR pre-authorization, before skipping a commit or
-  push hook, and requires a failing hook to be reproduced and fixed at its cause, never muted, weakened, or routed
-  around.
+  Requires the owner's authorization for that one operation before skipping a commit or push hook, and requires a
+  failing hook to be reproduced and fixed at its cause, never muted, weakened, or routed around.
 when_to_use: >-
   Use when a hook fails, when skipping a hook is proposed for any reason, or when a fixture commit must be built so a
   gate can be shown refusing it.
@@ -17,11 +16,10 @@ This standard implements [Root Cause Orientation](../../principles/root-cause-or
 
 ## Bypass Is a Separate Permission
 
-Skipping the hooks on a commit or a push needs explicit authorization that names the bypass, or clearly includes it, for
-that one operation — or the standing [worktree-to-PR
-pre-authorization][catalog-001-capacity-held-hook-worktree-to-pr-exception].
+Every hook bypass, on a commit or a push, needs the owner's explicit authorization for that one operation, naming the
+bypass or clearly including it. This repository grants no standing authorization and no exception.
 
-- A request to commit or push never authorizes a bypass; see [Commit Authorization][catalog-commit-authorization].
+- A request to commit or push never authorizes a bypass.
 - The authorization is spent by the operation it names. It never carries into a later operation or a wider scope.
 - Nothing stands in for it: not convenience, time pressure, a slow hook, a failure that looks unrelated, repeated
   failure, a cause that is hard to find, an urgent fix, or an investigation of the blocker already under way.
@@ -45,9 +43,7 @@ direction only once inspection leaves a genuine choice; see [Deliberate
 Problem-Solving][catalog-deliberate-problem-solving].
 
 A hook held back because a local compute guard reported a busy host has not failed. Retry that same invocation once the
-stated condition clears, as [Resource-Aware Development][catalog-resource-aware-development] requires. Exceptions — the
-one-push exception for guard-held hooks and the standing worktree-to-PR pre-authorization — live in [Capacity-Held
-Hook][catalog-001-capacity-held-hook].
+stated condition clears. A busy host is never a reason to skip the hook.
 
 ## When the Hook Is Wrong
 
@@ -84,15 +80,7 @@ An adopter repeats its hook contracts in its hosted checks, where a skipped loca
 
 [catalog-explicit-over-implicit]:
   https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/principles/explicit-over-implicit.md
-[catalog-001-capacity-held-hook-worktree-to-pr-exception]:
-  https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/development/workflow/hook-verification/001-capacity-held-hook.md#worktree-to-pr-exception
-[catalog-commit-authorization]:
-  https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/development/workflow/commit-authorization.md
 [catalog-deliberate-problem-solving]:
   https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/principles/deliberate-problem-solving.md
-[catalog-resource-aware-development]:
-  https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/development/workflow/resource-aware-development.md
-[catalog-001-capacity-held-hook]:
-  https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/development/workflow/hook-verification/001-capacity-held-hook.md
 [catalog-public-outbound-safety]:
   https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/conventions/security/public-outbound-safety.md

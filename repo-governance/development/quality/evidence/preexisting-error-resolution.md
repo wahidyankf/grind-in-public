@@ -18,7 +18,6 @@ Assertion][catalog-evidence-over-assertion].
 ## Modules
 
 1. [Triage and Investigation](preexisting-error-resolution/001-triage-and-investigation.md)
-2. [Pipeline Availability][catalog-002-pipeline-availability]
 
 ## The Rule
 
@@ -32,6 +31,8 @@ When a preexisting failure blocks a gate:
 
 A fix too large for one change becomes a plan, and that plan's execution starts before the blocked work resumes. A plan
 left waiting is a noted defect with more paperwork.
+
+Resolving a failure grants no authority to commit, push, or merge; each follows the owner's request.
 
 A defect found along the way that blocks no gate follows the disposition an adopter records under
 [Root Cause Orientation](../../../principles/root-cause-orientation.md).
@@ -67,8 +68,8 @@ size threshold someone has to judge each time.
 ## Scope
 
 Every quality gate, every contributor, people and agents alike, and every branch. It does not cover a test removal that
-a documented plan already justifies, or a pipeline that is unavailable rather than failing, which has its own bounded
-exception in the second module.
+a documented plan already justifies. A pipeline that is unavailable rather than failing is reported to the owner, and is
+never a reason to merge without its result.
 
 [catalog-plan-execution]:
   https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/workflows/plan/plan-execution.md
@@ -76,7 +77,5 @@ exception in the second module.
   https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/principles/minimal-sufficiency/002-what-minimality-never-removes.md
 [catalog-evidence-over-assertion]:
   https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/principles/evidence-over-assertion.md
-[catalog-002-pipeline-availability]:
-  https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/development/quality/evidence/preexisting-error-resolution/002-pipeline-availability.md
 [catalog-009-portability-what-landed-means]:
   https://github.com/wahidyankf/ose-rules/blob/3fc68b4ccc2b0a4920e5a3b0ea8c794ad9d80b7f/repo-governance/conventions/structure/plans/009-portability.md#what-landed-means
