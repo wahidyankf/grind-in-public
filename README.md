@@ -7,7 +7,7 @@ Personal lifelong-learning workspace maintained by **Wahidyan Kresna Fridayoka**
 This repository is where I practice, review, and document the craft of software engineering, in the open, for as long as
 I keep building.
 
-This README and [`docs/`](docs/README.md) are for people.
+This README and [`docs/`](docs/README.md) are for people. Coding agents start at [`AGENTS.md`](AGENTS.md).
 
 ## Hands-On by Design
 
@@ -52,8 +52,9 @@ technology-specific Nx plugins and uses Nx only as a raw task runner.
 
 Markdown links and diagrams are checked by [RHINO](https://github.com/wahidyankf/rhino), a Rust CLI consumed through a
 checksum-pinned wrapper. Its policy lives in `repo-config.yml`. Markdown line length is checked by markdownlint. Git
-hooks use husky: pre-commit formats the staged files, commit-msg checks the message, and pre-push screens the pushed
-commits. The pull request runs every other check, and Nx runs the tests. Run `npm test` for the quick tests.
+hooks use husky: pre-commit formats the staged files and refuses secret and machine-local paths, commit-msg checks the
+message, and pre-push screens the pushed commits. The pull request runs every other check, and Nx runs the tests. Run
+`npm test` for the quick tests.
 
 Node and npm versions are pinned with [Volta](https://volta.sh) in the root `package.json`. Install Volta, then run
 `npm install` from the repository root. Biome lints, and Prettier formats. Every app pins exact dependency versions, and
@@ -63,6 +64,18 @@ advisory.
 The `edutech-*` and `knowledge-base-*` apps live here and are standalone. Their behaviour is specified in Gherkin under
 [`specs/`](specs/README.md). Their local Postgres databases run from the root Compose files `compose.edutech.yaml` and
 `compose.knowledge-base.yaml`.
+
+## Coding Agents
+
+The repository carries agent definitions in [`agents/`](agents/README.md) and skills in
+[`.agents/skills/`](.agents/skills/README.md) for Claude Code, Codex, OpenCode, Command Code, Muse, and Pi.
+
+- `npm install` generates this machine's agent adapters; `./rhino harness adapters generate` does it by hand.
+- To use your own models, copy `repo-config.local.example.yml` to `repo-config.local.yml`.
+- To tell agents about your other projects or machines, copy `agent-context.local.example.yml` to
+  `agent-context.local.yml`, then check it with `./rhino context list`.
+
+Git ignores both local files.
 
 ## Specs
 
