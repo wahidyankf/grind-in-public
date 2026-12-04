@@ -1,3 +1,12 @@
 # Machine-local working area, gitignored and never reviewed. Formatting it
 # churns gate logs and recovery scratch files for no reader.
 local-tmp/
+# Generated harness routes: edit the canonical agents/ and .agents/ sources, then regenerate. Agent adapters are
+# generated on each machine and ignored by Git.
+.claude/skills/
+.claude/agents/
+.codex/agents/
+.opencode/agents/
+.commandcode/agents/
+.agents/agents/
+.pi/agents/

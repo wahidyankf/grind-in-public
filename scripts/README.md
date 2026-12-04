@@ -23,3 +23,13 @@ validation.
   integration gates run through it, so a failing pull-request job can show and upload its log.
 - [public-safety/](public-safety/README.md): the public-safety scanner, with its regression tests under
   `public-safety/tests/`.
+- [check-tracked-paths.sh](check-tracked-paths.sh): refuses a secret, environment, or machine-local path anywhere in the
+  Git index. The pre-commit hook and the pull request run it; [check-tracked-paths.test.sh](check-tracked-paths.test.sh)
+  is its test.
+- [generate-local-adapters.sh](generate-local-adapters.sh): generates this machine's agent adapters without ever failing
+  its caller. [generate-local-adapters.test.sh](generate-local-adapters.test.sh) is its test.
+- [agent-secret-guard.mjs](agent-secret-guard.mjs): classifies a tool call against the agent path policy. The Pi
+  extension uses it; [pi-agent-policy.test.sh](pi-agent-policy.test.sh) is the test.
+- [check-remote-dispatch-refusal.sh](check-remote-dispatch-refusal.sh): checks that the remote-dispatch rule keeps each
+  target and refusal obligation. [check-remote-dispatch-refusal.test.sh](check-remote-dispatch-refusal.test.sh) is its
+  test.
