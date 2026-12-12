@@ -22,8 +22,8 @@ LAYER_PACKAGES = (
     "adapters/inbound",
 )
 # Standard-library modules the domain and the application may import. Each one
-# computes or describes a value. None reads the clock, the environment, files,
-# the network, or randomness.
+# computes or describes a value. None reads the clock, the environment, files, or
+# the network. uuid is listed for its UUID type; its uuid4 call is caught below.
 PURE_STDLIB = frozenset(
     {
         "__future__",
@@ -40,10 +40,18 @@ PURE_STDLIB = frozenset(
         "uuid",
     }
 )
-# Calls that read the wall clock. The domain and the application take a time as a
-# parameter, and reach a clock only through a port such as `ports.now()`.
-CLOCK_CALLS = frozenset({"now", "utcnow", "today"})
-CLOCK_CLASSES = frozenset({"datetime", "date"})
+# Calls that read the wall clock or draw a random id. The domain and the application
+# take a time and an id as parameters, and get a clock only through a port such as
+# `ports.now()`.
+CLOCK_AND_RANDOM_CALLS = frozenset(
+    {
+        "datetime.datetime.now",
+        "datetime.datetime.utcnow",
+        "datetime.datetime.today",
+        "datetime.date.today",
+        "uuid.uuid4",
+    }
+)
 
 
 def _module_name(path: Path) -> str:
@@ -177,20 +185,49 @@ def test_inner_layers_never_import_the_composition_root(module: str) -> None:
     assert found == []
 
 
-def _clock_calls(path: Path) -> list[str]:
+def _bound_names(tree: ast.Module) -> dict[str, str]:
+    """Map each name an import binds to the dotted name it stands for."""
+    bound: dict[str, str] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.asname:
+                    bound[alias.asname] = alias.name
+                else:
+                    head = alias.name.split(".")[0]
+                    bound[head] = head
+        elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+            for alias in node.names:
+                bound[alias.asname or alias.name] = f"{node.module}.{alias.name}"
+    return bound
+
+
+def _dotted_name(node: ast.expr) -> str | None:
+    """Return `a.b.c` for an attribute chain that starts at a plain name, or None."""
+    parts: list[str] = []
+    while isinstance(node, ast.Attribute):
+        parts.append(node.attr)
+        node = node.value
+    if not isinstance(node, ast.Name):
+        return None
+    parts.append(node.id)
+    return ".".join(reversed(parts))
+
+
+def _clock_and_random_calls(path: Path) -> list[str]:
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    bound = _bound_names(tree)
     found: list[str] = []
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue
-        function = node.func
-        if (
-            isinstance(function, ast.Attribute)
-            and function.attr in CLOCK_CALLS
-            and isinstance(function.value, ast.Name)
-            and function.value.id in CLOCK_CLASSES
-        ):
-            found.append(f"{path.name}:{node.lineno} calls {function.attr}")
+        dotted = _dotted_name(node.func)
+        if dotted is None:
+            continue
+        head, _, rest = dotted.partition(".")
+        qualified = bound.get(head, head) + (f".{rest}" if rest else "")
+        if qualified in CLOCK_AND_RANDOM_CALLS:
+            found.append(f"{path.name}:{node.lineno} calls {qualified}")
     return found
 
 
@@ -208,12 +245,12 @@ def test_inner_layers_import_only_pure_standard_library(layer: str) -> None:
 
 
 @pytest.mark.parametrize("layer", ["domain", "application"])
-def test_inner_layers_read_no_clock(layer: str) -> None:
-    """Domain and application take the time as a parameter and never read it."""
+def test_inner_layers_read_no_clock_or_draw_random_ids(layer: str) -> None:
+    """Domain and application never read the clock or draw a random id."""
     found = [
         finding
         for p in _production_modules()
         if _inside(_module_name(p), f"{PACKAGE}.{layer}")
-        for finding in _clock_calls(p)
+        for finding in _clock_and_random_calls(p)
     ]
     assert found == []
