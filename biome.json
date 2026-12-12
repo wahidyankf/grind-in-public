@@ -19,7 +19,8 @@
     "domains": {
       "next": "recommended",
       "react": "recommended",
-      "test": "recommended"
+      "test": "recommended",
+      "types": "recommended"
     },
     "rules": {
       "preset": "recommended",
@@ -39,5 +40,17 @@
     "parser": {
       "tailwindDirectives": true
     }
-  }
+  },
+  "plugins": [
+    {
+      "path": "./biome/plugins/no-clock-new-date.grit",
+      "includes": [
+        "**/apps/knowledge-base-be/src/**/*_tests.ts",
+        "**/apps/knowledge-base-be/tests/doubles/**/*.ts",
+        "**/apps/edutech-web/app/**/*_tests.ts",
+        "**/apps/edutech-web/app/**/*_tests.tsx",
+        "**/apps/edutech-web/domain/**/*_tests.ts"
+      ]
+    }
+  ]
 }

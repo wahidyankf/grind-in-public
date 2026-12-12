@@ -18,7 +18,9 @@ when_to_use: >-
 - The `edutech-*` apps put unit tests next to the source as `*_tests.py` (pytest) and `*_tests.ts` or `*_tests.tsx`
   (Vitest). Their production-only checks use `*_production_tests.*`, which the `test:unit` targets skip. `edutech-be` is
   layered as `domain`, `application`, and `adapters`; its `architecture_tests.py` fails the build when an import crosses
-  a layer the wrong way. `knowledge-base-be` enforces the same boundaries with `biome.json` overrides.
+  a layer the wrong way. `knowledge-base-be` enforces the same boundaries with `biome.json` overrides. `edutech-web`
+  keeps its values and rules in `domain/`, which imports no framework and no `app/` code; a `biome.json` override
+  enforces that.
 - The `knowledge-base-*` apps follow the same rule. Their Postgres tests live in `tests/integration`, and only the
   `test:integration` target runs them.
 

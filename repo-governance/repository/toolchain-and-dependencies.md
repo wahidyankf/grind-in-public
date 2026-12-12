@@ -16,8 +16,10 @@ when_to_use: >-
   with `npm view <package> time` and `npm audit`. Never run `npm audit fix --force`.
 - Keep one copy of each shared package at the root. After a change, run `npm ls <package>` and look for stale copies
   under `apps/*/node_modules`. A second React copy causes "Invalid hook call".
-- Biome is the only linter. The root `biome.json` is shared, and each app has a nested `biome.json` with `"root": false`
-  and `"extends": "//"`. There is no ESLint, so no tool checks JSDoc comments.
+- Biome is the only TypeScript linter. The root `biome.json` is shared, and each app has a nested `biome.json` with
+  `"root": false` and `"extends": "//"`. Biome reads `domains` and `plugins` only from the root file, so the `types`
+  domain and the clock plugin live there. A nested file adds rules and overrides only. Python uses ruff, whose D1 rules
+  require docstrings.
 - Each JS app has its own self-contained `tsconfig.json`. No app extends the root `tsconfig.base.json`.
 
 Versions held back on purpose. Check the reason before you bump them:

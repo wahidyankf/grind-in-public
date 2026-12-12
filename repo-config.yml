@@ -708,6 +708,7 @@ policies:
         - apps/edutech-be/edutech_be/**/*_tests.py
         - apps/edutech-web/app/**/*_tests.ts
         - apps/edutech-web/app/**/*_tests.tsx
+        - apps/edutech-web/domain/**/*_tests.ts
         - apps/knowledge-base-be/src/**/*_tests.ts
         - apps/knowledge-base-web/src/*_tests.ts
         - apps/knowledge-base-web/src/*_tests.tsx
