@@ -35,41 +35,121 @@
             "noRestrictedImports": {
               "level": "error",
               "options": {
-                "paths": {
-                  "node:fs": "Unit tests are hermetic. Use a test double for this instead.",
-                  "fs": "Unit tests are hermetic. Use a test double for this instead.",
-                  "node:fs/promises": "Unit tests are hermetic. Use a test double for this instead.",
-                  "fs/promises": "Unit tests are hermetic. Use a test double for this instead.",
-                  "node:child_process": "Unit tests are hermetic. Use a test double for this instead.",
-                  "child_process": "Unit tests are hermetic. Use a test double for this instead.",
-                  "node:net": "Unit tests are hermetic. Use a test double for this instead.",
-                  "net": "Unit tests are hermetic. Use a test double for this instead.",
-                  "node:http": "Unit tests are hermetic. Use a test double for this instead.",
-                  "http": "Unit tests are hermetic. Use a test double for this instead.",
-                  "node:https": "Unit tests are hermetic. Use a test double for this instead.",
-                  "https": "Unit tests are hermetic. Use a test double for this instead.",
-                  "node:crypto": "Unit tests are hermetic. Use a test double for this instead.",
-                  "crypto": "Unit tests are hermetic. Use a test double for this instead.",
-                  "node:os": "Unit tests are hermetic. Use a test double for this instead.",
-                  "os": "Unit tests are hermetic. Use a test double for this instead.",
-                  "node:dns": "Unit tests are hermetic. Use a test double for this instead.",
-                  "dns": "Unit tests are hermetic. Use a test double for this instead.",
-                  "node:timers": "Unit tests are hermetic. Use a test double for this instead.",
-                  "timers": "Unit tests are hermetic. Use a test double for this instead.",
-                  "node:timers/promises": "Unit tests are hermetic. Use a test double for this instead.",
-                  "timers/promises": "Unit tests are hermetic. Use a test double for this instead."
-                }
+                "paths": {},
+                "patterns": [
+                  {
+                    "group": [
+                      "node:*",
+                      "node:*/**",
+                      "fs",
+                      "fs/**",
+                      "node:fs",
+                      "node:fs/**",
+                      "fs/promises",
+                      "fs/promises/**",
+                      "node:fs/promises",
+                      "node:fs/promises/**",
+                      "child_process",
+                      "child_process/**",
+                      "node:child_process",
+                      "node:child_process/**",
+                      "net",
+                      "net/**",
+                      "node:net",
+                      "node:net/**",
+                      "http",
+                      "http/**",
+                      "node:http",
+                      "node:http/**",
+                      "https",
+                      "https/**",
+                      "node:https",
+                      "node:https/**",
+                      "http2",
+                      "http2/**",
+                      "node:http2",
+                      "node:http2/**",
+                      "tls",
+                      "tls/**",
+                      "node:tls",
+                      "node:tls/**",
+                      "dgram",
+                      "dgram/**",
+                      "node:dgram",
+                      "node:dgram/**",
+                      "dns",
+                      "dns/**",
+                      "node:dns",
+                      "node:dns/**",
+                      "os",
+                      "os/**",
+                      "node:os",
+                      "node:os/**",
+                      "crypto",
+                      "crypto/**",
+                      "node:crypto",
+                      "node:crypto/**",
+                      "timers",
+                      "timers/**",
+                      "node:timers",
+                      "node:timers/**",
+                      "timers/promises",
+                      "timers/promises/**",
+                      "node:timers/promises",
+                      "node:timers/promises/**",
+                      "worker_threads",
+                      "worker_threads/**",
+                      "node:worker_threads",
+                      "node:worker_threads/**",
+                      "cluster",
+                      "cluster/**",
+                      "node:cluster",
+                      "node:cluster/**",
+                      "vm",
+                      "vm/**",
+                      "node:vm",
+                      "node:vm/**",
+                      "inspector",
+                      "inspector/**",
+                      "node:inspector",
+                      "node:inspector/**",
+                      "process",
+                      "process/**",
+                      "node:process",
+                      "node:process/**",
+                      "readline",
+                      "readline/**",
+                      "node:readline",
+                      "node:readline/**",
+                      "tty",
+                      "tty/**",
+                      "node:tty",
+                      "node:tty/**",
+                      "perf_hooks",
+                      "perf_hooks/**",
+                      "node:perf_hooks",
+                      "node:perf_hooks/**",
+                      "module",
+                      "module/**",
+                      "node:module",
+                      "node:module/**"
+                    ],
+                    "message": "Unit tests are hermetic. Use a test double for this instead."
+                  }
+                ]
               }
             },
             "noRestrictedGlobals": {
               "level": "error",
               "options": {
                 "deniedGlobals": {
-                  "fetch": "Unit tests are hermetic. Use a test double for this instead.",
-                  "process": "Unit tests are hermetic. Use a test double for this instead.",
-                  "setTimeout": "Unit tests are hermetic. Use a test double for this instead.",
-                  "setInterval": "Unit tests are hermetic. Use a test double for this instead.",
-                  "XMLHttpRequest": "Unit tests are hermetic. Use a test double for this instead."
+                  "fetch": "Unit tests are hermetic. Take a clock, timer or network double instead of this global.",
+                  "process": "Unit tests are hermetic. Take a clock, timer or network double instead of this global.",
+                  "setTimeout": "Unit tests are hermetic. Take a clock, timer or network double instead of this global.",
+                  "setInterval": "Unit tests are hermetic. Take a clock, timer or network double instead of this global.",
+                  "setImmediate": "Unit tests are hermetic. Take a clock, timer or network double instead of this global.",
+                  "XMLHttpRequest": "Unit tests are hermetic. Take a clock, timer or network double instead of this global.",
+                  "WebSocket": "Unit tests are hermetic. Take a clock, timer or network double instead of this global."
                 }
               }
             }
@@ -78,43 +158,15 @@
       }
     },
     {
-      "includes": ["src/domain/**/*.ts"],
+      "includes": ["src/architecture_tests.ts"],
       "linter": {
         "rules": {
           "style": {
             "noRestrictedImports": {
               "level": "error",
               "options": {
-                "paths": {
-                  "zod": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
-                  "argon2": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
-                  "jose": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
-                  "pg": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
-                  "fastify": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
-                  "node:fs": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
-                  "node:crypto": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
-                  "node:os": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
-                  "node:net": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
-                  "node:http": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
-                  "node:https": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead."
-                },
-                "patterns": [
-                  {
-                    "group": [
-                      "**/adapters/**",
-                      "**/adapters",
-                      "**/application/**",
-                      "**/config.js",
-                      "**/config.ts",
-                      "**/config",
-                      "**/main.js",
-                      "**/main.ts",
-                      "**/app.js",
-                      "**/app.ts"
-                    ],
-                    "message": "Domain has no outward import: no application, adapter, config, or entry point."
-                  }
-                ]
+                "paths": {},
+                "patterns": []
               }
             }
           }
@@ -122,50 +174,7 @@
       }
     },
     {
-      "includes": ["src/application/**/*.ts"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "paths": {
-                  "zod": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
-                  "argon2": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
-                  "jose": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
-                  "pg": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
-                  "fastify": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
-                  "node:fs": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
-                  "node:crypto": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
-                  "node:os": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
-                  "node:net": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
-                  "node:http": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
-                  "node:https": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead."
-                },
-                "patterns": [
-                  {
-                    "group": [
-                      "**/adapters/**",
-                      "**/adapters",
-                      "**/config.js",
-                      "**/config.ts",
-                      "**/config",
-                      "**/main.js",
-                      "**/main.ts",
-                      "**/app.js",
-                      "**/app.ts"
-                    ],
-                    "message": "Application imports ports and the domain only, never an adapter, config, or entry point."
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["src/adapters/inbound/**/*.ts"],
+      "includes": ["src/domain/**/*.ts", "!src/**/*_tests.ts"],
       "linter": {
         "rules": {
           "style": {
@@ -176,12 +185,343 @@
                 "patterns": [
                   {
                     "group": [
-                      "**/adapters/outbound/**",
+                      "zod",
+                      "zod/**",
+                      "argon2",
+                      "argon2/**",
+                      "jose",
+                      "jose/**",
+                      "pg",
+                      "pg/**",
+                      "fastify",
+                      "fastify/**",
+                      "node:*",
+                      "node:*/**",
+                      "fs",
+                      "fs/**",
+                      "node:fs",
+                      "node:fs/**",
+                      "fs/promises",
+                      "fs/promises/**",
+                      "node:fs/promises",
+                      "node:fs/promises/**",
+                      "child_process",
+                      "child_process/**",
+                      "node:child_process",
+                      "node:child_process/**",
+                      "net",
+                      "net/**",
+                      "node:net",
+                      "node:net/**",
+                      "http",
+                      "http/**",
+                      "node:http",
+                      "node:http/**",
+                      "https",
+                      "https/**",
+                      "node:https",
+                      "node:https/**",
+                      "http2",
+                      "http2/**",
+                      "node:http2",
+                      "node:http2/**",
+                      "tls",
+                      "tls/**",
+                      "node:tls",
+                      "node:tls/**",
+                      "dgram",
+                      "dgram/**",
+                      "node:dgram",
+                      "node:dgram/**",
+                      "dns",
+                      "dns/**",
+                      "node:dns",
+                      "node:dns/**",
+                      "os",
+                      "os/**",
+                      "node:os",
+                      "node:os/**",
+                      "crypto",
+                      "crypto/**",
+                      "node:crypto",
+                      "node:crypto/**",
+                      "timers",
+                      "timers/**",
+                      "node:timers",
+                      "node:timers/**",
+                      "timers/promises",
+                      "timers/promises/**",
+                      "node:timers/promises",
+                      "node:timers/promises/**",
+                      "worker_threads",
+                      "worker_threads/**",
+                      "node:worker_threads",
+                      "node:worker_threads/**",
+                      "cluster",
+                      "cluster/**",
+                      "node:cluster",
+                      "node:cluster/**",
+                      "vm",
+                      "vm/**",
+                      "node:vm",
+                      "node:vm/**",
+                      "inspector",
+                      "inspector/**",
+                      "node:inspector",
+                      "node:inspector/**",
+                      "process",
+                      "process/**",
+                      "node:process",
+                      "node:process/**",
+                      "readline",
+                      "readline/**",
+                      "node:readline",
+                      "node:readline/**",
+                      "tty",
+                      "tty/**",
+                      "node:tty",
+                      "node:tty/**",
+                      "perf_hooks",
+                      "perf_hooks/**",
+                      "node:perf_hooks",
+                      "node:perf_hooks/**",
+                      "module",
+                      "module/**",
+                      "node:module",
+                      "node:module/**",
+                      "**/adapters",
+                      "**/adapters/**",
+                      "**/application",
+                      "**/application/**",
+                      "**/app",
+                      "**/app.js",
+                      "**/app.ts",
+                      "**/main",
+                      "**/main.js",
+                      "**/main.ts",
+                      "**/config",
                       "**/config.js",
                       "**/config.ts",
-                      "**/config",
+                      "**/entry",
+                      "**/entry.js",
+                      "**/entry.ts",
+                      "**/migrate",
+                      "**/migrate.js",
+                      "**/migrate.ts"
+                    ],
+                    "message": "Domain has no outward import: no package, node builtin, application, adapter, or entry point. Pass what it needs as a parameter."
+                  }
+                ]
+              }
+            },
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "process": "Domain and application code take their inputs as parameters. Read the environment in config.ts.",
+                  "fetch": "Domain and application code do no network I/O. Call a port instead.",
+                  "setTimeout": "Domain and application code have no timers. Take a clock or scheduler port instead.",
+                  "setInterval": "Domain and application code have no timers. Take a clock or scheduler port instead.",
+                  "setImmediate": "Domain and application code have no timers. Take a clock or scheduler port instead.",
+                  "XMLHttpRequest": "Domain and application code do no network I/O. Call a port instead.",
+                  "WebSocket": "Domain and application code do no network I/O. Call a port instead.",
+                  "require": "The project is ESM. Use an import.",
+                  "Buffer": "Domain and application code handle no binary data. Use a port that returns a typed value."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/application/**/*.ts", "!src/**/*_tests.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {},
+                "patterns": [
+                  {
+                    "group": [
+                      "zod",
+                      "zod/**",
+                      "argon2",
+                      "argon2/**",
+                      "jose",
+                      "jose/**",
+                      "pg",
+                      "pg/**",
+                      "fastify",
+                      "fastify/**",
+                      "node:*",
+                      "node:*/**",
+                      "fs",
+                      "fs/**",
+                      "node:fs",
+                      "node:fs/**",
+                      "fs/promises",
+                      "fs/promises/**",
+                      "node:fs/promises",
+                      "node:fs/promises/**",
+                      "child_process",
+                      "child_process/**",
+                      "node:child_process",
+                      "node:child_process/**",
+                      "net",
+                      "net/**",
+                      "node:net",
+                      "node:net/**",
+                      "http",
+                      "http/**",
+                      "node:http",
+                      "node:http/**",
+                      "https",
+                      "https/**",
+                      "node:https",
+                      "node:https/**",
+                      "http2",
+                      "http2/**",
+                      "node:http2",
+                      "node:http2/**",
+                      "tls",
+                      "tls/**",
+                      "node:tls",
+                      "node:tls/**",
+                      "dgram",
+                      "dgram/**",
+                      "node:dgram",
+                      "node:dgram/**",
+                      "dns",
+                      "dns/**",
+                      "node:dns",
+                      "node:dns/**",
+                      "os",
+                      "os/**",
+                      "node:os",
+                      "node:os/**",
+                      "crypto",
+                      "crypto/**",
+                      "node:crypto",
+                      "node:crypto/**",
+                      "timers",
+                      "timers/**",
+                      "node:timers",
+                      "node:timers/**",
+                      "timers/promises",
+                      "timers/promises/**",
+                      "node:timers/promises",
+                      "node:timers/promises/**",
+                      "worker_threads",
+                      "worker_threads/**",
+                      "node:worker_threads",
+                      "node:worker_threads/**",
+                      "cluster",
+                      "cluster/**",
+                      "node:cluster",
+                      "node:cluster/**",
+                      "vm",
+                      "vm/**",
+                      "node:vm",
+                      "node:vm/**",
+                      "inspector",
+                      "inspector/**",
+                      "node:inspector",
+                      "node:inspector/**",
+                      "process",
+                      "process/**",
+                      "node:process",
+                      "node:process/**",
+                      "readline",
+                      "readline/**",
+                      "node:readline",
+                      "node:readline/**",
+                      "tty",
+                      "tty/**",
+                      "node:tty",
+                      "node:tty/**",
+                      "perf_hooks",
+                      "perf_hooks/**",
+                      "node:perf_hooks",
+                      "node:perf_hooks/**",
+                      "module",
+                      "module/**",
+                      "node:module",
+                      "node:module/**",
+                      "**/adapters",
+                      "**/adapters/**",
+                      "**/app",
+                      "**/app.js",
+                      "**/app.ts",
+                      "**/main",
                       "**/main.js",
-                      "**/main.ts"
+                      "**/main.ts",
+                      "**/config",
+                      "**/config.js",
+                      "**/config.ts",
+                      "**/entry",
+                      "**/entry.js",
+                      "**/entry.ts",
+                      "**/migrate",
+                      "**/migrate.js",
+                      "**/migrate.ts"
+                    ],
+                    "message": "Application imports the domain and its own ports only: no package, node builtin, adapter, or entry point."
+                  }
+                ]
+              }
+            },
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "process": "Domain and application code take their inputs as parameters. Read the environment in config.ts.",
+                  "fetch": "Domain and application code do no network I/O. Call a port instead.",
+                  "setTimeout": "Domain and application code have no timers. Take a clock or scheduler port instead.",
+                  "setInterval": "Domain and application code have no timers. Take a clock or scheduler port instead.",
+                  "setImmediate": "Domain and application code have no timers. Take a clock or scheduler port instead.",
+                  "XMLHttpRequest": "Domain and application code do no network I/O. Call a port instead.",
+                  "WebSocket": "Domain and application code do no network I/O. Call a port instead.",
+                  "require": "The project is ESM. Use an import.",
+                  "Buffer": "Domain and application code handle no binary data. Use a port that returns a typed value."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/adapters/inbound/**/*.ts", "!src/**/*_tests.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {},
+                "patterns": [
+                  {
+                    "group": [
+                      "**/outbound",
+                      "**/outbound/**",
+                      "**/app",
+                      "**/app.js",
+                      "**/app.ts",
+                      "**/main",
+                      "**/main.js",
+                      "**/main.ts",
+                      "**/config",
+                      "**/config.js",
+                      "**/config.ts",
+                      "**/entry",
+                      "**/entry.js",
+                      "**/entry.ts",
+                      "**/migrate",
+                      "**/migrate.js",
+                      "**/migrate.ts"
                     ],
                     "message": "Inbound adapters call the application layer only; the composition root wires outbound adapters."
                   }
@@ -193,7 +533,7 @@
       }
     },
     {
-      "includes": ["src/adapters/outbound/**/*.ts"],
+      "includes": ["src/adapters/outbound/**/*.ts", "!src/**/*_tests.ts"],
       "linter": {
         "rules": {
           "style": {
@@ -204,16 +544,64 @@
                 "patterns": [
                   {
                     "group": [
-                      "**/adapters/inbound/**",
-                      "**/config.js",
-                      "**/config.ts",
-                      "**/config",
+                      "**/inbound",
+                      "**/inbound/**",
+                      "**/app",
+                      "**/app.js",
+                      "**/app.ts",
+                      "**/main",
                       "**/main.js",
                       "**/main.ts",
-                      "**/app.js",
-                      "**/app.ts"
+                      "**/config",
+                      "**/config.js",
+                      "**/config.ts",
+                      "**/entry",
+                      "**/entry.js",
+                      "**/entry.ts",
+                      "**/migrate",
+                      "**/migrate.js",
+                      "**/migrate.ts"
                     ],
-                    "message": "Outbound adapters never import inbound adapters or the composition root."
+                    "message": "Outbound adapters never import inbound adapters, the app builder, or the composition root."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/app.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {},
+                "patterns": [
+                  {
+                    "group": [
+                      "**/outbound",
+                      "**/outbound/**",
+                      "**/app",
+                      "**/app.js",
+                      "**/app.ts",
+                      "**/main",
+                      "**/main.js",
+                      "**/main.ts",
+                      "**/config",
+                      "**/config.js",
+                      "**/config.ts",
+                      "**/entry",
+                      "**/entry.js",
+                      "**/entry.ts",
+                      "**/migrate",
+                      "**/migrate.js",
+                      "**/migrate.ts"
+                    ],
+                    "message": "app.ts builds the app from the ports it is given; it never imports an outbound adapter or the composition root."
                   }
                 ]
               }

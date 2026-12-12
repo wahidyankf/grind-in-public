@@ -1,5 +1,5 @@
 // Real adapters for the unit tests, so they run the same hashing, tokens, and email rule as production.
-// Tests in application/ and adapters/inbound/ take these from here and never import adapters/ directly.
+// Tests in application/ and adapters/inbound/ take these from here instead of importing adapters/ directly.
 import { createArgon2PasswordHasher } from "../../src/adapters/outbound/argon2_passwords.js";
 import { currentSeconds } from "../../src/adapters/outbound/clock.js";
 import {
