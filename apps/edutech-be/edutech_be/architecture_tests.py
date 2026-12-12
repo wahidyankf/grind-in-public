@@ -1,8 +1,8 @@
 """Layer boundaries for edutech_be, read from the import graph of each module.
 
-Dependencies point inward only: domain, then application, then the adapters at the edge. The composition root
-(main.py and config.py) is the one place that imports outbound adapters. These tests read source files; they start
-no process and read no environment.
+Dependencies point inward only: domain, then application, then the adapters at the edge.
+The composition root (main.py and config.py) is the one place that imports outbound
+adapters. These tests read source files; they start no process and read no environment.
 """
 
 import ast
@@ -21,6 +21,29 @@ LAYER_PACKAGES = (
     "adapters/outbound",
     "adapters/inbound",
 )
+# Standard-library modules the domain and the application may import. Each one
+# computes or describes a value. None reads the clock, the environment, files,
+# the network, or randomness.
+PURE_STDLIB = frozenset(
+    {
+        "__future__",
+        "abc",
+        "collections",
+        "contextlib",
+        "dataclasses",
+        "datetime",
+        "enum",
+        "functools",
+        "itertools",
+        "re",
+        "typing",
+        "uuid",
+    }
+)
+# Calls that read the wall clock. The domain and the application take a time as a
+# parameter, and reach a clock only through a port such as `ports.now()`.
+CLOCK_CALLS = frozenset({"now", "utcnow", "today"})
+CLOCK_CLASSES = frozenset({"datetime", "date"})
 
 
 def _module_name(path: Path) -> str:
@@ -33,7 +56,7 @@ def _module_name(path: Path) -> str:
 
 def _production_modules() -> Iterator[Path]:
     for path in sorted(PACKAGE_ROOT.rglob("*.py")):
-        if path.name.endswith("_tests.py"):
+        if path.name.endswith("_tests.py") or path.name == "conftest.py":
             continue
         yield path
 
@@ -150,5 +173,47 @@ def test_inner_layers_never_import_the_composition_root(module: str) -> None:
         if _inside(_module_name(p), f"{PACKAGE}.{module}")
         for i in _imports(p)
         if i in {f"{PACKAGE}.main", f"{PACKAGE}.config"}
+    ]
+    assert found == []
+
+
+def _clock_calls(path: Path) -> list[str]:
+    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    found: list[str] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        function = node.func
+        if (
+            isinstance(function, ast.Attribute)
+            and function.attr in CLOCK_CALLS
+            and isinstance(function.value, ast.Name)
+            and function.value.id in CLOCK_CLASSES
+        ):
+            found.append(f"{path.name}:{node.lineno} calls {function.attr}")
+    return found
+
+
+@pytest.mark.parametrize("layer", ["domain", "application"])
+def test_inner_layers_import_only_pure_standard_library(layer: str) -> None:
+    """Domain and application import no standard-library module that does I/O."""
+    found = [
+        f"{_module_name(p)} imports {i}"
+        for p in _production_modules()
+        if _inside(_module_name(p), f"{PACKAGE}.{layer}")
+        for i in _imports(p)
+        if _is_stdlib(i) and i.split(".")[0] not in PURE_STDLIB
+    ]
+    assert found == []
+
+
+@pytest.mark.parametrize("layer", ["domain", "application"])
+def test_inner_layers_read_no_clock(layer: str) -> None:
+    """Domain and application take the time as a parameter and never read it."""
+    found = [
+        finding
+        for p in _production_modules()
+        if _inside(_module_name(p), f"{PACKAGE}.{layer}")
+        for finding in _clock_calls(p)
     ]
     assert found == []

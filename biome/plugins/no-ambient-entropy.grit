@@ -1,0 +1,12 @@
+or {
+  `Math.random()` as $source,
+  `crypto.randomUUID()` as $source,
+  `performance.now()` as $source,
+  `Date.now()` as $source
+} where {
+  register_diagnostic(
+    span = $source,
+    message = "Hermetic unit test: this reads randomness or the clock. Take an id source or a clock double instead.",
+    severity = "error"
+  )
+}

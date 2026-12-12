@@ -6,6 +6,8 @@ import {
   WEB_PORT,
 } from "./tests/support/ports";
 
+const { CI } = process.env;
+
 // The API gets its port from the e2e settings and its other settings from its own defaults, so the
 // token lifetime and secret the tests expect are the backend's defaults.
 const apiEnv: Record<string, string> = {
@@ -16,17 +18,17 @@ const apiEnv: Record<string, string> = {
   ),
   PORT: String(API_PORT),
 };
-delete apiEnv.ACCESS_TOKEN_TTL_SECONDS;
-delete apiEnv.JWT_SECRET;
-delete apiEnv.NODE_ENV;
+for (const name of ["ACCESS_TOKEN_TTL_SECONDS", "JWT_SECRET", "NODE_ENV"]) {
+  delete apiEnv[name];
+}
 
 // Tests run against the production builds, so they match what ships.
 // Both servers refuse to start on a port that is already in use, and no server is reused.
 export default defineConfig({
   testDir: "./tests",
   fullyParallel: true,
-  forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
+  forbidOnly: !!CI,
+  retries: CI ? 2 : 0,
   reporter: "list",
   use: {
     baseURL: WEB_ORIGIN,

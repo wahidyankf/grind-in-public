@@ -47,8 +47,11 @@ def test_token_lifetimes_set_by_environment_shape_the_issued_tokens(
     assert response.status_code == 200
     assert response.json()["expires_in"] == 60
     # expires_at comes from the test clock, so measure the lifetime from that clock.
+    # Only this test's tokens count: the e2e suite commits rows to the same database.
     rows = connection.execute(
-        select(auth_tokens.c.kind, auth_tokens.c.expires_at)
+        select(auth_tokens.c.kind, auth_tokens.c.expires_at).where(
+            auth_tokens.c.created_at >= clock.current
+        )
     ).all()
     lifetimes = {
         kind: (expires - clock.current).total_seconds() for kind, expires in rows

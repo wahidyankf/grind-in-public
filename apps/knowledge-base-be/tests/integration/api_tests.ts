@@ -85,7 +85,8 @@ describe("API against Postgres", () => {
     expect(response.statusCode).toBe(409);
     expect(response.json()).toEqual({ message: "Email is already registered" });
   });
-
+});
+describe("API against Postgres", () => {
   // @scenario specs/apps/knowledge-base/be/behaviours/register.feature: Registering with a weak password returns 422
   it.each([
     ["7 characters", "abcdefg"],
@@ -132,7 +133,8 @@ describe("API against Postgres", () => {
     });
     expect(response.statusCode).toBe(201);
   });
-
+});
+describe("API against Postgres", () => {
   // @scenario specs/apps/knowledge-base/be/behaviours/login.feature: Logging in returns a bearer token, its lifetime and the user
   it("returns a bearer token that the signing secret verifies, with its lifetime and the user", async () => {
     await removeAccount(pool, ADA_EMAIL);

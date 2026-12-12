@@ -18,8 +18,9 @@ when_to_use: >-
   under `apps/*/node_modules`. A second React copy causes "Invalid hook call".
 - Biome is the only TypeScript linter. The root `biome.json` is shared, and each app has a nested `biome.json` with
   `"root": false` and `"extends": "//"`. In our checks, Biome 2.5.15 ignored `domains` and `plugins` in a nested file,
-  so the `types` domain and the clock plugin live in the root file. A nested file adds rules and overrides. Python uses
-  ruff, whose D1 rules require docstrings.
+  so the `types` domain and the Grit plugins (clock and entropy) live in the root file. A nested file adds rules and
+  overrides. Size limits (300 lines per file, 50 per function) are Biome rules. Python uses ruff, whose D1 rules require
+  docstrings, and `edutech-be` checks the same size limits in a unit test.
 - Each JS app has its own self-contained `tsconfig.json`. No app extends the root `tsconfig.base.json`.
 
 Versions held back on purpose. Check the reason before you bump them:

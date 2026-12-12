@@ -35,7 +35,7 @@
     "typecheck": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "uv run pyright",
+        "command": "uv run pyright --warnings",
         "cwd": "apps/edutech-be"
       }
     },

@@ -108,7 +108,8 @@ describe("startup configuration", () => {
       await stopServer(server);
     }
   });
-
+});
+describe("startup configuration", () => {
   // @scenario specs/apps/knowledge-base/be/behaviours/configuration.feature: A non-integer or non-positive PORT or token lifetime stops startup with an error
   it.each([
     ["PORT", "abc"],
