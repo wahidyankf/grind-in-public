@@ -1,7 +1,7 @@
 # Repository Guidelines
 
-Personal learning workspace. Write clear, simple English that non-native speakers can follow, including replies to the
-user. Keep changes small.
+Personal learning workspace. Write clear, simple English non-native speakers can follow, including replies to the user.
+Keep changes small.
 
 ## Layout
 
@@ -68,17 +68,18 @@ Nx is only a raw task runner; do not add Nx plugins.
 
 ## Delivery
 
-All changes land through a pull request from a worktree branch named for the task, checked out under `worktrees/<task>`.
-The `quality-gate` job in `.github/workflows/pr-quality-gate.yml` is the one required check. It fails unless every job
-before it succeeds.
+All changes land through a pull request from a task branch in a worktree at `worktrees/<task>`. The `quality-gate` job
+(`.github/workflows/pr-quality-gate.yml`) is the one required check; it fails unless every prior job succeeds.
 
 Whoever merges the pull request immediately removes what that delivery created: its worktree, branch, build output and
-cache, and `local-tmp/` scratch, in the same session, then proves they are gone. Waiting until a session ends violates
-this rule; no deterministic check gates it, because only the delivering actor can prove authorship.
+cache, and `local-tmp/` scratch, in the same session, then proves they are gone. Waiting violates this rule; no check
+gates it, because only the delivering actor can prove authorship. When the owner says propagate, propagasi, adopt, or
+adopsi to {{some projects}}, land it on `origin/main` where one exists, else local `main` (uncommitted is fine), and
+clean up the delivery's artifacts, build cache, and worktrees.
 
 ## Repository Reference
 
-Read the document that covers the work before doing it. Its rules bind like the ones above.
+Read the covering document before starting; its rules bind like the ones above.
 
 - [Git hooks and the gate registry](repo-governance/repository/hooks-and-gates.md), with the
   [gate inventory](repo-governance/repository/gate-inventory.md)
