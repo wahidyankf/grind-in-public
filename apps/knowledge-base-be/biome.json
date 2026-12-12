@@ -2,6 +2,30 @@
   "$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
   "root": false,
   "extends": "//",
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "a11y": {
+        "preset": "recommended"
+      },
+      "correctness": {
+        "noUnusedVariables": "error"
+      },
+      "style": {
+        "useTemplate": "error"
+      },
+      "suspicious": {
+        "noConsole": "error",
+        "noDoubleEquals": "error",
+        "noFocusedTests": "error",
+        "noSkippedTests": "error"
+      },
+      "nursery": {
+        "noFloatingPromises": "error"
+      }
+    }
+  },
   "overrides": [
     {
       "includes": ["src/**/*_tests.ts"],

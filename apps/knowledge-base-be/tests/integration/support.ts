@@ -5,7 +5,8 @@ import { DEFAULT_DATABASE_URL } from "../../src/config.js";
 import { createPool } from "../../src/adapters/outbound/db.js";
 
 // Tests use DATABASE_URL when it is set, so a local container can stand in for the compose default.
-export const databaseUrl = process.env.DATABASE_URL ?? DEFAULT_DATABASE_URL;
+const { DATABASE_URL, PATH } = process.env;
+export const databaseUrl = DATABASE_URL ?? DEFAULT_DATABASE_URL;
 const projectRoot = fileURLToPath(new URL("../../", import.meta.url));
 
 export function openPool(): Pool {
@@ -28,7 +29,7 @@ export type ServerProcess = {
 export function startServer(env: Record<string, string>): ServerProcess {
   const child = spawn(process.execPath, ["--import", "tsx", "src/main.ts"], {
     cwd: projectRoot,
-    env: { PATH: process.env.PATH ?? "", ...env },
+    env: { PATH: PATH ?? "", ...env },
     stdio: ["ignore", "pipe", "pipe"],
   });
   let stdout = "";
