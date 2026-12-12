@@ -3,7 +3,7 @@ import { createPool } from "./db.js";
 import {
   createFakePool,
   createFakePoolConstructor,
-} from "../tests/doubles/fake_pool.js";
+} from "../../../tests/doubles/fake_pool.js";
 
 describe("createPool", () => {
   it("builds the pool from the database address it is given", () => {

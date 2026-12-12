@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createSqlAuthStore } from "./sql_store.js";
-import { createFakePool } from "../tests/doubles/fake_pool.js";
+import { createFakePool } from "../../../tests/doubles/fake_pool.js";
 
 describe("SQL auth store", () => {
   it("inserts the user and returns its id and email", async () => {

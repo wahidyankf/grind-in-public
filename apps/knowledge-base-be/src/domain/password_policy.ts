@@ -1,4 +1,3 @@
-import argon2 from "argon2";
 import { COMMON_PASSWORDS } from "./common_passwords.js";
 
 // NIST SP 800-63B: at least 8 characters, support at least 64.
@@ -15,20 +14,4 @@ export function isAcceptablePassword(password: string): boolean {
     return false;
   }
   return !commonPasswords.has(password.toLowerCase());
-}
-
-export function hashPassword(password: string): Promise<string> {
-  return argon2.hash(password);
-}
-
-export async function verifyPassword(
-  hash: string,
-  password: string,
-): Promise<boolean> {
-  try {
-    return await argon2.verify(hash, password);
-  } catch {
-    // A malformed stored hash counts as a failed check, not a server error.
-    return false;
-  }
 }

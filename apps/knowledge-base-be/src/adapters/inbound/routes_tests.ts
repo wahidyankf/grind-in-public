@@ -1,7 +1,11 @@
 import type { FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { buildApp } from "./app.js";
-import { createFakeAuthStore } from "../tests/doubles/fake_store.js";
+import { buildApp } from "../../app.js";
+import { createFakeAuthStore } from "../../../tests/doubles/fake_store.js";
+import {
+  createTestPorts,
+  currentSeconds,
+} from "../../../tests/doubles/ports.js";
 
 const config = {
   databaseUrl: "postgresql://unused",
@@ -15,7 +19,14 @@ const SIXTY_FOUR_CHARACTERS = "Kd7pQ2mx".repeat(8);
 let app: FastifyInstance;
 
 beforeEach(() => {
-  app = buildApp({ store: createFakeAuthStore(() => "user-1"), config });
+  app = buildApp({
+    ports: createTestPorts(
+      createFakeAuthStore(() => "user-1"),
+      config.jwtSecret,
+    ),
+    settings: config,
+    now: currentSeconds,
+  });
 });
 
 afterEach(async () => {
@@ -104,13 +115,17 @@ describe("POST /api/auth/register", () => {
 
   it("returns 500 when the store fails", async () => {
     const failing = buildApp({
-      store: {
-        createUser: async () => {
-          throw new Error("database is down");
+      ports: createTestPorts(
+        {
+          createUser: async () => {
+            throw new Error("database is down");
+          },
+          findUserByEmail: async () => null,
         },
-        findUserByEmail: async () => null,
-      },
-      config,
+        config.jwtSecret,
+      ),
+      settings: config,
+      now: currentSeconds,
     });
     const response = await failing.inject({
       method: "POST",

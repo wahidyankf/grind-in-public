@@ -52,6 +52,151 @@
           }
         }
       }
+    },
+    {
+      "includes": ["src/domain/**/*.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "zod": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
+                  "argon2": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
+                  "jose": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
+                  "pg": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
+                  "fastify": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
+                  "node:fs": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
+                  "node:crypto": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
+                  "node:os": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
+                  "node:net": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
+                  "node:http": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
+                  "node:https": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead."
+                },
+                "patterns": [
+                  {
+                    "group": [
+                      "**/adapters/**",
+                      "**/adapters",
+                      "**/application/**",
+                      "**/config.js",
+                      "**/config.ts",
+                      "**/config",
+                      "**/main.js",
+                      "**/main.ts",
+                      "**/app.js",
+                      "**/app.ts"
+                    ],
+                    "message": "Domain has no outward import: no application, adapter, config, or entry point."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/application/**/*.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "zod": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
+                  "argon2": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
+                  "jose": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
+                  "pg": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
+                  "fastify": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
+                  "node:fs": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
+                  "node:crypto": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
+                  "node:os": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
+                  "node:net": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
+                  "node:http": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead.",
+                  "node:https": "Layer boundary: this package belongs to an adapter. Import a port from the application layer instead."
+                },
+                "patterns": [
+                  {
+                    "group": [
+                      "**/adapters/**",
+                      "**/adapters",
+                      "**/config.js",
+                      "**/config.ts",
+                      "**/config",
+                      "**/main.js",
+                      "**/main.ts",
+                      "**/app.js",
+                      "**/app.ts"
+                    ],
+                    "message": "Application imports ports and the domain only, never an adapter, config, or entry point."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/adapters/inbound/**/*.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {},
+                "patterns": [
+                  {
+                    "group": [
+                      "**/adapters/outbound/**",
+                      "**/config.js",
+                      "**/config.ts",
+                      "**/config",
+                      "**/main.js",
+                      "**/main.ts"
+                    ],
+                    "message": "Inbound adapters call the application layer only; the composition root wires outbound adapters."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/adapters/outbound/**/*.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {},
+                "patterns": [
+                  {
+                    "group": [
+                      "**/adapters/inbound/**",
+                      "**/config.js",
+                      "**/config.ts",
+                      "**/config",
+                      "**/main.js",
+                      "**/main.ts",
+                      "**/app.js",
+                      "**/app.ts"
+                    ],
+                    "message": "Outbound adapters never import inbound adapters or the composition root."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

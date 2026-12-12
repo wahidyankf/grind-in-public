@@ -1,21 +1,23 @@
 import Fastify, { type FastifyInstance } from "fastify";
-import type { Config } from "./config.js";
-import { registerRoutes } from "./routes.js";
-import type { AuthStore } from "./store.js";
+import { registerRoutes } from "./adapters/inbound/routes.js";
+import type { AuthSettings } from "./application/auth.js";
+import type { AuthPorts } from "./application/ports.js";
 
 export type AppDeps = {
-  store: AuthStore;
-  config: Config;
+  ports: AuthPorts;
+  settings: AuthSettings;
+  now: () => number;
   logger?: boolean;
 };
 
-// Builds the app without listening, so tests can call it with app.inject.
+// Builds the app without listening, so tests can call it with app.inject. The caller passes in the adapters.
 export function buildApp({
-  store,
-  config,
+  ports,
+  settings,
+  now,
   logger = false,
 }: AppDeps): FastifyInstance {
   const app = Fastify({ logger });
-  registerRoutes(app, { store, config });
+  registerRoutes(app, { ports, settings, now });
   return app;
 }

@@ -5,25 +5,26 @@ import {
   InvalidCredentialsError,
   InvalidEmailError,
   WeakPasswordError,
-  login,
-  register,
-} from "./auth.js";
-import { currentSeconds } from "./clock.js";
-import type { Config } from "./config.js";
-import type { AuthStore } from "./store.js";
+} from "../../domain/auth_errors.js";
+import { type AuthSettings, login, register } from "../../application/auth.js";
+import type { AuthPorts } from "../../application/ports.js";
 
 // Every HTTP route lives in this file, with its full path, so the list is easy to scan.
-// Shape checks only here; email and password rules live in auth.ts.
+// Shape checks only here; email and password rules live in the application layer.
 const credentialsBody = z.object({
   email: z.string().max(254),
   password: z.string().max(1024),
 });
 
-type RouteDeps = { store: AuthStore; config: Config };
+type RouteDeps = {
+  ports: AuthPorts;
+  settings: AuthSettings;
+  now: () => number;
+};
 
 export function registerRoutes(
   app: FastifyInstance,
-  { store, config }: RouteDeps,
+  { ports, settings, now }: RouteDeps,
 ): void {
   app.get("/api/health", async () => ({ status: "ok" }));
 
@@ -33,7 +34,7 @@ export function registerRoutes(
       return reply.code(422).send({ message: "Invalid request body" });
     }
     try {
-      const user = await register(store, body.data.email, body.data.password);
+      const user = await register(ports, body.data.email, body.data.password);
       return reply.code(201).send(user);
     } catch (error) {
       return sendAuthError(reply, error);
@@ -47,11 +48,11 @@ export function registerRoutes(
     }
     try {
       const session = await login(
-        store,
-        config,
+        ports,
+        settings,
         body.data.email,
         body.data.password,
-        currentSeconds(),
+        now(),
       );
       return reply.code(200).send(session);
     } catch (error) {

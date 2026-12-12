@@ -1,4 +1,5 @@
 import { SignJWT, jwtVerify } from "jose";
+import type { TokenSigner } from "../../application/ports.js";
 
 const ALGORITHM = "HS256";
 
@@ -31,4 +32,12 @@ export async function verifyAccessToken(
     throw new Error("Token has no subject");
   }
   return payload.sub;
+}
+
+// Binds the secret once, so the application layer never sees it.
+export function createJoseTokenSigner(secret: string): TokenSigner {
+  return {
+    sign: (userId, ttlSeconds, issuedAtSeconds) =>
+      signAccessToken(userId, secret, ttlSeconds, issuedAtSeconds),
+  };
 }

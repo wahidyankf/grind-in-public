@@ -1,5 +1,10 @@
 import type { Pool } from "pg";
-import type { AuthStore, NewUser, PublicUser, StoredUser } from "./store.js";
+import type { AuthStore } from "../../application/ports.js";
+import type {
+  NewUser,
+  PublicUser,
+  StoredUser,
+} from "../../domain/auth_model.js";
 
 // Each call is one statement, so a failed request leaves no partial rows.
 export function createSqlAuthStore(pool: Pool): AuthStore {

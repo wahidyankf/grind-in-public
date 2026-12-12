@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
-import { createSqlAuthStore } from "../../src/sql_store.js";
+import { createSqlAuthStore } from "../../src/adapters/outbound/sql_store.js";
 import { openPool } from "./support.js";
 
 // Needs Postgres with migrations applied (npx nx run knowledge-base-be:db:migrate).

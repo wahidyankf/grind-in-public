@@ -2,7 +2,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { Pool } from "pg";
 import { DEFAULT_DATABASE_URL } from "../../src/config.js";
-import { createPool } from "../../src/db.js";
+import { createPool } from "../../src/adapters/outbound/db.js";
 
 // Tests use DATABASE_URL when it is set, so a local container can stand in for the compose default.
 export const databaseUrl = process.env.DATABASE_URL ?? DEFAULT_DATABASE_URL;

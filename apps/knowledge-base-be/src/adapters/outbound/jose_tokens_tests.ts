@@ -1,6 +1,6 @@
 import { SignJWT } from "jose";
 import { describe, expect, it } from "vitest";
-import { signAccessToken, verifyAccessToken } from "./tokens.js";
+import { signAccessToken, verifyAccessToken } from "./jose_tokens.js";
 
 const SECRET = "s".repeat(32);
 const ISSUED_AT = 1_800_000_000;
