@@ -1,3 +1,5 @@
+"""Integration tests for the settings that reach the running app."""
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Connection, select
@@ -15,6 +17,7 @@ pytestmark = pytest.mark.integration
 
 # @scenario specs/apps/edutech/be/behaviours/configuration.feature: The database URL defaults to the local compose database and is set by DATABASE_URL
 def test_the_database_url_defaults_and_is_set_by_database_url() -> None:
+    """DATABASE_URL defaults to the compose database and can be set."""
     assert build_settings({}).database_url == DEFAULT_DATABASE_URL
     given = "postgresql+psycopg://u:p@db:5432/other"
 
@@ -28,6 +31,7 @@ def test_the_database_url_defaults_and_is_set_by_database_url() -> None:
 def test_token_lifetimes_set_by_environment_shape_the_issued_tokens(
     connection: Connection, ports: AuthPorts, clock: ManualClock
 ) -> None:
+    """Environment lifetimes shape the tokens the app issues."""
     settings = build_settings(
         {"ACCESS_TOKEN_TTL_SECONDS": "60", "REFRESH_TOKEN_TTL_SECONDS": "3600"}
     )

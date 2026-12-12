@@ -1,16 +1,18 @@
+"""Fixtures that start the app with uvicorn for the e2e tests."""
+
 import os
 import socket
 import subprocess
 import sys
 import time
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Iterator, Mapping
 from pathlib import Path
 from typing import IO
 
 import httpx
 import pytest
 
-from tests.e2e.support import LiveServer
+from tests.e2e.support import LiveServer, StartServer
 
 APP_ROOT = Path(__file__).resolve().parents[2]
 STARTUP_SECONDS = 30
@@ -41,7 +43,8 @@ def _wait_until_healthy(
 @pytest.fixture(scope="session")
 def start_server(
     tmp_path_factory: pytest.TempPathFactory,
-) -> Iterator[Callable[[Mapping[str, str | None] | None], LiveServer]]:
+) -> Iterator[StartServer]:
+    """Start a server with the given environment overrides."""
     # A value of None removes that variable from the server's environment.
     log_dir = tmp_path_factory.mktemp("servers")
     processes: list[subprocess.Popen[bytes]] = []
@@ -91,7 +94,8 @@ def start_server(
 
 @pytest.fixture(scope="session")
 def live_server(
-    start_server: Callable[[Mapping[str, str | None] | None], LiveServer],
+    start_server: StartServer,
 ) -> LiveServer:
+    """Start a server with the default environment."""
     # The shared server reads DATABASE_URL from the environment, as the project does.
     return start_server(None)

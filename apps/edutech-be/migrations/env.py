@@ -1,3 +1,5 @@
+"""Alembic environment: runs migrations on the app database."""
+
 from logging.config import fileConfig
 
 from alembic import context

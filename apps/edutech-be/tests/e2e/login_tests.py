@@ -1,6 +1,8 @@
+"""End-to-end tests for signing in."""
+
 import pytest
 
-from tests.e2e.support import LiveServer, call, unique_local_part
+from tests.e2e.support import LiveServer, StartServer, call, unique_local_part
 
 pytestmark = pytest.mark.e2e
 
@@ -21,8 +23,9 @@ def _register(server: LiveServer, email: str) -> None:
 
 # @scenario specs/apps/edutech/be/behaviours/login.feature: Logging in returns bearer tokens and an expiry
 def test_logging_in_returns_bearer_tokens_and_the_default_900_second_expiry(
-    start_server,
+    start_server: StartServer,
 ) -> None:
+    """Login returns bearer tokens and the default 900-second expiry."""
     server = start_server(
         {"ACCESS_TOKEN_TTL_SECONDS": None, "REFRESH_TOKEN_TTL_SECONDS": None}
     )
@@ -52,6 +55,7 @@ def test_logging_in_returns_bearer_tokens_and_the_default_900_second_expiry(
 def test_every_login_failure_returns_the_same_401(
     live_server: LiveServer, email_for: str, password: str
 ) -> None:
+    """Every login failure returns the same 401 over HTTP."""
     registered = f"{unique_local_part('ada')}@example.com"
     _register(live_server, registered)
     email = {

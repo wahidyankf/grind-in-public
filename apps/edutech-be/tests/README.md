@@ -5,7 +5,10 @@ The edutech-be test suite has three levels. Each level runs on its own, and each
 
 - `../edutech_be/**/*_tests.py`: unit tests, next to the code they test, in each layer package. They are hermetic. They
   read no clock, environment, network, process, or randomness, and take doubles instead. `uv run pytest` runs them and
-  measures branch coverage, which must reach 99 percent.
+  measures branch coverage, which must reach 99 percent. Pyright runs in strict mode over `edutech_be`, `tests`, and
+  `migrations`, and ruff's D1 rules require a docstring on every public module, class, and function. Magic methods are
+  exempt (D105). `httpx2` is a dev dependency because Starlette's `TestClient` imports it first; without it, pyright
+  cannot type the client.
 - `integration/`: real Postgres through `DATABASE_URL`, with each test in a transaction that is rolled back. Run with
   `uv run pytest tests/integration --no-cov`.
 - `e2e/`: the app served by uvicorn on a free loopback port, called over HTTP against the real Postgres. Run with

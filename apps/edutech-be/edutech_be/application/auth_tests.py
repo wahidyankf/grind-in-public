@@ -1,3 +1,5 @@
+"""Unit tests for the auth use cases, with a fake store and fixed ports."""
+
 from datetime import UTC, datetime
 
 import pytest
@@ -40,6 +42,7 @@ def _register_and_login(store: FakeAuthStore, ports: AuthPorts) -> auth.TokenPai
 
 
 def test_register_stores_normalized_email_and_hashed_password() -> None:
+    """Register stores the normalized email and a hashed password."""
     store = FakeAuthStore()
 
     auth.register(store, _ports(), "  Alice@Example.COM ", PASSWORD)
@@ -51,12 +54,14 @@ def test_register_stores_normalized_email_and_hashed_password() -> None:
 
 
 def test_register_returns_the_normalized_email() -> None:
+    """Register returns the normalized email."""
     email = auth.register(FakeAuthStore(), _ports(), "  Alice@Example.COM ", PASSWORD)
 
     assert email == "alice@example.com"
 
 
 def test_register_with_taken_email_raises_and_creates_no_second_user() -> None:
+    """A taken email raises EmailTaken and adds no second user."""
     store = FakeAuthStore()
     ports = _ports()
     auth.register(store, ports, "a@example.com", PASSWORD)
@@ -68,11 +73,13 @@ def test_register_with_taken_email_raises_and_creates_no_second_user() -> None:
 
 
 def test_register_rejects_malformed_email() -> None:
+    """A malformed email raises InvalidEmail."""
     with pytest.raises(InvalidEmail):
         auth.register(FakeAuthStore(), _ports(), "not-an-email", PASSWORD)
 
 
 def test_register_rejects_email_longer_than_254_characters() -> None:
+    """An email over 254 characters raises InvalidEmail."""
     long_email = "a" * 250 + "@example.com"
 
     with pytest.raises(InvalidEmail):
@@ -80,16 +87,19 @@ def test_register_rejects_email_longer_than_254_characters() -> None:
 
 
 def test_register_rejects_short_password() -> None:
+    """A short password raises WeakPassword."""
     with pytest.raises(WeakPassword):
         auth.register(FakeAuthStore(), _ports(), "a@example.com", "short")
 
 
 def test_register_rejects_common_password() -> None:
+    """A common password raises WeakPassword."""
     with pytest.raises(WeakPassword):
         auth.register(FakeAuthStore(), _ports(), "a@example.com", "password")
 
 
 def test_login_returns_access_and_refresh_tokens() -> None:
+    """Login returns an access token and a refresh token."""
     pair = _register_and_login(FakeAuthStore(), _ports())
 
     assert pair.access_token and pair.refresh_token  # noqa: PT018 one contract, kept as one assert
@@ -97,6 +107,7 @@ def test_login_returns_access_and_refresh_tokens() -> None:
 
 
 def test_login_stores_only_token_hashes() -> None:
+    """Login stores token hashes, not the tokens."""
     store = FakeAuthStore()
 
     pair = _register_and_login(store, _ports())
@@ -107,6 +118,7 @@ def test_login_stores_only_token_hashes() -> None:
 
 
 def test_login_with_unknown_email_refuses_without_issuing_tokens() -> None:
+    """An unknown email refuses login and issues no tokens."""
     store = FakeAuthStore()
     auth.register(store, _ports(), "a@example.com", PASSWORD)
 
@@ -117,6 +129,7 @@ def test_login_with_unknown_email_refuses_without_issuing_tokens() -> None:
 
 
 def test_login_with_wrong_password_refuses_without_issuing_tokens() -> None:
+    """A wrong password refuses login and issues no tokens."""
     store = FakeAuthStore()
     auth.register(store, _ports(), "a@example.com", PASSWORD)
 
@@ -127,6 +140,7 @@ def test_login_with_wrong_password_refuses_without_issuing_tokens() -> None:
 
 
 def test_current_user_from_valid_access_token() -> None:
+    """A valid access token yields its user."""
     store = FakeAuthStore()
     ports = _ports()
     pair = _register_and_login(store, ports)
@@ -137,6 +151,7 @@ def test_current_user_from_valid_access_token() -> None:
 
 
 def test_refresh_token_cannot_be_used_as_access_token() -> None:
+    """A refresh token is refused as an access token."""
     store = FakeAuthStore()
     ports = _ports()
     pair = _register_and_login(store, ports)
@@ -146,6 +161,7 @@ def test_refresh_token_cannot_be_used_as_access_token() -> None:
 
 
 def test_access_token_expires_after_its_ttl() -> None:
+    """An access token expires after its TTL."""
     store = FakeAuthStore()
     clock = ManualClock(NOW)
     pair = _register_and_login(store, _ports(clock))
@@ -157,6 +173,7 @@ def test_access_token_expires_after_its_ttl() -> None:
 
 
 def test_refresh_returns_a_new_working_access_token() -> None:
+    """Refresh returns a new access token that works."""
     store = FakeAuthStore()
     ports = _ports()
     pair = _register_and_login(store, ports)
@@ -170,6 +187,7 @@ def test_refresh_returns_a_new_working_access_token() -> None:
 
 
 def test_refresh_with_expired_token_fails() -> None:
+    """An expired refresh token fails with InvalidToken."""
     store = FakeAuthStore()
     clock = ManualClock(NOW)
     pair = _register_and_login(store, _ports(clock))
@@ -181,6 +199,7 @@ def test_refresh_with_expired_token_fails() -> None:
 
 
 def test_refresh_with_access_token_fails() -> None:
+    """An access token fails at refresh with InvalidToken."""
     store = FakeAuthStore()
     ports = _ports()
     pair = _register_and_login(store, ports)
@@ -190,11 +209,13 @@ def test_refresh_with_access_token_fails() -> None:
 
 
 def test_refresh_with_unknown_token_fails() -> None:
+    """An unknown refresh token fails with InvalidToken."""
     with pytest.raises(InvalidToken):
         auth.refresh(FakeAuthStore(), _ports(), SETTINGS, "never-issued")
 
 
 def test_refresh_fails_when_the_user_row_is_gone() -> None:
+    """Refresh fails when the token's user no longer exists."""
     store = FakeAuthStore()
     ports = _ports()
     pair = _register_and_login(store, ports)
@@ -205,6 +226,7 @@ def test_refresh_fails_when_the_user_row_is_gone() -> None:
 
 
 def test_current_user_fails_when_the_user_row_is_gone() -> None:
+    """Current user fails when the token's user no longer exists."""
     store = FakeAuthStore()
     ports = _ports()
     pair = _register_and_login(store, ports)
@@ -215,6 +237,7 @@ def test_current_user_fails_when_the_user_row_is_gone() -> None:
 
 
 def test_logout_revokes_both_tokens() -> None:
+    """Logout revokes both tokens."""
     store = FakeAuthStore()
     ports = _ports()
     pair = _register_and_login(store, ports)
@@ -228,6 +251,7 @@ def test_logout_revokes_both_tokens() -> None:
 
 
 def test_logout_with_another_users_refresh_token_fails() -> None:
+    """Logout with another user's refresh token fails with InvalidToken."""
     store = FakeAuthStore()
     ports = _ports()
     alice = _register_and_login(store, ports)
@@ -239,6 +263,7 @@ def test_logout_with_another_users_refresh_token_fails() -> None:
 
 
 def test_logout_with_an_access_token_in_the_refresh_slot_fails() -> None:
+    """Logout fails when an access token is given as the refresh token."""
     store = FakeAuthStore()
     ports = _ports()
     pair = _register_and_login(store, ports)

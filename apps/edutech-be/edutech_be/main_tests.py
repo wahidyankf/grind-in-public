@@ -1,3 +1,5 @@
+"""Unit tests for the composition root."""
+
 from datetime import UTC, datetime
 
 from fastapi.testclient import TestClient
@@ -6,9 +8,9 @@ from sqlalchemy import Engine
 from edutech_be.adapters.outbound.sql_store import SqlAuthStore
 from edutech_be.config import Settings, build_settings
 from edutech_be.main import (
-    _engine_from_settings,
     create_app,
     create_default_app,
+    engine_from_settings,
     system_ports,
 )
 from tests.doubles.fake_database import FakeConnection, FakeEngine
@@ -28,6 +30,7 @@ EXPECTED_ROUTES = {
 
 
 def test_app_serves_exactly_the_expected_routes() -> None:
+    """The app serves exactly the documented routes."""
     app = create_app(
         build_settings({}),
         ports_with_clock(ManualClock(NOW)),
@@ -45,6 +48,7 @@ def test_app_serves_exactly_the_expected_routes() -> None:
 def test_lifespan_opens_the_engine_for_the_settings_and_disposes_it_on_shutdown() -> (
     None
 ):
+    """The lifespan creates the engine on startup and disposes it on shutdown."""
     engines: list[FakeEngine] = []
     urls: list[str] = []
 
@@ -68,6 +72,7 @@ def test_lifespan_opens_the_engine_for_the_settings_and_disposes_it_on_shutdown(
 
 
 def test_default_app_takes_its_settings_and_common_passwords_from_the_loaders() -> None:
+    """The default app takes its settings and passwords from the loaders."""
     app = create_default_app(
         load_settings=lambda: build_settings({"ACCESS_TOKEN_TTL_SECONDS": "60"}),
         load_passwords=lambda: frozenset({"password"}),
@@ -78,13 +83,15 @@ def test_default_app_takes_its_settings_and_common_passwords_from_the_loaders() 
 
 
 def test_system_ports_carries_the_given_common_passwords() -> None:
+    """system_ports carries the common passwords it is given."""
     ports = system_ports(frozenset({"password"}))
 
     assert ports.common_passwords == frozenset({"password"})
 
 
 def test_default_engine_factory_builds_an_engine_from_the_database_url() -> None:
-    engine = _engine_from_settings(
+    """The default engine factory builds an engine from the database URL."""
+    engine = engine_from_settings(
         build_settings({"DATABASE_URL": "postgresql+psycopg://u:p@db:5432/other"})
     )
     try:
@@ -95,6 +102,7 @@ def test_default_engine_factory_builds_an_engine_from_the_database_url() -> None
 
 
 def test_open_auth_store_commits_one_transaction_for_the_block() -> None:
+    """open_auth_store commits one transaction for the whole block."""
     engine = FakeEngine(FakeConnection())
     app = create_app(
         build_settings({}),

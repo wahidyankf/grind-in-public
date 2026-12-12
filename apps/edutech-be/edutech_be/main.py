@@ -1,3 +1,5 @@
+"""Composition root: builds the app and wires the real adapters into it."""
+
 from collections.abc import AsyncGenerator, Callable
 from contextlib import AbstractContextManager, asynccontextmanager
 from datetime import UTC, datetime
@@ -19,15 +21,18 @@ from edutech_be.config import Settings, settings_from_environment
 EngineFactory = Callable[[Settings], DatabaseEngine]
 
 
-def _engine_from_settings(settings: Settings) -> DatabaseEngine:
+def engine_from_settings(settings: Settings) -> DatabaseEngine:
+    """Build the database engine for the settings URL."""
     return create_db_engine(settings.database_url)
 
 
 def create_app(
     settings: Settings,
     ports: AuthPorts,
-    engine_factory: EngineFactory = _engine_from_settings,
+    engine_factory: EngineFactory = engine_from_settings,
 ) -> FastAPI:
+    """Build the app with the given settings, ports, and engine factory."""
+
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
         app.state.engine = engine_factory(settings)
@@ -53,6 +58,7 @@ def create_app(
 
 
 def system_ports(common_passwords: frozenset[str]) -> AuthPorts:
+    """Return the auth ports wired to the real clock, ids, and hashes."""
     # These are references to the real clock and random sources. Only a call uses them.
     return AuthPorts(
         now=partial(datetime.now, UTC),
@@ -69,5 +75,6 @@ def create_default_app(
     load_settings: Callable[[], Settings] = settings_from_environment,
     load_passwords: Callable[[], frozenset[str]] = load_common_passwords,
 ) -> FastAPI:
+    """Build the app for uvicorn factory mode from the environment."""
     # uvicorn runs this with --factory, so importing the module reads no environment.
     return create_app(load_settings(), system_ports(load_passwords()))

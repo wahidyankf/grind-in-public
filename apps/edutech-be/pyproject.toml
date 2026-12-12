@@ -14,6 +14,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "httpx>=0.28.1",
+    "httpx2>=2.18.1",
     "pyright>=1.1.414",
     "pytest>=9.1.1",
     "pytest-cov>=7.1.0",
@@ -49,7 +50,9 @@ line-length = 88
 target-version = "py313"
 
 [tool.ruff.lint]
-select = ["E", "W", "F", "I", "N", "B", "UP", "C4", "SIM", "PT", "RUF", "TID"]
+select = ["E", "W", "F", "I", "N", "B", "UP", "C4", "SIM", "PT", "RUF", "D1", "TID"]
+# D105 (magic methods) is not documented: their names say what they do.
+ignore = ["D105"]
 
 # Hermetic unit tests: the colocated unit tests may not reach the clock, the environment,
 # the network, processes, or randomness. They take doubles instead (see tests/doubles).
@@ -76,16 +79,7 @@ select = ["E", "W", "F", "I", "N", "B", "UP", "C4", "SIM", "PT", "RUF", "TID"]
 "tests/e2e/**" = ["E501"]
 
 [tool.pyright]
-include = ["edutech_be"]
+include = ["edutech_be", "tests", "migrations"]
 pythonVersion = "3.13"
-typeCheckingMode = "standard"
-# Production layers are checked in strict mode. Test modules stay standard until the
-# TestClient typing is resolved; see the TestClient note in the edutech-be tests README.
-strict = [
-    "edutech_be/domain",
-    "edutech_be/application",
-    "edutech_be/adapters/outbound",
-    "edutech_be/adapters/inbound/routes.py",
-    "edutech_be/main.py",
-    "edutech_be/config.py",
-]
+typeCheckingMode = "strict"
+reportUnnecessaryTypeIgnoreComment = "error"

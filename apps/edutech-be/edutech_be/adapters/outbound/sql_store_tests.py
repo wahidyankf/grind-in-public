@@ -1,3 +1,5 @@
+"""Tests for the SQL auth store, with a fake connection."""
+
 from datetime import UTC, datetime
 from uuid import UUID
 
@@ -31,6 +33,7 @@ def _token_row() -> dict[str, object]:
 
 
 def test_find_user_by_email_returns_the_stored_user() -> None:
+    """find_user_by_email maps the row to a user."""
     store = SqlAuthStore(FakeConnection([FakeResult([_user_row()])]))
 
     user = store.find_user_by_email("A@Example.com")
@@ -41,12 +44,14 @@ def test_find_user_by_email_returns_the_stored_user() -> None:
 
 
 def test_find_user_by_email_returns_none_when_no_row_matches() -> None:
+    """find_user_by_email returns None when no row matches."""
     store = SqlAuthStore(FakeConnection())
 
     assert store.find_user_by_email("nobody@example.com") is None
 
 
 def test_find_user_by_id_returns_the_stored_user() -> None:
+    """find_user_by_id maps the row to a user."""
     store = SqlAuthStore(FakeConnection([FakeResult([_user_row()])]))
 
     user = store.find_user_by_id(USER_ID)
@@ -55,10 +60,12 @@ def test_find_user_by_id_returns_the_stored_user() -> None:
 
 
 def test_find_user_by_id_returns_none_when_no_row_matches() -> None:
+    """find_user_by_id returns None when no row matches."""
     assert SqlAuthStore(FakeConnection()).find_user_by_id(USER_ID) is None
 
 
 def test_insert_user_reports_true_when_the_row_came_back() -> None:
+    """insert_user returns True when the insert returned a row."""
     connection = FakeConnection([FakeResult([{"id": USER_ID}])])
     user = User(id=USER_ID, email="a@example.com", password_hash="h", created_at=NOW)
 
@@ -67,12 +74,14 @@ def test_insert_user_reports_true_when_the_row_came_back() -> None:
 
 
 def test_insert_user_reports_false_when_the_email_conflicts() -> None:
+    """insert_user returns False when the email conflicts."""
     user = User(id=USER_ID, email="a@example.com", password_hash="h", created_at=NOW)
 
     assert SqlAuthStore(FakeConnection()).insert_user(user) is False
 
 
 def test_insert_token_writes_one_row_to_auth_tokens() -> None:
+    """insert_token writes one row to auth_tokens."""
     connection = FakeConnection()
     token = TokenRecord(
         id=TOKEN_ID,
@@ -90,6 +99,7 @@ def test_insert_token_writes_one_row_to_auth_tokens() -> None:
 
 
 def test_find_token_by_hash_returns_the_stored_token() -> None:
+    """find_token_by_hash maps the row to a token record."""
     store = SqlAuthStore(FakeConnection([FakeResult([_token_row()])]))
 
     token = store.find_token_by_hash("token-hash")
@@ -105,10 +115,12 @@ def test_find_token_by_hash_returns_the_stored_token() -> None:
 
 
 def test_find_token_by_hash_returns_none_when_no_row_matches() -> None:
+    """find_token_by_hash returns None when no row matches."""
     assert SqlAuthStore(FakeConnection()).find_token_by_hash("missing") is None
 
 
 def test_revoke_token_updates_the_token_row() -> None:
+    """revoke_token updates the token row."""
     connection = FakeConnection()
 
     SqlAuthStore(connection).revoke_token(TOKEN_ID, NOW, USER_ID)

@@ -10,6 +10,8 @@ TokenKind = Literal["access", "refresh"]
 
 @dataclass(frozen=True)
 class User:
+    """A registered user. The password is stored only as a hash."""
+
     id: UUID
     email: str
     password_hash: str
@@ -18,6 +20,8 @@ class User:
 
 @dataclass(frozen=True)
 class TokenRecord:
+    """A stored token. Only the hash of the raw token is kept."""
+
     id: UUID
     user_id: UUID
     kind: TokenKind

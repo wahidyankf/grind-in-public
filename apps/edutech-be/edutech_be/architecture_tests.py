@@ -76,6 +76,7 @@ def _violations(
 
 
 def test_every_layer_package_exists() -> None:
+    """Every layer package exists."""
     missing = [
         p for p in LAYER_PACKAGES if not (PACKAGE_ROOT / p / "__init__.py").is_file()
     ]
@@ -83,10 +84,12 @@ def test_every_layer_package_exists() -> None:
 
 
 def test_domain_imports_only_the_standard_library_and_itself() -> None:
+    """The domain imports only the standard library and itself."""
     assert _violations("domain", (f"{PACKAGE}.domain",), allow_third_party=False) == []
 
 
 def test_application_imports_only_domain_and_its_own_ports() -> None:
+    """The application imports only the domain and its own ports."""
     assert (
         _violations(
             "application",
@@ -98,6 +101,7 @@ def test_application_imports_only_domain_and_its_own_ports() -> None:
 
 
 def test_inbound_adapters_reach_the_application_layer_not_outbound_adapters() -> None:
+    """Inbound adapters use the application layer, not outbound adapters."""
     found = _violations(
         "adapters/inbound".replace("/", "."),
         (f"{PACKAGE}.domain", f"{PACKAGE}.application", f"{PACKAGE}.adapters.inbound"),
@@ -109,6 +113,7 @@ def test_inbound_adapters_reach_the_application_layer_not_outbound_adapters() ->
 def test_outbound_adapters_never_import_inbound_adapters_or_the_composition_root() -> (
     None
 ):
+    """Outbound adapters never import inbound adapters or the composition root."""
     found = _violations(
         "adapters.outbound",
         (
@@ -122,6 +127,7 @@ def test_outbound_adapters_never_import_inbound_adapters_or_the_composition_root
 
 
 def test_only_the_composition_root_imports_outbound_adapters() -> None:
+    """Only the composition root imports outbound adapters."""
     offenders: list[str] = []
     for path in _production_modules():
         module = _module_name(path)
@@ -137,6 +143,7 @@ def test_only_the_composition_root_imports_outbound_adapters() -> None:
 
 @pytest.mark.parametrize("module", ["domain", "application"])
 def test_inner_layers_never_import_the_composition_root(module: str) -> None:
+    """Inner layers never import the composition root."""
     found = [
         f"{_module_name(p)} imports {i}"
         for p in _production_modules()

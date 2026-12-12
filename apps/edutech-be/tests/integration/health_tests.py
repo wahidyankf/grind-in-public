@@ -1,3 +1,5 @@
+"""Integration test for the health route, with real settings."""
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -12,6 +14,7 @@ pytestmark = pytest.mark.integration
 def test_health_answers_ok_from_the_app_built_with_real_settings(
     ports: AuthPorts,
 ) -> None:
+    """GET /health answers ok from an app built with the real settings."""
     client = TestClient(create_app(build_settings({}), ports))
 
     response = client.get("/health")

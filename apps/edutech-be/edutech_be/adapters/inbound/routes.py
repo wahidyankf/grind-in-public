@@ -1,3 +1,5 @@
+"""HTTP routes for the auth API: the inbound adapter."""
+
 from collections.abc import Iterator
 from typing import Annotated, Literal
 from uuid import UUID
@@ -17,20 +19,28 @@ _bearer = HTTPBearer(auto_error=False)
 
 
 class RegisterRequest(BaseModel):
+    """Body of POST /auth/register."""
+
     email: str
     password: str
 
 
 class RegisterResponse(BaseModel):
+    """Body returned after a successful registration."""
+
     email: str
 
 
 class LoginRequest(BaseModel):
+    """Body of POST /auth/login."""
+
     email: str
     password: str
 
 
 class LoginResponse(BaseModel):
+    """Bearer tokens returned after a successful login."""
+
     access_token: str
     refresh_token: str
     token_type: Literal["bearer"] = "bearer"
@@ -38,21 +48,28 @@ class LoginResponse(BaseModel):
 
 
 class RefreshRequest(BaseModel):
+    """Body of POST /auth/refresh and POST /auth/logout."""
+
     refresh_token: str
 
 
 class AccessTokenResponse(BaseModel):
+    """Body returned by POST /auth/refresh: a new access token."""
+
     access_token: str
     token_type: Literal["bearer"] = "bearer"
     expires_in: int
 
 
 class MeResponse(BaseModel):
+    """Body of GET /auth/me: the signed-in user."""
+
     id: UUID
     email: str
 
 
 def get_store(request: HTTPRequest) -> Iterator[AuthStore]:
+    """Yield one auth store per request, inside one database transaction."""
     # One transaction per request, so a failed request leaves no partial rows.
     # The composition root decides which store that is.
     with request.app.state.open_auth_store() as store:
@@ -60,10 +77,12 @@ def get_store(request: HTTPRequest) -> Iterator[AuthStore]:
 
 
 def get_lifetimes(request: HTTPRequest) -> TokenLifetimes:
+    """Return the token lifetimes that the composition root configured."""
     return request.app.state.token_lifetimes
 
 
 def get_ports(request: HTTPRequest) -> AuthPorts:
+    """Return the auth ports that the composition root configured."""
     return request.app.state.ports
 
 
@@ -93,6 +112,7 @@ def register(
     store: Annotated[AuthStore, Depends(get_store)],
     ports: Annotated[AuthPorts, Depends(get_ports)],
 ) -> RegisterResponse:
+    """Register a user: 201 on success, 422 for bad input, 409 if taken."""
     try:
         email = auth.register(store, ports, body.email, body.password)
     except auth.InvalidEmail:
@@ -118,6 +138,7 @@ def login(
     ports: Annotated[AuthPorts, Depends(get_ports)],
     lifetimes: Annotated[TokenLifetimes, Depends(get_lifetimes)],
 ) -> LoginResponse:
+    """Sign in: return bearer tokens, or 401 for bad credentials."""
     try:
         pair = auth.login(store, ports, lifetimes, body.email, body.password)
     except auth.InvalidCredentials:
@@ -136,6 +157,7 @@ def refresh(
     ports: Annotated[AuthPorts, Depends(get_ports)],
     lifetimes: Annotated[TokenLifetimes, Depends(get_lifetimes)],
 ) -> AccessTokenResponse:
+    """Exchange a valid refresh token for a new access token, or 401."""
     try:
         token = auth.refresh(store, ports, lifetimes, body.refresh_token)
     except auth.InvalidToken:
@@ -150,6 +172,7 @@ def logout(
     store: Annotated[AuthStore, Depends(get_store)],
     ports: Annotated[AuthPorts, Depends(get_ports)],
 ) -> None:
+    """Revoke both tokens: 204 on success, or 401 if either is invalid."""
     try:
         auth.logout(store, ports, access_token, body.refresh_token)
     except auth.InvalidToken:
@@ -162,6 +185,7 @@ def me(
     store: Annotated[AuthStore, Depends(get_store)],
     ports: Annotated[AuthPorts, Depends(get_ports)],
 ) -> MeResponse:
+    """Return the user that owns the access token, or 401."""
     try:
         user = auth.get_current_user(store, ports, access_token)
     except auth.InvalidToken:
@@ -171,5 +195,6 @@ def me(
 
 @router.get("/health")
 def health() -> dict[str, str]:
+    """Report that the service is up."""
     # Load balancers and uptime checks call this, so keep it free of I/O.
     return {"status": "ok"}

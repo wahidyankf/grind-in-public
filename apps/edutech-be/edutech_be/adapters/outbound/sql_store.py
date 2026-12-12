@@ -1,3 +1,5 @@
+"""Outbound SQL adapter: the auth store on SQLAlchemy Core and Postgres."""
+
 from collections.abc import Generator
 from contextlib import contextmanager
 from datetime import datetime
@@ -70,22 +72,28 @@ class SqlConnection(Protocol):
     A unit test can pass a double here instead of a real connection.
     """
 
-    def execute(self, statement: Any) -> Any: ...
+    def execute(self, statement: Any) -> Any:
+        """Run a SQL statement and return its result."""
+        ...
 
 
 class SqlAuthStore:
     """AuthStore on SQLAlchemy Core. Never commits; the caller owns the transaction."""
 
     def __init__(self, connection: SqlConnection) -> None:
+        """Use the connection for every query."""
         self._connection = connection
 
     def find_user_by_email(self, email: str) -> User | None:
+        """Find a user by email, ignoring case."""
         return self._find_user(func.lower(users.c.email) == email.lower())
 
     def find_user_by_id(self, user_id: UUID) -> User | None:
+        """Find a user by id, or return None."""
         return self._find_user(users.c.id == user_id)
 
     def insert_user(self, user: User) -> bool:
+        """Insert a user; return False when the email conflicts with another user."""
         # No conflict target: the only unique rules are the email index and the id key.
         statement = (
             insert(users)
@@ -105,6 +113,7 @@ class SqlAuthStore:
         return self._connection.execute(statement).first() is not None
 
     def insert_token(self, token: TokenRecord) -> None:
+        """Insert a token row; the database sets the timestamps."""
         # created_at and updated_at come from the database defaults.
         self._connection.execute(
             insert(auth_tokens).values(
@@ -120,6 +129,7 @@ class SqlAuthStore:
         )
 
     def find_token_by_hash(self, token_hash: str) -> TokenRecord | None:
+        """Find a token by its hash, or return None."""
         row = (
             self._connection.execute(
                 select(auth_tokens).where(
@@ -144,6 +154,7 @@ class SqlAuthStore:
     def revoke_token(
         self, token_id: UUID, revoked_at: datetime, actor_id: UUID
     ) -> None:
+        """Set revoked_at on a token and record who revoked it."""
         self._connection.execute(
             update(auth_tokens)
             .where(auth_tokens.c.id == token_id)
@@ -170,6 +181,7 @@ class SqlAuthStore:
 
 @contextmanager
 def open_sql_auth_store(engine: DatabaseEngine) -> Generator[AuthStore]:
+    """Yield an auth store on one transaction, committed on a normal exit."""
     # One transaction per use: commit when the block ends, roll back when it raises.
     with engine.begin() as connection:
         yield SqlAuthStore(connection)

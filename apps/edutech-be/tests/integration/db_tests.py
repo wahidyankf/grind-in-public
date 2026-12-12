@@ -1,3 +1,5 @@
+"""Integration tests for the database: queries, migrations, and triggers."""
+
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
@@ -29,6 +31,7 @@ SETTINGS = TokenLifetimes(
 
 
 def test_query_builder_runs_against_postgres() -> None:
+    """The query builder runs against Postgres."""
     engine = create_db_engine(settings_from_environment().database_url)
 
     with engine.connect() as connection:
@@ -39,6 +42,7 @@ def test_query_builder_runs_against_postgres() -> None:
 
 
 def test_migrations_reach_head() -> None:
+    """Migrations upgrade the database to head."""
     command.upgrade(alembic_config(), "head")
 
     engine = create_db_engine(settings_from_environment().database_url)
@@ -52,6 +56,7 @@ def test_migrations_reach_head() -> None:
 def test_database_rejects_delete_on_users(
     connection: Connection, ports: AuthPorts
 ) -> None:
+    """Postgres rejects deleting a user row."""
     store = SqlAuthStore(connection)
     auth.register(store, ports, EMAIL, PASSWORD)
 
@@ -65,6 +70,7 @@ def test_database_rejects_delete_on_users(
 def test_database_rejects_delete_on_auth_tokens(
     connection: Connection, ports: AuthPorts
 ) -> None:
+    """Postgres rejects deleting a token row."""
     store = SqlAuthStore(connection)
     auth.register(store, ports, EMAIL, PASSWORD)
     auth.login(store, ports, SETTINGS, EMAIL, PASSWORD)
@@ -76,6 +82,7 @@ def test_database_rejects_delete_on_auth_tokens(
 def test_trigger_sets_updated_at_on_update(
     connection: Connection, ports: AuthPorts
 ) -> None:
+    """A trigger sets updated_at on update."""
     store = SqlAuthStore(connection)
     auth.register(store, ports, EMAIL, PASSWORD)
     pair = auth.login(store, ports, SETTINGS, EMAIL, PASSWORD)
@@ -98,6 +105,7 @@ def test_trigger_sets_updated_at_on_update(
 def test_an_access_token_past_its_expiry_is_rejected_by_postgres(
     connection: Connection, ports: AuthPorts
 ) -> None:
+    """Postgres rejects an access token past its expiry."""
     store = SqlAuthStore(connection)
     auth.register(store, ports, EMAIL, PASSWORD)
     pair = auth.login(store, ports, SETTINGS, EMAIL, PASSWORD)

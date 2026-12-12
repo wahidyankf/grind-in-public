@@ -1,3 +1,5 @@
+"""Auth use cases: register, sign in, refresh, sign out, and current user."""
+
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -14,39 +16,55 @@ MAX_EMAIL_LENGTH = 254
 
 
 class AuthError(Exception):
+    """Base class for expected auth failures."""
+
     pass
 
 
 # N818 waived: these error names are domain vocabulary used by the Gherkin specs.
 class InvalidEmail(AuthError):  # noqa: N818
+    """The email is malformed or too long."""
+
     pass
 
 
 class WeakPassword(AuthError):  # noqa: N818
+    """The password fails the password policy."""
+
     pass
 
 
 class EmailTaken(AuthError):  # noqa: N818
+    """The email is already registered."""
+
     pass
 
 
 class InvalidCredentials(AuthError):  # noqa: N818
+    """The email is unknown or the password is wrong."""
+
     # One error for unknown email and wrong password, so it does not leak which.
     pass
 
 
 class InvalidToken(AuthError):  # noqa: N818
+    """The token is unknown, expired, revoked, or of the wrong kind."""
+
     pass
 
 
 @dataclass(frozen=True)
 class TokenLifetimes:
+    """How long access and refresh tokens live, in seconds."""
+
     access_token_ttl_seconds: int
     refresh_token_ttl_seconds: int
 
 
 @dataclass(frozen=True)
 class TokenPair:
+    """The tokens issued by a login, and the access token expiry."""
+
     access_token: str
     refresh_token: str
     access_expires_in: int
@@ -54,6 +72,8 @@ class TokenPair:
 
 @dataclass(frozen=True)
 class AccessToken:
+    """A new access token and its expiry in seconds."""
+
     token: str
     expires_in: int
 
@@ -77,6 +97,7 @@ class AuthPorts:
 
 
 def register(store: AuthStore, ports: AuthPorts, email: str, password: str) -> str:
+    """Register a user and return the normalized email."""
     normalized = _normalize_email(email)
     if not is_acceptable_password(password, ports.common_passwords):
         raise WeakPassword
@@ -99,6 +120,7 @@ def login(
     email: str,
     password: str,
 ) -> TokenPair:
+    """Check the password, then issue an access and a refresh token."""
     now = ports.now()
     user = store.find_user_by_email(email.strip().lower())
     if user is None:
@@ -122,6 +144,7 @@ def login(
 def refresh(
     store: AuthStore, ports: AuthPorts, lifetimes: TokenLifetimes, refresh_token: str
 ) -> AccessToken:
+    """Issue a new access token from a valid refresh token."""
     now = ports.now()
     record = _find_active_token(store, ports, refresh_token, "refresh", now)
     if store.find_user_by_id(record.user_id) is None:
@@ -136,6 +159,7 @@ def refresh(
 def logout(
     store: AuthStore, ports: AuthPorts, access_token: str, refresh_token: str
 ) -> None:
+    """Revoke the access and refresh tokens of the same user."""
     now = ports.now()
     access = _find_active_token(store, ports, access_token, "access", now)
     refresh_record = _find_active_token(store, ports, refresh_token, "refresh", now)
@@ -147,6 +171,7 @@ def logout(
 
 
 def get_current_user(store: AuthStore, ports: AuthPorts, access_token: str) -> User:
+    """Return the user that owns a valid access token."""
     record = _find_active_token(store, ports, access_token, "access", ports.now())
     user = store.find_user_by_id(record.user_id)
     if user is None:

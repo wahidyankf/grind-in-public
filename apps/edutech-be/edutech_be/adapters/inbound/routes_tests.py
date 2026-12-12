@@ -1,3 +1,5 @@
+"""Route tests for the auth API, run against fakes with no database."""
+
 from datetime import UTC, datetime
 from functools import partial
 
@@ -23,16 +25,19 @@ SETTINGS: Settings = build_settings({})
 
 @pytest.fixture
 def clock() -> ManualClock:
+    """A manual clock fixed at NOW for each test."""
     return ManualClock(NOW)
 
 
 @pytest.fixture
 def store() -> FakeAuthStore:
+    """An empty in-memory auth store."""
     return FakeAuthStore()
 
 
 @pytest.fixture
 def client(clock: ManualClock, store: FakeAuthStore) -> TestClient:
+    """A test client for an app wired to the fakes."""
     app = create_app(
         SETTINGS,
         ports_with_clock(clock, COMMON),
@@ -56,6 +61,7 @@ def _register_and_login(client: TestClient) -> dict[str, str]:
 
 # @scenario specs/apps/edutech/be/behaviours/health.feature: Health check answers ok
 def test_health_returns_ok(client: TestClient) -> None:
+    """GET /health answers 200 with status ok."""
     response = client.get("/health")
 
     assert response.status_code == 200
@@ -64,6 +70,7 @@ def test_health_returns_ok(client: TestClient) -> None:
 
 # @scenario specs/apps/edutech/be/behaviours/register.feature: Registering a new user returns 201 with the normalized email
 def test_register_returns_201_with_normalized_email(client: TestClient) -> None:
+    """Registering returns 201 with the normalized email."""
     response = client.post(
         "/auth/register", json={"email": " A@Example.com ", "password": PASSWORD}
     )
@@ -74,6 +81,7 @@ def test_register_returns_201_with_normalized_email(client: TestClient) -> None:
 
 # @scenario specs/apps/edutech/be/behaviours/register.feature: Registering a taken email returns 409
 def test_register_with_taken_email_is_409(client: TestClient) -> None:
+    """Registering an email that is already in use returns 409."""
     _register(client)
 
     response = client.post(
@@ -92,6 +100,7 @@ def test_register_with_taken_email_is_409(client: TestClient) -> None:
 # @scenario specs/apps/edutech/be/behaviours/register.feature: Registering with a weak password returns 422
 @pytest.mark.parametrize("password", ["abcdefg", "a" * 65, "PASSWORD"])
 def test_register_with_weak_password_is_422(client: TestClient, password: str) -> None:
+    """A password the policy rejects returns 422."""
     response = client.post(
         "/auth/register", json={"email": "a@example.com", "password": password}
     )
@@ -104,6 +113,7 @@ def test_register_with_weak_password_is_422(client: TestClient, password: str) -
 
 # @scenario specs/apps/edutech/be/behaviours/register.feature: Registering with a malformed email returns 422
 def test_register_with_bad_email_is_422(client: TestClient) -> None:
+    """A malformed email returns 422."""
     response = client.post(
         "/auth/register", json={"email": "not-an-email", "password": PASSWORD}
     )
@@ -117,6 +127,7 @@ def test_register_with_bad_email_is_422(client: TestClient) -> None:
 def test_register_accepts_passwords_of_8_and_64_characters(
     client: TestClient, password: str
 ) -> None:
+    """Passwords of 8 and 64 characters are accepted."""
     response = client.post(
         "/auth/register", json={"email": "a@example.com", "password": password}
     )
@@ -127,6 +138,7 @@ def test_register_accepts_passwords_of_8_and_64_characters(
 
 # @scenario specs/apps/edutech/be/behaviours/login.feature: Logging in returns bearer tokens and an expiry
 def test_login_returns_bearer_tokens_and_expiry(client: TestClient) -> None:
+    """Login returns both tokens and the access token expiry."""
     tokens = _register_and_login(client)
 
     assert tokens["token_type"] == "bearer"
@@ -146,6 +158,7 @@ def test_login_returns_bearer_tokens_and_expiry(client: TestClient) -> None:
 def test_login_failures_return_the_same_401(
     client: TestClient, email: str, password: str
 ) -> None:
+    """Every login failure returns the same 401 response."""
     _register(client)
 
     response = client.post("/auth/login", json={"email": email, "password": password})
@@ -157,6 +170,7 @@ def test_login_failures_return_the_same_401(
 
 # @scenario specs/apps/edutech/be/behaviours/session.feature: The current user is returned for a valid access token
 def test_me_returns_the_current_user(client: TestClient) -> None:
+    """GET /auth/me returns the signed-in user."""
     tokens = _register_and_login(client)
 
     response = client.get(
@@ -173,6 +187,7 @@ def test_me_returns_the_current_user(client: TestClient) -> None:
 def test_me_without_a_valid_access_token_is_401_with_bearer_challenge(
     client: TestClient, headers: dict[str, str]
 ) -> None:
+    """A missing or invalid access token gets 401 with a Bearer challenge."""
     _register_and_login(client)
 
     response = client.get("/auth/me", headers=headers)
@@ -183,6 +198,7 @@ def test_me_without_a_valid_access_token_is_401_with_bearer_challenge(
 
 # @scenario specs/apps/edutech/be/behaviours/session.feature: A refresh token cannot be used as an access token
 def test_me_with_refresh_token_is_401(client: TestClient) -> None:
+    """A refresh token cannot be used on GET /auth/me."""
     tokens = _register_and_login(client)
 
     response = client.get(
@@ -196,6 +212,7 @@ def test_me_with_refresh_token_is_401(client: TestClient) -> None:
 def test_access_token_stops_working_after_its_lifetime(
     client: TestClient, clock: ManualClock
 ) -> None:
+    """An access token is refused once its lifetime has passed."""
     tokens = _register_and_login(client)
     headers = {"Authorization": f"Bearer {tokens['access_token']}"}
     assert client.get("/auth/me", headers=headers).status_code == 200
@@ -207,6 +224,7 @@ def test_access_token_stops_working_after_its_lifetime(
 
 # @scenario specs/apps/edutech/be/behaviours/session.feature: A refresh token yields a new access token
 def test_refresh_returns_a_new_access_token(client: TestClient) -> None:
+    """Refresh returns a new access token."""
     tokens = _register_and_login(client)
 
     response = client.post(
@@ -223,6 +241,7 @@ def test_refresh_returns_a_new_access_token(client: TestClient) -> None:
 
 # @scenario specs/apps/edutech/be/behaviours/session.feature: A bad, expired or access-type token is refused at refresh
 def test_refresh_with_unknown_token_is_401(client: TestClient) -> None:
+    """An unknown refresh token returns 401."""
     _register_and_login(client)
 
     response = client.post("/auth/refresh", json={"refresh_token": "nope"})
@@ -233,6 +252,7 @@ def test_refresh_with_unknown_token_is_401(client: TestClient) -> None:
 def test_refresh_with_expired_refresh_token_is_401(
     client: TestClient, clock: ManualClock
 ) -> None:
+    """An expired refresh token returns 401."""
     tokens = _register_and_login(client)
 
     clock.advance(604800)
@@ -244,6 +264,7 @@ def test_refresh_with_expired_refresh_token_is_401(
 
 
 def test_refresh_with_access_token_is_401(client: TestClient) -> None:
+    """An access token cannot be used to refresh."""
     tokens = _register_and_login(client)
 
     response = client.post(
@@ -255,6 +276,7 @@ def test_refresh_with_access_token_is_401(client: TestClient) -> None:
 
 # @scenario specs/apps/edutech/be/behaviours/session.feature: Logging out revokes both tokens
 def test_logout_returns_204_and_revokes_the_tokens(client: TestClient) -> None:
+    """Logout returns 204 and revokes both tokens."""
     tokens = _register_and_login(client)
     headers = {"Authorization": f"Bearer {tokens['access_token']}"}
 
@@ -274,6 +296,7 @@ def test_logout_returns_204_and_revokes_the_tokens(client: TestClient) -> None:
 
 # @scenario specs/apps/edutech/be/behaviours/session.feature: Logging out revokes both tokens
 def test_logout_with_another_users_refresh_token_is_401(client: TestClient) -> None:
+    """Logout with another user's refresh token returns 401."""
     alice = _register_and_login(client)
     client.post(
         "/auth/register",
@@ -293,6 +316,7 @@ def test_logout_with_another_users_refresh_token_is_401(client: TestClient) -> N
 
 
 def test_get_store_opens_one_transaction_per_request_and_commits_it() -> None:
+    """get_store opens one transaction per request and commits it."""
     engine = FakeEngine(FakeConnection())
     app = create_app(SETTINGS, ports_with_clock(ManualClock(NOW)))
     app.state.open_auth_store = partial(open_sql_auth_store, engine)
