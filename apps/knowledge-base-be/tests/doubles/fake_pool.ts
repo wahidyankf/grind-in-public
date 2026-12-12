@@ -1,5 +1,5 @@
 import type { Pool } from "pg";
-import type { PoolConstructor } from "../../src/db.js";
+import type { PoolConstructor } from "../../src/adapters/outbound/db.js";
 
 export type FakeRow = Record<string, unknown>;
 export type FakeStatement = { text: string; values: unknown[] };

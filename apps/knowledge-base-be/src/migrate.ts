@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Pool } from "pg";
 import { type Environment, buildConfig } from "./config.js";
-import { type PoolConstructor, createPool } from "./db.js";
+import { type PoolConstructor, createPool } from "./adapters/outbound/db.js";
 import { runIfEntry } from "./entry.js";
 
 // The file system is a port, so unit tests can supply migration files from memory.
@@ -53,7 +53,9 @@ export async function migrate(
       continue;
     }
     const sql = await source.read(file);
-    const up = sql.split("-- Down Migration")[0].replace("-- Up Migration", "");
+    // split always returns at least one element, so the empty default never applies.
+    const [upSql = ""] = sql.split("-- Down Migration");
+    const up = upSql.replace("-- Up Migration", "");
     const client = await pool.connect();
     try {
       await client.query("begin");

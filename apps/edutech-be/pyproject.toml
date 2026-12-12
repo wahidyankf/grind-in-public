@@ -14,6 +14,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "httpx>=0.28.1",
+    "httpx2>=2.18.1",
     "pyright>=1.1.414",
     "pytest>=9.1.1",
     "pytest-cov>=7.1.0",
@@ -26,8 +27,9 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["edutech_be"]
 python_files = ["*_tests.py"]
-addopts = "--cov=edutech_be"
+addopts = "--cov=edutech_be --strict-config --strict-markers"
 pythonpath = ["."]
+xfail_strict = true
 markers = [
     "integration: needs the Postgres database named by DATABASE_URL",
     "e2e: starts the app with uvicorn and calls it over loopback HTTP",
@@ -48,7 +50,9 @@ line-length = 88
 target-version = "py313"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "B", "UP", "TID"]
+select = ["E", "W", "F", "I", "N", "B", "UP", "C4", "SIM", "PT", "RUF", "D1", "TID"]
+# D105 (magic methods) is not documented: their names say what they do.
+ignore = ["D105"]
 
 # Hermetic unit tests: the colocated unit tests may not reach the clock, the environment,
 # the network, processes, or randomness. They take doubles instead (see tests/doubles).
@@ -69,12 +73,13 @@ select = ["E", "F", "I", "B", "UP", "TID"]
 [tool.ruff.lint.per-file-ignores]
 # Scenario binding comments ("# @scenario <feature-path>: <scenario name>") keep the full scenario name on one line
 # by the binding contract, and a comment cannot wrap. E501 is ignored only in the files that hold those bindings.
-"!edutech_be/*_tests.py" = ["TID251"]
-"edutech_be/*_tests.py" = ["E501"]
+"!edutech_be/**/*_tests.py" = ["TID251"]
+"edutech_be/**/*_tests.py" = ["E501"]
 "tests/integration/**" = ["E501"]
 "tests/e2e/**" = ["E501"]
 
 [tool.pyright]
-include = ["edutech_be"]
+include = ["edutech_be", "tests", "migrations"]
 pythonVersion = "3.13"
-typeCheckingMode = "standard"
+typeCheckingMode = "strict"
+reportUnnecessaryTypeIgnoreComment = "error"

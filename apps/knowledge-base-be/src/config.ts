@@ -18,9 +18,10 @@ const MIN_PRODUCTION_SECRET_LENGTH = 32;
 
 // Reads settings from the environment it is given, so no code reads process.env at import time.
 export function buildConfig(env: Environment): Config {
-  const isProduction = env.NODE_ENV === "production";
-  const jwtSecret =
-    env.JWT_SECRET ?? (isProduction ? "" : DEVELOPMENT_JWT_SECRET);
+  const { NODE_ENV, JWT_SECRET, DATABASE_URL, ACCESS_TOKEN_TTL_SECONDS, PORT } =
+    env;
+  const isProduction = NODE_ENV === "production";
+  const jwtSecret = JWT_SECRET ?? (isProduction ? "" : DEVELOPMENT_JWT_SECRET);
   // Fail at startup, not on the first login, when production has a weak secret.
   if (isProduction && jwtSecret.length < MIN_PRODUCTION_SECRET_LENGTH) {
     throw new Error(
@@ -28,14 +29,14 @@ export function buildConfig(env: Environment): Config {
     );
   }
   return {
-    databaseUrl: env.DATABASE_URL ?? DEFAULT_DATABASE_URL,
+    databaseUrl: DATABASE_URL ?? DEFAULT_DATABASE_URL,
     jwtSecret,
     accessTokenTtlSeconds: parsePositiveInteger(
       "ACCESS_TOKEN_TTL_SECONDS",
-      env.ACCESS_TOKEN_TTL_SECONDS,
+      ACCESS_TOKEN_TTL_SECONDS,
       900,
     ),
-    port: parsePositiveInteger("PORT", env.PORT, 8200),
+    port: parsePositiveInteger("PORT", PORT, 8200),
   };
 }
 

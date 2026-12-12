@@ -1,9 +1,11 @@
+"""Alembic environment: runs migrations on the app database."""
+
 from logging.config import fileConfig
 
 from alembic import context
 
+from edutech_be.adapters.outbound.db import create_db_engine
 from edutech_be.config import settings_from_environment
-from edutech_be.db import create_db_engine
 
 settings = settings_from_environment()
 config = context.config
@@ -30,7 +32,7 @@ def run_migrations_offline() -> None:
 
 def run_migrations_online() -> None:
     """Run the migrations against the database from DATABASE_URL."""
-    connectable = create_db_engine(settings)
+    connectable = create_db_engine(settings.database_url)
 
     with connectable.connect() as connection:
         context.configure(connection=connection, target_metadata=target_metadata)

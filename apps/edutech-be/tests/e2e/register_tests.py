@@ -1,3 +1,5 @@
+"""End-to-end tests for registration."""
+
 import pytest
 
 from tests.e2e.support import LiveServer, call, unique_local_part
@@ -11,6 +13,7 @@ PASSWORD = "correct horse battery"
 def test_registering_returns_201_with_the_normalized_email(
     live_server: LiveServer,
 ) -> None:
+    """Registering returns 201 with the normalized email."""
     local = unique_local_part("ada")
 
     response = call(
@@ -28,6 +31,7 @@ def test_registering_returns_201_with_the_normalized_email(
 def test_registering_a_taken_email_returns_409_and_keeps_the_first_login(
     live_server: LiveServer,
 ) -> None:
+    """A taken email returns 409 and the first login still works."""
     local = unique_local_part("ada")
     email = f"{local}@example.com"
     call(
@@ -60,6 +64,7 @@ def test_registering_a_taken_email_returns_409_and_keeps_the_first_login(
 def test_registering_with_a_weak_password_returns_422(
     live_server: LiveServer, password: str
 ) -> None:
+    """A weak password returns 422."""
     email = f"{unique_local_part('ada')}@example.com"
 
     response = call(
@@ -79,6 +84,7 @@ def test_registering_with_a_weak_password_returns_422(
 def test_registering_with_a_malformed_email_returns_422(
     live_server: LiveServer,
 ) -> None:
+    """A malformed email returns 422."""
     response = call(
         live_server,
         "POST",
@@ -95,6 +101,7 @@ def test_registering_with_a_malformed_email_returns_422(
 def test_passwords_of_8_and_64_characters_are_accepted(
     live_server: LiveServer, password: str
 ) -> None:
+    """Passwords of 8 and 64 characters are accepted."""
     email = f"{unique_local_part('ada')}@example.com"
 
     response = call(

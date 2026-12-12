@@ -1,0 +1,9 @@
+language js
+
+`new Date()` as $clock where {
+  register_diagnostic(
+    span = $clock,
+    message = "Hermetic unit test: new Date() with no arguments reads the real clock. Pass a fixed time.",
+    severity = "error"
+  )
+}

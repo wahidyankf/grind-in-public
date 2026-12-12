@@ -1,3 +1,5 @@
+"""Integration tests for the database: queries, migrations, and triggers."""
+
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
@@ -6,23 +8,31 @@ from alembic import command
 from sqlalchemy import Connection, inspect, literal, select, update
 from sqlalchemy.exc import DBAPIError
 
-from edutech_be import auth
-from edutech_be.auth import AuthPorts
-from edutech_be.config import build_settings, settings_from_environment
-from edutech_be.db import create_db_engine
-from edutech_be.migrations import alembic_config
-from edutech_be.sql_store import SqlAuthStore, auth_tokens, users
-from edutech_be.tokens import hash_token
+from edutech_be.adapters.outbound.db import create_db_engine
+from edutech_be.adapters.outbound.migrations import alembic_config
+from edutech_be.adapters.outbound.sql_store import SqlAuthStore, auth_tokens, users
+from edutech_be.adapters.outbound.tokens import hash_token
+from edutech_be.application import auth
+from edutech_be.application.auth import AuthPorts, TokenLifetimes
+from edutech_be.config import (
+    DEFAULT_ACCESS_TOKEN_TTL_SECONDS,
+    DEFAULT_REFRESH_TOKEN_TTL_SECONDS,
+    settings_from_environment,
+)
 
 pytestmark = pytest.mark.integration
 
 PASSWORD = "correct horse battery"
 EMAIL = "ada@example.com"
-SETTINGS = build_settings({})
+SETTINGS = TokenLifetimes(
+    access_token_ttl_seconds=DEFAULT_ACCESS_TOKEN_TTL_SECONDS,
+    refresh_token_ttl_seconds=DEFAULT_REFRESH_TOKEN_TTL_SECONDS,
+)
 
 
 def test_query_builder_runs_against_postgres() -> None:
-    engine = create_db_engine(settings_from_environment())
+    """The query builder runs against Postgres."""
+    engine = create_db_engine(settings_from_environment().database_url)
 
     with engine.connect() as connection:
         value = connection.execute(select(literal(1))).scalar_one()
@@ -32,9 +42,10 @@ def test_query_builder_runs_against_postgres() -> None:
 
 
 def test_migrations_reach_head() -> None:
+    """Migrations upgrade the database to head."""
     command.upgrade(alembic_config(), "head")
 
-    engine = create_db_engine(settings_from_environment())
+    engine = create_db_engine(settings_from_environment().database_url)
     with engine.connect() as connection:
         tables = inspect(connection).get_table_names()
     engine.dispose()
@@ -45,13 +56,13 @@ def test_migrations_reach_head() -> None:
 def test_database_rejects_delete_on_users(
     connection: Connection, ports: AuthPorts
 ) -> None:
+    """Postgres rejects deleting a user row."""
     store = SqlAuthStore(connection)
     auth.register(store, ports, EMAIL, PASSWORD)
 
     # A savepoint keeps the outer transaction usable after the trigger error.
-    with pytest.raises(DBAPIError, match="hard delete"):
-        with connection.begin_nested():
-            connection.execute(users.delete())
+    with pytest.raises(DBAPIError, match="hard delete"), connection.begin_nested():
+        connection.execute(users.delete())
 
     assert store.find_user_by_email(EMAIL) is not None
 
@@ -59,18 +70,19 @@ def test_database_rejects_delete_on_users(
 def test_database_rejects_delete_on_auth_tokens(
     connection: Connection, ports: AuthPorts
 ) -> None:
+    """Postgres rejects deleting a token row."""
     store = SqlAuthStore(connection)
     auth.register(store, ports, EMAIL, PASSWORD)
     auth.login(store, ports, SETTINGS, EMAIL, PASSWORD)
 
-    with pytest.raises(DBAPIError, match="hard delete"):
-        with connection.begin_nested():
-            connection.execute(auth_tokens.delete())
+    with pytest.raises(DBAPIError, match="hard delete"), connection.begin_nested():
+        connection.execute(auth_tokens.delete())
 
 
 def test_trigger_sets_updated_at_on_update(
     connection: Connection, ports: AuthPorts
 ) -> None:
+    """A trigger sets updated_at on update."""
     store = SqlAuthStore(connection)
     auth.register(store, ports, EMAIL, PASSWORD)
     pair = auth.login(store, ports, SETTINGS, EMAIL, PASSWORD)
@@ -93,6 +105,7 @@ def test_trigger_sets_updated_at_on_update(
 def test_an_access_token_past_its_expiry_is_rejected_by_postgres(
     connection: Connection, ports: AuthPorts
 ) -> None:
+    """Postgres rejects an access token past its expiry."""
     store = SqlAuthStore(connection)
     auth.register(store, ports, EMAIL, PASSWORD)
     pair = auth.login(store, ports, SETTINGS, EMAIL, PASSWORD)

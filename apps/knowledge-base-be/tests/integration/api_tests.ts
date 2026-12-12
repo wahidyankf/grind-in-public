@@ -2,9 +2,11 @@ import type { FastifyInstance } from "fastify";
 import { jwtVerify } from "jose";
 import type { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { currentSeconds } from "../../src/adapters/outbound/clock.js";
+import { createSqlAuthStore } from "../../src/adapters/outbound/sql_store.js";
 import { buildApp } from "../../src/app.js";
 import { buildConfig } from "../../src/config.js";
-import { createSqlAuthStore } from "../../src/sql_store.js";
+import { createAuthPorts } from "../../src/main.js";
 import { databaseUrl, openPool, removeAccount } from "./support.js";
 
 const ADA_EMAIL = "ada@example.com";
@@ -20,7 +22,11 @@ let app: FastifyInstance;
 
 beforeAll(() => {
   pool = openPool();
-  app = buildApp({ store: createSqlAuthStore(pool), config });
+  app = buildApp({
+    ports: createAuthPorts(createSqlAuthStore(pool), config.jwtSecret),
+    settings: config,
+    now: currentSeconds,
+  });
 });
 
 afterAll(async () => {

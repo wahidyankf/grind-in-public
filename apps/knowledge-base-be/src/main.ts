@@ -1,10 +1,28 @@
 import type { FastifyInstance } from "fastify";
 import { Pool } from "pg";
+import { createArgon2PasswordHasher } from "./adapters/outbound/argon2_passwords.js";
+import { currentSeconds } from "./adapters/outbound/clock.js";
+import { type PoolConstructor, createPool } from "./adapters/outbound/db.js";
+import { createJoseTokenSigner } from "./adapters/outbound/jose_tokens.js";
+import { createSqlAuthStore } from "./adapters/outbound/sql_store.js";
+import { createZodEmailValidator } from "./adapters/outbound/zod_email.js";
 import { buildApp } from "./app.js";
+import type { AuthPorts, AuthStore } from "./application/ports.js";
 import { type Environment, buildConfig, redactDatabaseUrl } from "./config.js";
-import { type PoolConstructor, createPool } from "./db.js";
 import { runIfEntry } from "./entry.js";
-import { createSqlAuthStore } from "./sql_store.js";
+
+// The one place adapters are built and bound to the ports.
+export function createAuthPorts(
+  store: AuthStore,
+  jwtSecret: string,
+): AuthPorts {
+  return {
+    store,
+    passwords: createArgon2PasswordHasher(),
+    tokens: createJoseTokenSigner(jwtSecret),
+    emails: createZodEmailValidator(),
+  };
+}
 
 export type ServerPorts = {
   poolConstructor: PoolConstructor;
@@ -20,8 +38,9 @@ export async function start(
   const config = buildConfig(env);
   const pool = createPool(ports.poolConstructor, config.databaseUrl);
   const app = buildApp({
-    store: createSqlAuthStore(pool),
-    config,
+    ports: createAuthPorts(createSqlAuthStore(pool), config.jwtSecret),
+    settings: { accessTokenTtlSeconds: config.accessTokenTtlSeconds },
+    now: currentSeconds,
     logger: ports.logger,
   });
   app.log.info(

@@ -1,15 +1,17 @@
+"""Integration tests for the auth routes against a real database."""
+
 from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Connection, func, select
 
-from edutech_be import auth
-from edutech_be.auth import AuthPorts
+from edutech_be.adapters.inbound.routes import get_store
+from edutech_be.adapters.outbound.sql_store import SqlAuthStore, users
+from edutech_be.application import auth
+from edutech_be.application.auth import AuthPorts
 from edutech_be.config import build_settings
 from edutech_be.main import create_app
-from edutech_be.routes import get_store
-from edutech_be.sql_store import SqlAuthStore, users
 from tests.doubles.ports import ManualClock
 
 pytestmark = pytest.mark.integration
@@ -20,6 +22,7 @@ EMAIL = "ada@example.com"
 
 @pytest.fixture
 def client(connection: Connection, ports: AuthPorts) -> Iterator[TestClient]:
+    """A test client for the app, wired to the test transaction."""
     app = create_app(build_settings({}), ports)
     app.dependency_overrides[get_store] = lambda: SqlAuthStore(connection)
     yield TestClient(app)
@@ -50,6 +53,7 @@ def _bearer(token: str) -> dict[str, str]:
 
 # @scenario specs/apps/edutech/be/behaviours/register.feature: Registering a new user returns 201 with the normalized email
 def test_registering_returns_201_with_the_normalized_email(client: TestClient) -> None:
+    """Registering returns 201 with the normalized email."""
     response = client.post(
         "/auth/register", json={"email": "  Ada@Example.COM ", "password": PASSWORD}
     )
@@ -62,6 +66,7 @@ def test_registering_returns_201_with_the_normalized_email(client: TestClient) -
 def test_registering_a_taken_email_returns_409_and_keeps_the_first_login(
     client: TestClient,
 ) -> None:
+    """A taken email returns 409 and the first login still works."""
     _register(client)
 
     response = client.post(
@@ -80,6 +85,7 @@ def test_registering_a_taken_email_returns_409_and_keeps_the_first_login(
 def test_registering_with_a_weak_password_returns_422(
     client: TestClient, password: str
 ) -> None:
+    """A weak password returns 422."""
     response = client.post(
         "/auth/register", json={"email": EMAIL, "password": password}
     )
@@ -92,6 +98,7 @@ def test_registering_with_a_weak_password_returns_422(
 
 # @scenario specs/apps/edutech/be/behaviours/register.feature: Registering with a malformed email returns 422
 def test_registering_with_a_malformed_email_returns_422(client: TestClient) -> None:
+    """A malformed email returns 422."""
     response = client.post(
         "/auth/register", json={"email": "not-an-email", "password": PASSWORD}
     )
@@ -105,6 +112,7 @@ def test_registering_with_a_malformed_email_returns_422(client: TestClient) -> N
 def test_passwords_of_8_and_64_characters_are_stored(
     client: TestClient, password: str
 ) -> None:
+    """Passwords of 8 and 64 characters are stored."""
     response = client.post(
         "/auth/register", json={"email": EMAIL, "password": password}
     )
@@ -122,6 +130,7 @@ def test_passwords_of_8_and_64_characters_are_stored(
 def test_logging_in_returns_bearer_tokens_and_a_900_second_expiry(
     client: TestClient,
 ) -> None:
+    """Login returns bearer tokens and a 900-second expiry."""
     _register(client)
 
     response = client.post("/auth/login", json={"email": EMAIL, "password": PASSWORD})
@@ -130,7 +139,7 @@ def test_logging_in_returns_bearer_tokens_and_a_900_second_expiry(
     body = response.json()
     assert body["token_type"] == "bearer"
     assert body["expires_in"] == 900
-    assert body["access_token"] and body["refresh_token"]
+    assert body["access_token"] and body["refresh_token"]  # noqa: PT018 one contract, kept as one assert
 
 
 # @scenario specs/apps/edutech/be/behaviours/login.feature: Every login failure returns the same 401
@@ -145,6 +154,7 @@ def test_logging_in_returns_bearer_tokens_and_a_900_second_expiry(
 def test_every_login_failure_returns_the_same_401(
     client: TestClient, email: str, password: str
 ) -> None:
+    """Every login failure returns the same 401."""
     _register(client)
 
     response = client.post("/auth/login", json={"email": email, "password": password})
@@ -158,6 +168,7 @@ def test_every_login_failure_returns_the_same_401(
 def test_the_current_user_is_returned_for_a_valid_access_token(
     client: TestClient,
 ) -> None:
+    """A valid access token returns the current user."""
     tokens = _sign_in(client)
 
     response = client.get("/auth/me", headers=_bearer(tokens["access_token"]))
@@ -172,6 +183,7 @@ def test_the_current_user_is_returned_for_a_valid_access_token(
 def test_a_missing_or_invalid_access_token_is_refused_with_a_bearer_challenge(
     client: TestClient, headers: dict[str, str]
 ) -> None:
+    """A missing or invalid access token gets 401 with a Bearer challenge."""
     _sign_in(client)
 
     response = client.get("/auth/me", headers=headers)
@@ -182,6 +194,7 @@ def test_a_missing_or_invalid_access_token_is_refused_with_a_bearer_challenge(
 
 # @scenario specs/apps/edutech/be/behaviours/session.feature: A refresh token cannot be used as an access token
 def test_a_refresh_token_cannot_be_used_as_an_access_token(client: TestClient) -> None:
+    """A refresh token is refused on GET /auth/me."""
     tokens = _sign_in(client)
 
     response = client.get("/auth/me", headers=_bearer(tokens["refresh_token"]))
@@ -193,6 +206,7 @@ def test_a_refresh_token_cannot_be_used_as_an_access_token(client: TestClient) -
 def test_an_access_token_stops_working_after_its_900_second_lifetime(
     client: TestClient, clock: ManualClock
 ) -> None:
+    """An access token stops working after its 900-second lifetime."""
     tokens = _sign_in(client)
     clock.advance(900)
 
@@ -205,6 +219,7 @@ def test_an_access_token_stops_working_after_its_900_second_lifetime(
 def test_a_refresh_token_yields_a_new_access_token_that_works(
     client: TestClient,
 ) -> None:
+    """A refresh token yields an access token that works."""
     tokens = _sign_in(client)
 
     response = client.post(
@@ -222,6 +237,7 @@ def test_a_refresh_token_yields_a_new_access_token_that_works(
 def test_a_bad_expired_or_access_token_is_refused_at_refresh(
     client: TestClient, clock: ManualClock, kind: str
 ) -> None:
+    """A bad, expired, or access token is refused at refresh."""
     tokens = _sign_in(client)
     if kind == "expired":
         clock.advance(604800)
@@ -238,6 +254,7 @@ def test_a_bad_expired_or_access_token_is_refused_at_refresh(
 
 # @scenario specs/apps/edutech/be/behaviours/session.feature: Logging out revokes both tokens
 def test_logging_out_revokes_both_tokens(client: TestClient) -> None:
+    """Logging out revokes both tokens."""
     alice = _sign_in(client)
     _register(client, "bob@example.com", "another long passphrase")
     bob = client.post(
@@ -273,7 +290,8 @@ def test_logging_out_revokes_both_tokens(client: TestClient) -> None:
 def test_the_auth_service_still_checks_duplicates_case_insensitively(
     connection: Connection, ports: AuthPorts
 ) -> None:
-    from edutech_be.sql_store import SqlAuthStore
+    """The auth service rejects duplicate emails regardless of case."""
+    from edutech_be.adapters.outbound.sql_store import SqlAuthStore
 
     store = SqlAuthStore(connection)
     auth.register(store, ports, EMAIL, PASSWORD)

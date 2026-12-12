@@ -1,3 +1,5 @@
+"""End-to-end tests for the session: current user, refresh, and logout."""
+
 import pytest
 
 from tests.e2e.support import (
@@ -32,6 +34,7 @@ def _bearer(token: str) -> dict[str, str]:
 
 # @scenario specs/apps/edutech/be/behaviours/session.feature: The current user is returned for a valid access token
 def test_the_current_user_is_returned_over_http(live_server: LiveServer) -> None:
+    """GET /auth/me returns the signed-in user over HTTP."""
     email, tokens = _sign_in(live_server)
 
     response = call(
@@ -48,6 +51,7 @@ def test_the_current_user_is_returned_over_http(live_server: LiveServer) -> None
 def test_a_missing_or_invalid_access_token_is_refused_with_a_bearer_challenge(
     live_server: LiveServer, headers: dict[str, str]
 ) -> None:
+    """A missing or invalid access token gets 401 with a Bearer challenge."""
     _sign_in(live_server)
 
     response = call(live_server, "GET", "/auth/me", headers=headers)
@@ -60,6 +64,7 @@ def test_a_missing_or_invalid_access_token_is_refused_with_a_bearer_challenge(
 def test_a_refresh_token_cannot_be_used_as_an_access_token(
     live_server: LiveServer,
 ) -> None:
+    """A refresh token is refused on GET /auth/me."""
     _, tokens = _sign_in(live_server)
 
     response = call(
@@ -73,6 +78,7 @@ def test_a_refresh_token_cannot_be_used_as_an_access_token(
 def test_an_access_token_stops_working_after_its_900_second_lifetime(
     live_server: LiveServer,
 ) -> None:
+    """An access token stops working after its 900-second lifetime."""
     _, tokens = _sign_in(live_server)
     # The run cannot wait 900 seconds, so the expiry moves back by that much.
     rewind_token_expiry(database_engine(), tokens["access_token"], 900)
@@ -88,6 +94,7 @@ def test_an_access_token_stops_working_after_its_900_second_lifetime(
 def test_a_refresh_token_yields_a_new_access_token_that_works(
     live_server: LiveServer,
 ) -> None:
+    """A refresh token yields an access token that works."""
     _, tokens = _sign_in(live_server)
 
     response = call(
@@ -111,6 +118,7 @@ def test_a_refresh_token_yields_a_new_access_token_that_works(
 def test_a_bad_expired_or_access_token_is_refused_at_refresh(
     live_server: LiveServer, kind: str
 ) -> None:
+    """A bad, expired, or access token is refused at refresh."""
     _, tokens = _sign_in(live_server)
     if kind == "expired":
         rewind_token_expiry(database_engine(), tokens["refresh_token"], 604800)
@@ -127,6 +135,7 @@ def test_a_bad_expired_or_access_token_is_refused_at_refresh(
 
 # @scenario specs/apps/edutech/be/behaviours/session.feature: Logging out revokes both tokens
 def test_logging_out_revokes_both_tokens(live_server: LiveServer) -> None:
+    """Logging out revokes both tokens."""
     _, alice = _sign_in(live_server, "ada")
     _, bob = _sign_in(live_server, "bob")
 
