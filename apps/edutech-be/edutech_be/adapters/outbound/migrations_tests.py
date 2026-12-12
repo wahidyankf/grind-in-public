@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from edutech_be.migrations import alembic_config
+from edutech_be.adapters.outbound.migrations import alembic_config
 
 
 def test_alembic_config_points_at_the_given_migrations_directory() -> None:

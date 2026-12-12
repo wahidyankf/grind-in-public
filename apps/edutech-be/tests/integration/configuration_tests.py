@@ -2,12 +2,12 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Connection, select
 
-from edutech_be.auth import AuthPorts
+from edutech_be.adapters.inbound.routes import get_store
+from edutech_be.adapters.outbound.db import create_db_engine
+from edutech_be.adapters.outbound.sql_store import SqlAuthStore, auth_tokens
+from edutech_be.application.auth import AuthPorts
 from edutech_be.config import DEFAULT_DATABASE_URL, build_settings
-from edutech_be.db import create_db_engine
 from edutech_be.main import create_app
-from edutech_be.routes import get_store
-from edutech_be.sql_store import SqlAuthStore, auth_tokens
 from tests.doubles.ports import ManualClock
 
 pytestmark = pytest.mark.integration
@@ -18,7 +18,7 @@ def test_the_database_url_defaults_and_is_set_by_database_url() -> None:
     assert build_settings({}).database_url == DEFAULT_DATABASE_URL
     given = "postgresql+psycopg://u:p@db:5432/other"
 
-    engine = create_db_engine(build_settings({"DATABASE_URL": given}))
+    engine = create_db_engine(build_settings({"DATABASE_URL": given}).database_url)
 
     assert engine.url.render_as_string(hide_password=False) == given
     engine.dispose()

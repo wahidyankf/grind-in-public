@@ -1,8 +1,8 @@
 from datetime import UTC, datetime
 from uuid import UUID
 
-from edutech_be.sql_store import SqlAuthStore
-from edutech_be.store import TokenRecord, User
+from edutech_be.adapters.outbound.sql_store import SqlAuthStore
+from edutech_be.domain.auth_model import TokenRecord, User
 from tests.doubles.fake_database import FakeConnection, FakeResult
 
 NOW = datetime(2026, 10, 15, 12, 0, tzinfo=UTC)
@@ -51,7 +51,8 @@ def test_find_user_by_id_returns_the_stored_user() -> None:
 
     user = store.find_user_by_id(USER_ID)
 
-    assert user is not None and user.email == "a@example.com"
+    assert user is not None
+    assert user.email == "a@example.com"
 
 
 def test_find_user_by_id_returns_none_when_no_row_matches() -> None:

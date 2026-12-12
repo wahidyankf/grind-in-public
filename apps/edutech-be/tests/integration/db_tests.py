@@ -6,23 +6,30 @@ from alembic import command
 from sqlalchemy import Connection, inspect, literal, select, update
 from sqlalchemy.exc import DBAPIError
 
-from edutech_be import auth
-from edutech_be.auth import AuthPorts
-from edutech_be.config import build_settings, settings_from_environment
-from edutech_be.db import create_db_engine
-from edutech_be.migrations import alembic_config
-from edutech_be.sql_store import SqlAuthStore, auth_tokens, users
-from edutech_be.tokens import hash_token
+from edutech_be.adapters.outbound.db import create_db_engine
+from edutech_be.adapters.outbound.migrations import alembic_config
+from edutech_be.adapters.outbound.sql_store import SqlAuthStore, auth_tokens, users
+from edutech_be.adapters.outbound.tokens import hash_token
+from edutech_be.application import auth
+from edutech_be.application.auth import AuthPorts, TokenLifetimes
+from edutech_be.config import (
+    DEFAULT_ACCESS_TOKEN_TTL_SECONDS,
+    DEFAULT_REFRESH_TOKEN_TTL_SECONDS,
+    settings_from_environment,
+)
 
 pytestmark = pytest.mark.integration
 
 PASSWORD = "correct horse battery"
 EMAIL = "ada@example.com"
-SETTINGS = build_settings({})
+LIFETIMES = TokenLifetimes(
+    access_token_ttl_seconds=DEFAULT_ACCESS_TOKEN_TTL_SECONDS,
+    refresh_token_ttl_seconds=DEFAULT_REFRESH_TOKEN_TTL_SECONDS,
+)
 
 
 def test_query_builder_runs_against_postgres() -> None:
-    engine = create_db_engine(settings_from_environment())
+    engine = create_db_engine(settings_from_environment().database_url)
 
     with engine.connect() as connection:
         value = connection.execute(select(literal(1))).scalar_one()
@@ -34,7 +41,7 @@ def test_query_builder_runs_against_postgres() -> None:
 def test_migrations_reach_head() -> None:
     command.upgrade(alembic_config(), "head")
 
-    engine = create_db_engine(settings_from_environment())
+    engine = create_db_engine(settings_from_environment().database_url)
     with engine.connect() as connection:
         tables = inspect(connection).get_table_names()
     engine.dispose()
@@ -49,9 +56,8 @@ def test_database_rejects_delete_on_users(
     auth.register(store, ports, EMAIL, PASSWORD)
 
     # A savepoint keeps the outer transaction usable after the trigger error.
-    with pytest.raises(DBAPIError, match="hard delete"):
-        with connection.begin_nested():
-            connection.execute(users.delete())
+    with pytest.raises(DBAPIError, match="hard delete"), connection.begin_nested():
+        connection.execute(users.delete())
 
     assert store.find_user_by_email(EMAIL) is not None
 
@@ -61,11 +67,10 @@ def test_database_rejects_delete_on_auth_tokens(
 ) -> None:
     store = SqlAuthStore(connection)
     auth.register(store, ports, EMAIL, PASSWORD)
-    auth.login(store, ports, SETTINGS, EMAIL, PASSWORD)
+    auth.login(store, ports, LIFETIMES, EMAIL, PASSWORD)
 
-    with pytest.raises(DBAPIError, match="hard delete"):
-        with connection.begin_nested():
-            connection.execute(auth_tokens.delete())
+    with pytest.raises(DBAPIError, match="hard delete"), connection.begin_nested():
+        connection.execute(auth_tokens.delete())
 
 
 def test_trigger_sets_updated_at_on_update(
@@ -73,7 +78,7 @@ def test_trigger_sets_updated_at_on_update(
 ) -> None:
     store = SqlAuthStore(connection)
     auth.register(store, ports, EMAIL, PASSWORD)
-    pair = auth.login(store, ports, SETTINGS, EMAIL, PASSWORD)
+    pair = auth.login(store, ports, LIFETIMES, EMAIL, PASSWORD)
     token = store.find_token_by_hash(hash_token(pair.refresh_token))
     assert token is not None
 
@@ -95,8 +100,8 @@ def test_an_access_token_past_its_expiry_is_rejected_by_postgres(
 ) -> None:
     store = SqlAuthStore(connection)
     auth.register(store, ports, EMAIL, PASSWORD)
-    pair = auth.login(store, ports, SETTINGS, EMAIL, PASSWORD)
-    later = ports.now() + timedelta(seconds=SETTINGS.access_token_ttl_seconds + 1)
+    pair = auth.login(store, ports, LIFETIMES, EMAIL, PASSWORD)
+    later = ports.now() + timedelta(seconds=LIFETIMES.access_token_ttl_seconds + 1)
 
     with pytest.raises(auth.InvalidToken):
         auth.get_current_user(

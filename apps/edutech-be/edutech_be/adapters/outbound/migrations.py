@@ -2,7 +2,8 @@ from pathlib import Path
 
 from alembic.config import Config
 
-APP_ROOT = Path(__file__).resolve().parents[1]
+# This file sits in edutech_be/adapters/outbound, so the app root is four levels up.
+APP_ROOT = Path(__file__).resolve().parents[3]
 
 
 def alembic_config(

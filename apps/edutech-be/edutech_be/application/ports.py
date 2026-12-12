@@ -1,27 +1,10 @@
-from dataclasses import dataclass
+"""Outbound port of the auth use cases. Adapters implement it."""
+
 from datetime import datetime
-from typing import Literal, Protocol
+from typing import Protocol
 from uuid import UUID
 
-TokenKind = Literal["access", "refresh"]
-
-
-@dataclass(frozen=True)
-class User:
-    id: UUID
-    email: str
-    password_hash: str
-    created_at: datetime
-
-
-@dataclass(frozen=True)
-class TokenRecord:
-    id: UUID
-    user_id: UUID
-    kind: TokenKind
-    token_hash: str
-    expires_at: datetime
-    revoked_at: datetime | None
+from edutech_be.domain.auth_model import TokenRecord, User
 
 
 class AuthStore(Protocol):

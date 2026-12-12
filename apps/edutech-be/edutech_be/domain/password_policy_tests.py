@@ -1,49 +1,8 @@
 import pytest
 
-from edutech_be.passwords import (
-    hash_password,
-    is_acceptable_password,
-    load_common_passwords,
-    verify_password,
-)
+from edutech_be.domain.password_policy import is_acceptable_password
 
 COMMON = frozenset({"password", "12345678", "qwerty123"})
-
-
-class FakeTextFile:
-    """A TextSource double that returns fixed text instead of reading a file."""
-
-    def __init__(self, text: str) -> None:
-        self._text = text
-
-    def read_text(self, encoding: str) -> str:
-        return self._text
-
-
-def test_verify_accepts_the_password_it_hashed() -> None:
-    password_hash = hash_password("correct horse")
-
-    assert verify_password(password_hash, "correct horse") is True
-
-
-def test_verify_rejects_a_wrong_password() -> None:
-    password_hash = hash_password("correct horse")
-
-    assert verify_password(password_hash, "wrong horse") is False
-
-
-def test_hash_does_not_contain_the_plain_password() -> None:
-    password_hash = hash_password("correct horse")
-
-    assert "correct horse" not in password_hash
-
-
-def test_load_common_passwords_casefolds_and_skips_blank_lines() -> None:
-    source = FakeTextFile("Password\n\nQwerty123\n12345678\n")
-
-    assert load_common_passwords(source) == frozenset(
-        {"password", "qwerty123", "12345678"}
-    )
 
 
 def test_password_shorter_than_8_characters_is_rejected() -> None:

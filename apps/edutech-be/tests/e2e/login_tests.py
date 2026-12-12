@@ -37,7 +37,8 @@ def test_logging_in_returns_bearer_tokens_and_the_default_900_second_expiry(
     body = response.json()
     assert body["token_type"] == "bearer"
     assert body["expires_in"] == 900
-    assert body["access_token"] and body["refresh_token"]
+    assert body["access_token"]
+    assert body["refresh_token"]
 
 
 # @scenario specs/apps/edutech/be/behaviours/login.feature: Every login failure returns the same 401

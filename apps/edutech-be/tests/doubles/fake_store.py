@@ -2,7 +2,7 @@ from dataclasses import replace
 from datetime import datetime
 from uuid import UUID
 
-from edutech_be.store import TokenRecord, User
+from edutech_be.domain.auth_model import TokenRecord, User
 
 
 class FakeAuthStore:

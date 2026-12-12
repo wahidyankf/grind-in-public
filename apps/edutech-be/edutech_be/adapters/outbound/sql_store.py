@@ -1,3 +1,5 @@
+from collections.abc import Generator
+from contextlib import contextmanager
 from datetime import datetime
 from typing import Any, Protocol
 from uuid import UUID
@@ -16,7 +18,16 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import insert
 
-from edutech_be.store import TokenRecord, User
+from edutech_be.adapters.outbound.db import DatabaseEngine
+from edutech_be.application.ports import AuthStore
+from edutech_be.domain.auth_model import TokenRecord, User
+
+
+def _column(*args: Any, **kwargs: Any) -> Column[Any]:
+    # SQLAlchemy leaves the Column type argument unknown in a Table definition.
+    # This helper fixes it at Any, so every column below passes strict typing.
+    return Column(*args, **kwargs)
+
 
 # Query-builder tables only. Schema changes go in hand-written Alembic revisions.
 metadata = MetaData()
@@ -24,32 +35,32 @@ metadata = MetaData()
 users = Table(
     "users",
     metadata,
-    Column("id", Uuid, primary_key=True),
-    Column("email", Text, nullable=False),
-    Column("password_hash", Text, nullable=False),
-    Column("created_at", DateTime(timezone=True), nullable=False),
-    Column("created_by", Uuid, nullable=False),
-    Column("updated_at", DateTime(timezone=True), nullable=False),
-    Column("updated_by", Uuid, nullable=False),
-    Column("deleted_at", DateTime(timezone=True)),
-    Column("deleted_by", Uuid),
+    _column("id", Uuid, primary_key=True),
+    _column("email", Text, nullable=False),
+    _column("password_hash", Text, nullable=False),
+    _column("created_at", DateTime(timezone=True), nullable=False),
+    _column("created_by", Uuid, nullable=False),
+    _column("updated_at", DateTime(timezone=True), nullable=False),
+    _column("updated_by", Uuid, nullable=False),
+    _column("deleted_at", DateTime(timezone=True)),
+    _column("deleted_by", Uuid),
 )
 
 auth_tokens = Table(
     "auth_tokens",
     metadata,
-    Column("id", Uuid, primary_key=True),
-    Column("user_id", Uuid, nullable=False),
-    Column("kind", Text, nullable=False),
-    Column("token_hash", Text, nullable=False, unique=True),
-    Column("expires_at", DateTime(timezone=True), nullable=False),
-    Column("revoked_at", DateTime(timezone=True)),
-    Column("created_at", DateTime(timezone=True), nullable=False),
-    Column("created_by", Uuid, nullable=False),
-    Column("updated_at", DateTime(timezone=True), nullable=False),
-    Column("updated_by", Uuid, nullable=False),
-    Column("deleted_at", DateTime(timezone=True)),
-    Column("deleted_by", Uuid),
+    _column("id", Uuid, primary_key=True),
+    _column("user_id", Uuid, nullable=False),
+    _column("kind", Text, nullable=False),
+    _column("token_hash", Text, nullable=False, unique=True),
+    _column("expires_at", DateTime(timezone=True), nullable=False),
+    _column("revoked_at", DateTime(timezone=True)),
+    _column("created_at", DateTime(timezone=True), nullable=False),
+    _column("created_by", Uuid, nullable=False),
+    _column("updated_at", DateTime(timezone=True), nullable=False),
+    _column("updated_by", Uuid, nullable=False),
+    _column("deleted_at", DateTime(timezone=True)),
+    _column("deleted_by", Uuid),
 )
 
 
@@ -155,3 +166,10 @@ class SqlAuthStore:
             password_hash=row["password_hash"],
             created_at=row["created_at"],
         )
+
+
+@contextmanager
+def open_sql_auth_store(engine: DatabaseEngine) -> Generator[AuthStore]:
+    # One transaction per use: commit when the block ends, roll back when it raises.
+    with engine.begin() as connection:
+        yield SqlAuthStore(connection)

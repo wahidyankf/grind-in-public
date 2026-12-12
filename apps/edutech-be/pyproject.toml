@@ -26,8 +26,9 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["edutech_be"]
 python_files = ["*_tests.py"]
-addopts = "--cov=edutech_be"
+addopts = "--cov=edutech_be --strict-config --strict-markers"
 pythonpath = ["."]
+xfail_strict = true
 markers = [
     "integration: needs the Postgres database named by DATABASE_URL",
     "e2e: starts the app with uvicorn and calls it over loopback HTTP",
@@ -48,7 +49,7 @@ line-length = 88
 target-version = "py313"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "B", "UP", "TID"]
+select = ["E", "W", "F", "I", "N", "B", "UP", "C4", "SIM", "PT", "RUF", "TID"]
 
 # Hermetic unit tests: the colocated unit tests may not reach the clock, the environment,
 # the network, processes, or randomness. They take doubles instead (see tests/doubles).
@@ -69,8 +70,8 @@ select = ["E", "F", "I", "B", "UP", "TID"]
 [tool.ruff.lint.per-file-ignores]
 # Scenario binding comments ("# @scenario <feature-path>: <scenario name>") keep the full scenario name on one line
 # by the binding contract, and a comment cannot wrap. E501 is ignored only in the files that hold those bindings.
-"!edutech_be/*_tests.py" = ["TID251"]
-"edutech_be/*_tests.py" = ["E501"]
+"!edutech_be/**/*_tests.py" = ["TID251"]
+"edutech_be/**/*_tests.py" = ["E501"]
 "tests/integration/**" = ["E501"]
 "tests/e2e/**" = ["E501"]
 
@@ -78,3 +79,13 @@ select = ["E", "F", "I", "B", "UP", "TID"]
 include = ["edutech_be"]
 pythonVersion = "3.13"
 typeCheckingMode = "standard"
+# Production layers are checked in strict mode. Test modules stay standard until the
+# TestClient typing is resolved; see the TestClient note in the edutech-be tests README.
+strict = [
+    "edutech_be/domain",
+    "edutech_be/application",
+    "edutech_be/adapters/outbound",
+    "edutech_be/adapters/inbound/routes.py",
+    "edutech_be/main.py",
+    "edutech_be/config.py",
+]

@@ -1,13 +1,14 @@
-from collections.abc import Iterator
 from datetime import UTC, datetime
+from functools import partial
 
 import pytest
 from fastapi import Request
 from fastapi.testclient import TestClient
 
+from edutech_be.adapters.inbound.routes import get_store
+from edutech_be.adapters.outbound.sql_store import open_sql_auth_store
 from edutech_be.config import Settings, build_settings
 from edutech_be.main import create_app
-from edutech_be.routes import get_store
 from tests.doubles.fake_database import FakeConnection, FakeEngine
 from tests.doubles.fake_store import FakeAuthStore
 from tests.doubles.ports import ManualClock, ports_with_clock
@@ -31,14 +32,14 @@ def store() -> FakeAuthStore:
 
 
 @pytest.fixture
-def client(clock: ManualClock, store: FakeAuthStore) -> Iterator[TestClient]:
+def client(clock: ManualClock, store: FakeAuthStore) -> TestClient:
     app = create_app(
         SETTINGS,
         ports_with_clock(clock, COMMON),
         engine_factory=lambda _: FakeEngine(FakeConnection()),
     )
     app.dependency_overrides[get_store] = lambda: store
-    yield TestClient(app)
+    return TestClient(app)
 
 
 def _register(client: TestClient, email: str = "a@example.com") -> None:
@@ -130,7 +131,8 @@ def test_login_returns_bearer_tokens_and_expiry(client: TestClient) -> None:
 
     assert tokens["token_type"] == "bearer"
     assert tokens["expires_in"] == 900
-    assert tokens["access_token"] and tokens["refresh_token"]
+    assert tokens["access_token"]
+    assert tokens["refresh_token"]
 
 
 # @scenario specs/apps/edutech/be/behaviours/login.feature: Every login failure returns the same 401
@@ -294,7 +296,7 @@ def test_logout_with_another_users_refresh_token_is_401(client: TestClient) -> N
 def test_get_store_opens_one_transaction_per_request_and_commits_it() -> None:
     engine = FakeEngine(FakeConnection())
     app = create_app(SETTINGS, ports_with_clock(ManualClock(NOW)))
-    app.state.engine = engine
+    app.state.open_auth_store = partial(open_sql_auth_store, engine)
 
     generator = get_store(Request({"type": "http", "app": app}))
     store = next(generator)

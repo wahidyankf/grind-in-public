@@ -705,7 +705,7 @@ policies:
       - specs/apps/knowledge-base/web/behaviours
     levels:
       unit:
-        - apps/edutech-be/edutech_be/*_tests.py
+        - apps/edutech-be/edutech_be/**/*_tests.py
         - apps/edutech-web/app/**/*_tests.ts
         - apps/edutech-web/app/**/*_tests.tsx
         - apps/knowledge-base-be/src/*_tests.ts

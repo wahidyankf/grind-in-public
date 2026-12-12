@@ -2,7 +2,9 @@ from collections.abc import Callable
 from datetime import datetime, timedelta
 from uuid import UUID
 
-from edutech_be.auth import AuthPorts
+from edutech_be.adapters.outbound.argon2_passwords import hash_password, verify_password
+from edutech_be.adapters.outbound.tokens import hash_token
+from edutech_be.application.auth import AuthPorts
 
 
 class ManualClock:
@@ -47,5 +49,8 @@ def ports_with_clock(
         now=now,
         new_id=SequentialIds(),
         new_token=SequentialTokens(),
+        hash_password=hash_password,
+        verify_password=verify_password,
+        hash_token=hash_token,
         common_passwords=common_passwords,
     )

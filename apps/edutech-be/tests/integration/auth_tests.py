@@ -4,12 +4,12 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Connection, func, select
 
-from edutech_be import auth
-from edutech_be.auth import AuthPorts
+from edutech_be.adapters.inbound.routes import get_store
+from edutech_be.adapters.outbound.sql_store import SqlAuthStore, users
+from edutech_be.application import auth
+from edutech_be.application.auth import AuthPorts
 from edutech_be.config import build_settings
 from edutech_be.main import create_app
-from edutech_be.routes import get_store
-from edutech_be.sql_store import SqlAuthStore, users
 from tests.doubles.ports import ManualClock
 
 pytestmark = pytest.mark.integration
@@ -130,7 +130,8 @@ def test_logging_in_returns_bearer_tokens_and_a_900_second_expiry(
     body = response.json()
     assert body["token_type"] == "bearer"
     assert body["expires_in"] == 900
-    assert body["access_token"] and body["refresh_token"]
+    assert body["access_token"]
+    assert body["refresh_token"]
 
 
 # @scenario specs/apps/edutech/be/behaviours/login.feature: Every login failure returns the same 401
@@ -273,7 +274,7 @@ def test_logging_out_revokes_both_tokens(client: TestClient) -> None:
 def test_the_auth_service_still_checks_duplicates_case_insensitively(
     connection: Connection, ports: AuthPorts
 ) -> None:
-    from edutech_be.sql_store import SqlAuthStore
+    from edutech_be.adapters.outbound.sql_store import SqlAuthStore
 
     store = SqlAuthStore(connection)
     auth.register(store, ports, EMAIL, PASSWORD)

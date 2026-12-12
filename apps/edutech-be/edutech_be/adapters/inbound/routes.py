@@ -7,10 +7,9 @@ from fastapi import Request as HTTPRequest
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel
 
-from edutech_be import auth
-from edutech_be.config import Settings
-from edutech_be.sql_store import SqlAuthStore
-from edutech_be.store import AuthStore
+from edutech_be.application import auth
+from edutech_be.application.auth import AuthPorts, TokenLifetimes
+from edutech_be.application.ports import AuthStore
 
 # Every HTTP route lives in this file, with its full path, so the list is easy to scan.
 router = APIRouter()
@@ -55,15 +54,16 @@ class MeResponse(BaseModel):
 
 def get_store(request: HTTPRequest) -> Iterator[AuthStore]:
     # One transaction per request, so a failed request leaves no partial rows.
-    with request.app.state.engine.begin() as connection:
-        yield SqlAuthStore(connection)
+    # The composition root decides which store that is.
+    with request.app.state.open_auth_store() as store:
+        yield store
 
 
-def get_settings(request: HTTPRequest) -> Settings:
-    return request.app.state.settings
+def get_lifetimes(request: HTTPRequest) -> TokenLifetimes:
+    return request.app.state.token_lifetimes
 
 
-def get_ports(request: HTTPRequest) -> auth.AuthPorts:
+def get_ports(request: HTTPRequest) -> AuthPorts:
     return request.app.state.ports
 
 
@@ -91,7 +91,7 @@ def _bearer_token(
 def register(
     body: RegisterRequest,
     store: Annotated[AuthStore, Depends(get_store)],
-    ports: Annotated[auth.AuthPorts, Depends(get_ports)],
+    ports: Annotated[AuthPorts, Depends(get_ports)],
 ) -> RegisterResponse:
     try:
         email = auth.register(store, ports, body.email, body.password)
@@ -115,11 +115,11 @@ def register(
 def login(
     body: LoginRequest,
     store: Annotated[AuthStore, Depends(get_store)],
-    ports: Annotated[auth.AuthPorts, Depends(get_ports)],
-    current_settings: Annotated[Settings, Depends(get_settings)],
+    ports: Annotated[AuthPorts, Depends(get_ports)],
+    lifetimes: Annotated[TokenLifetimes, Depends(get_lifetimes)],
 ) -> LoginResponse:
     try:
-        pair = auth.login(store, ports, current_settings, body.email, body.password)
+        pair = auth.login(store, ports, lifetimes, body.email, body.password)
     except auth.InvalidCredentials:
         raise _unauthorized("Invalid email or password") from None
     return LoginResponse(
@@ -133,11 +133,11 @@ def login(
 def refresh(
     body: RefreshRequest,
     store: Annotated[AuthStore, Depends(get_store)],
-    ports: Annotated[auth.AuthPorts, Depends(get_ports)],
-    current_settings: Annotated[Settings, Depends(get_settings)],
+    ports: Annotated[AuthPorts, Depends(get_ports)],
+    lifetimes: Annotated[TokenLifetimes, Depends(get_lifetimes)],
 ) -> AccessTokenResponse:
     try:
-        token = auth.refresh(store, ports, current_settings, body.refresh_token)
+        token = auth.refresh(store, ports, lifetimes, body.refresh_token)
     except auth.InvalidToken:
         raise _unauthorized("Invalid or expired token") from None
     return AccessTokenResponse(access_token=token.token, expires_in=token.expires_in)
@@ -148,7 +148,7 @@ def logout(
     body: RefreshRequest,
     access_token: Annotated[str, Depends(_bearer_token)],
     store: Annotated[AuthStore, Depends(get_store)],
-    ports: Annotated[auth.AuthPorts, Depends(get_ports)],
+    ports: Annotated[AuthPorts, Depends(get_ports)],
 ) -> None:
     try:
         auth.logout(store, ports, access_token, body.refresh_token)
@@ -160,7 +160,7 @@ def logout(
 def me(
     access_token: Annotated[str, Depends(_bearer_token)],
     store: Annotated[AuthStore, Depends(get_store)],
-    ports: Annotated[auth.AuthPorts, Depends(get_ports)],
+    ports: Annotated[AuthPorts, Depends(get_ports)],
 ) -> MeResponse:
     try:
         user = auth.get_current_user(store, ports, access_token)

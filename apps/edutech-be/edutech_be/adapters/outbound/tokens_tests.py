@@ -1,4 +1,4 @@
-from edutech_be.tokens import TOKEN_BYTES, generate_token, hash_token
+from edutech_be.adapters.outbound.tokens import TOKEN_BYTES, generate_token, hash_token
 
 
 def test_generated_tokens_are_long_and_unique() -> None:

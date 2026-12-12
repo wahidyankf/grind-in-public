@@ -6,12 +6,12 @@ import pytest
 from alembic import command
 from sqlalchemy import Connection
 
-from edutech_be.auth import AuthPorts
+from edutech_be.adapters.outbound.common_passwords import load_common_passwords
+from edutech_be.adapters.outbound.db import create_db_engine
+from edutech_be.adapters.outbound.migrations import alembic_config
+from edutech_be.application.auth import AuthPorts
 from edutech_be.config import settings_from_environment
-from edutech_be.db import create_db_engine
 from edutech_be.main import system_ports
-from edutech_be.migrations import alembic_config
-from edutech_be.passwords import load_common_passwords
 from tests.doubles.ports import ManualClock
 
 
@@ -19,7 +19,7 @@ from tests.doubles.ports import ManualClock
 def connection() -> Iterator[Connection]:
     # Each test runs in one transaction that is rolled back, so no rows are left behind.
     command.upgrade(alembic_config(), "head")
-    engine = create_db_engine(settings_from_environment())
+    engine = create_db_engine(settings_from_environment().database_url)
     with engine.connect() as connection:
         transaction = connection.begin()
         yield connection

@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from edutech_be.auth import AuthPorts
+from edutech_be.application.auth import AuthPorts
 from edutech_be.config import build_settings
 from edutech_be.main import create_app
 

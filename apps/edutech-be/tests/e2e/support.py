@@ -8,8 +8,8 @@ from uuid import uuid4
 import httpx
 from sqlalchemy import Engine, create_engine, text
 
+from edutech_be.adapters.outbound.tokens import hash_token
 from edutech_be.config import DEFAULT_DATABASE_URL
-from edutech_be.tokens import hash_token
 
 
 @dataclass(frozen=True)
