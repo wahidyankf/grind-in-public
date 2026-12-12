@@ -42,30 +42,106 @@
             "noRestrictedImports": {
               "level": "error",
               "options": {
-                "paths": {
-                  "node:fs": "Unit tests are hermetic. Take a test double or port instead of this module.",
-                  "fs": "Unit tests are hermetic. Take a test double or port instead of this module.",
-                  "node:fs/promises": "Unit tests are hermetic. Take a test double or port instead of this module.",
-                  "fs/promises": "Unit tests are hermetic. Take a test double or port instead of this module.",
-                  "node:child_process": "Unit tests are hermetic. Take a test double or port instead of this module.",
-                  "child_process": "Unit tests are hermetic. Take a test double or port instead of this module.",
-                  "node:net": "Unit tests are hermetic. Take a test double or port instead of this module.",
-                  "net": "Unit tests are hermetic. Take a test double or port instead of this module.",
-                  "node:http": "Unit tests are hermetic. Take a test double or port instead of this module.",
-                  "http": "Unit tests are hermetic. Take a test double or port instead of this module.",
-                  "node:https": "Unit tests are hermetic. Take a test double or port instead of this module.",
-                  "https": "Unit tests are hermetic. Take a test double or port instead of this module.",
-                  "node:crypto": "Unit tests are hermetic. Take a test double or port instead of this module.",
-                  "crypto": "Unit tests are hermetic. Take a test double or port instead of this module.",
-                  "node:os": "Unit tests are hermetic. Take a test double or port instead of this module.",
-                  "os": "Unit tests are hermetic. Take a test double or port instead of this module.",
-                  "node:timers": "Unit tests are hermetic. Take a test double or port instead of this module.",
-                  "timers": "Unit tests are hermetic. Take a test double or port instead of this module.",
-                  "node:timers/promises": "Unit tests are hermetic. Take a test double or port instead of this module.",
-                  "timers/promises": "Unit tests are hermetic. Take a test double or port instead of this module.",
-                  "node:dns": "Unit tests are hermetic. Take a test double or port instead of this module.",
-                  "dns": "Unit tests are hermetic. Take a test double or port instead of this module."
-                }
+                "paths": {},
+                "patterns": [
+                  {
+                    "group": [
+                      "fs",
+                      "fs/**",
+                      "node:fs",
+                      "node:fs/**",
+                      "fs/promises",
+                      "fs/promises/**",
+                      "node:fs/promises",
+                      "node:fs/promises/**",
+                      "child_process",
+                      "child_process/**",
+                      "node:child_process",
+                      "node:child_process/**",
+                      "net",
+                      "net/**",
+                      "node:net",
+                      "node:net/**",
+                      "http",
+                      "http/**",
+                      "node:http",
+                      "node:http/**",
+                      "https",
+                      "https/**",
+                      "node:https",
+                      "node:https/**",
+                      "http2",
+                      "http2/**",
+                      "node:http2",
+                      "node:http2/**",
+                      "tls",
+                      "tls/**",
+                      "node:tls",
+                      "node:tls/**",
+                      "dgram",
+                      "dgram/**",
+                      "node:dgram",
+                      "node:dgram/**",
+                      "dns",
+                      "dns/**",
+                      "node:dns",
+                      "node:dns/**",
+                      "os",
+                      "os/**",
+                      "node:os",
+                      "node:os/**",
+                      "crypto",
+                      "crypto/**",
+                      "node:crypto",
+                      "node:crypto/**",
+                      "timers",
+                      "timers/**",
+                      "node:timers",
+                      "node:timers/**",
+                      "timers/promises",
+                      "timers/promises/**",
+                      "node:timers/promises",
+                      "node:timers/promises/**",
+                      "worker_threads",
+                      "worker_threads/**",
+                      "node:worker_threads",
+                      "node:worker_threads/**",
+                      "cluster",
+                      "cluster/**",
+                      "node:cluster",
+                      "node:cluster/**",
+                      "vm",
+                      "vm/**",
+                      "node:vm",
+                      "node:vm/**",
+                      "inspector",
+                      "inspector/**",
+                      "node:inspector",
+                      "node:inspector/**",
+                      "process",
+                      "process/**",
+                      "node:process",
+                      "node:process/**",
+                      "readline",
+                      "readline/**",
+                      "node:readline",
+                      "node:readline/**",
+                      "tty",
+                      "tty/**",
+                      "node:tty",
+                      "node:tty/**",
+                      "perf_hooks",
+                      "perf_hooks/**",
+                      "node:perf_hooks",
+                      "node:perf_hooks/**",
+                      "module",
+                      "module/**",
+                      "node:module",
+                      "node:module/**"
+                    ],
+                    "message": "Unit tests are hermetic. Take a test double or port instead of this module."
+                  }
+                ]
               }
             },
             "noRestrictedGlobals": {
@@ -77,7 +153,8 @@
                   "XMLHttpRequest": "Unit tests are hermetic. Take a clock, timer or network double instead of this global.",
                   "WebSocket": "Unit tests are hermetic. Take a clock, timer or network double instead of this global.",
                   "setTimeout": "Unit tests are hermetic. Take a clock, timer or network double instead of this global.",
-                  "setInterval": "Unit tests are hermetic. Take a clock, timer or network double instead of this global."
+                  "setInterval": "Unit tests are hermetic. Take a clock, timer or network double instead of this global.",
+                  "setImmediate": "Unit tests are hermetic. Take a clock, timer or network double instead of this global."
                 }
               }
             }
@@ -86,7 +163,23 @@
       }
     },
     {
-      "includes": ["domain/**/*.ts"],
+      "includes": ["domain/architecture_tests.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {},
+                "patterns": []
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["domain/**/*.ts", "!**/*_tests.ts"],
       "linter": {
         "rules": {
           "style": {
@@ -98,19 +191,134 @@
                   {
                     "group": [
                       "next",
-                      "next/*",
+                      "next/**",
                       "react",
-                      "react/*",
+                      "react/**",
                       "react-dom",
-                      "react-dom/*"
+                      "react-dom/**"
                     ],
                     "message": "Domain has no framework import: next and react belong to the app layer."
                   },
                   {
                     "group": ["**/app", "**/app/**", "**/tests", "**/tests/**"],
                     "message": "Domain imports nothing from the app or the tests."
+                  },
+                  {
+                    "group": [
+                      "node:*",
+                      "node:*/**",
+                      "fs",
+                      "fs/**",
+                      "node:fs",
+                      "node:fs/**",
+                      "fs/promises",
+                      "fs/promises/**",
+                      "node:fs/promises",
+                      "node:fs/promises/**",
+                      "child_process",
+                      "child_process/**",
+                      "node:child_process",
+                      "node:child_process/**",
+                      "net",
+                      "net/**",
+                      "node:net",
+                      "node:net/**",
+                      "http",
+                      "http/**",
+                      "node:http",
+                      "node:http/**",
+                      "https",
+                      "https/**",
+                      "node:https",
+                      "node:https/**",
+                      "http2",
+                      "http2/**",
+                      "node:http2",
+                      "node:http2/**",
+                      "tls",
+                      "tls/**",
+                      "node:tls",
+                      "node:tls/**",
+                      "dgram",
+                      "dgram/**",
+                      "node:dgram",
+                      "node:dgram/**",
+                      "dns",
+                      "dns/**",
+                      "node:dns",
+                      "node:dns/**",
+                      "os",
+                      "os/**",
+                      "node:os",
+                      "node:os/**",
+                      "crypto",
+                      "crypto/**",
+                      "node:crypto",
+                      "node:crypto/**",
+                      "timers",
+                      "timers/**",
+                      "node:timers",
+                      "node:timers/**",
+                      "timers/promises",
+                      "timers/promises/**",
+                      "node:timers/promises",
+                      "node:timers/promises/**",
+                      "worker_threads",
+                      "worker_threads/**",
+                      "node:worker_threads",
+                      "node:worker_threads/**",
+                      "cluster",
+                      "cluster/**",
+                      "node:cluster",
+                      "node:cluster/**",
+                      "vm",
+                      "vm/**",
+                      "node:vm",
+                      "node:vm/**",
+                      "inspector",
+                      "inspector/**",
+                      "node:inspector",
+                      "node:inspector/**",
+                      "process",
+                      "process/**",
+                      "node:process",
+                      "node:process/**",
+                      "readline",
+                      "readline/**",
+                      "node:readline",
+                      "node:readline/**",
+                      "tty",
+                      "tty/**",
+                      "node:tty",
+                      "node:tty/**",
+                      "perf_hooks",
+                      "perf_hooks/**",
+                      "node:perf_hooks",
+                      "node:perf_hooks/**",
+                      "module",
+                      "module/**",
+                      "node:module",
+                      "node:module/**"
+                    ],
+                    "message": "Domain performs no I/O: take a port instead of a Node builtin."
                   }
                 ]
+              }
+            },
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "process": "Domain and application code take their inputs as parameters. Read the environment in config.ts.",
+                  "fetch": "Domain and application code do no network I/O. Call a port instead.",
+                  "setTimeout": "Domain and application code have no timers. Take a clock or scheduler port instead.",
+                  "setInterval": "Domain and application code have no timers. Take a clock or scheduler port instead.",
+                  "setImmediate": "Domain and application code have no timers. Take a clock or scheduler port instead.",
+                  "XMLHttpRequest": "Domain and application code do no network I/O. Call a port instead.",
+                  "WebSocket": "Domain and application code do no network I/O. Call a port instead.",
+                  "require": "The project is ESM. Use an import.",
+                  "Buffer": "Domain and application code handle no binary data. Use a port that returns a typed value."
+                }
               }
             }
           }
