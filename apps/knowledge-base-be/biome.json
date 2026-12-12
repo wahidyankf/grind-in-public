@@ -10,25 +10,45 @@
         "preset": "recommended"
       },
       "correctness": {
-        "noUnusedVariables": "error"
+        "noUnusedVariables": "error",
+        "noUnusedImports": "error"
       },
       "style": {
-        "useTemplate": "error"
+        "useTemplate": "error",
+        "noExcessiveLinesPerFile": {
+          "level": "error",
+          "options": {
+            "maxLines": 300,
+            "skipBlankLines": false
+          }
+        },
+        "noNonNullAssertion": "error"
       },
       "suspicious": {
         "noConsole": "error",
         "noDoubleEquals": "error",
         "noFocusedTests": "error",
-        "noSkippedTests": "error"
+        "noSkippedTests": "error",
+        "noExplicitAny": "error"
       },
       "nursery": {
         "noFloatingPromises": "error"
+      },
+      "complexity": {
+        "noExcessiveLinesPerFunction": {
+          "level": "error",
+          "options": {
+            "maxLines": 50,
+            "skipBlankLines": false,
+            "skipIifes": false
+          }
+        }
       }
     }
   },
   "overrides": [
     {
-      "includes": ["src/**/*_tests.ts"],
+      "includes": ["src/**/*_tests.ts", "tests/doubles/**/*.ts"],
       "linter": {
         "rules": {
           "style": {

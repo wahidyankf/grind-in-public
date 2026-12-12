@@ -38,8 +38,8 @@ markers = [
 [tool.coverage.run]
 branch = true
 source = ["edutech_be"]
-# Unit test files are test code, not production code, so they are not measured.
-omit = ["*_tests.py"]
+# Unit test files and their conftest fixtures are test code, not production code, so they are not measured.
+omit = ["*_tests.py", "*conftest.py"]
 
 [tool.coverage.report]
 fail_under = 99
@@ -53,10 +53,17 @@ target-version = "py313"
 select = ["E", "W", "F", "I", "N", "B", "UP", "C4", "SIM", "PT", "RUF", "D1", "TID"]
 # D105 (magic methods) is not documented: their names say what they do.
 ignore = ["D105"]
+# The tag that marks a scenario binding for the overlong-comment exemption. See pycodestyle below.
+task-tags = ["@scenario"]
 
-# Hermetic unit tests: the colocated unit tests may not reach the clock, the environment,
-# the network, processes, or randomness. They take doubles instead (see tests/doubles).
-# The negated pattern keeps the ban off production code, tests/integration, and tests/e2e.
+# Only a comment line that starts with "# @scenario" may exceed the line length. A binding is one line that the
+# behaviour validator reads whole, so it cannot wrap or take a trailing waiver. TODO, FIXME, and every other
+# comment fail E501 when they are too long.
+[tool.ruff.lint.pycodestyle]
+ignore-overlong-task-comments = true
+
+# Hermetic unit tests: the colocated unit tests, their conftest fixtures, and the shared helpers they import may
+# not reach the clock, the environment, the network, processes, or randomness. They take doubles instead.
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "os.environ".msg = "Unit tests read no environment. Pass a Mapping instead."
 "os.getenv".msg = "Unit tests read no environment. Pass a Mapping instead."
@@ -69,14 +76,24 @@ ignore = ["D105"]
 "random".msg = "Unit tests use no randomness. Inject a source."
 "secrets".msg = "Unit tests use no randomness. Inject a source."
 "uuid.uuid4".msg = "Unit tests use no randomness. Inject an id source."
+"uuid.uuid1".msg = "Unit tests use no randomness or host identity. Inject an id source."
+"os.urandom".msg = "Unit tests use no randomness. Inject a source."
+"os.system".msg = "Unit tests start no processes. Use a double."
+"tempfile".msg = "Unit tests touch no file system. Use a double."
+"time.sleep".msg = "Unit tests never wait. Inject a clock or a double."
+"time.monotonic".msg = "Unit tests read no clock. Inject a clock."
+"time.perf_counter".msg = "Unit tests read no clock. Inject a clock."
+"datetime.date.today".msg = "Unit tests read no clock. Inject a clock."
+"datetime.datetime.today".msg = "Unit tests read no clock. Inject a clock."
+"http.client".msg = "Unit tests make no network calls. Use a double."
+"requests".msg = "Unit tests make no network calls. Use a double."
+"httpx".msg = "Unit tests make no network calls. Use a double."
+"httpx2".msg = "Unit tests make no network calls. Use a double."
+"asyncio".msg = "Unit tests start no event loop. Use a double."
 
+# The negated pattern keeps the ban off production code, tests/integration, and tests/e2e.
 [tool.ruff.lint.per-file-ignores]
-# Scenario binding comments ("# @scenario <feature-path>: <scenario name>") keep the full scenario name on one line
-# by the binding contract, and a comment cannot wrap. E501 is ignored only in the files that hold those bindings.
-"!edutech_be/**/*_tests.py" = ["TID251"]
-"edutech_be/**/*_tests.py" = ["E501"]
-"tests/integration/**" = ["E501"]
-"tests/e2e/**" = ["E501"]
+"!{edutech_be/**/*_tests.py,edutech_be/**/conftest.py,tests/doubles/**,tests/route_support.py}" = ["TID251"]
 
 [tool.pyright]
 include = ["edutech_be", "tests", "migrations"]

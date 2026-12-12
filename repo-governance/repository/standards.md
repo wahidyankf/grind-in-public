@@ -13,7 +13,7 @@ contract. It follows these modules:
 - Test-and-gate contract: the gate registry in `repo-config.yml`, and the `quality-gate` job that requires every
   pull-request entry.
 - Hermetic unit tests: the lint configuration of `edutech-be`, `edutech-web`, and `knowledge-base-be` rejects access to
-  the host, such as the network and processes, from unit tests.
+  the host, such as the network, processes, the clock, and randomness, from unit tests.
 - Behaviour binding: Gherkin corpora under `specs/`, bound to tests by `@scenario` lines and checked by
   `behaviour-coverage`.
 - Public-safety scanner: the copy under `scripts/public-safety/`. Its README is excluded from the Markdown link check,

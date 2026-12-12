@@ -4,6 +4,8 @@ import { createServer } from "node:net";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 
+const { DATABASE_URL, PATH } = process.env;
+
 // The built backend entry, which `npm run start` runs. The web and API servers start before these tests.
 const BACKEND_ENTRY = path.resolve(
   __dirname,
@@ -12,7 +14,7 @@ const BACKEND_ENTRY = path.resolve(
 const DEVELOPMENT_SECRET = "development-only-secret-do-not-use-in-production";
 const CUSTOM_SECRET = "c".repeat(32);
 const PASSWORD = "correct horse battery";
-const HOST_DATABASE_URL = process.env.DATABASE_URL;
+const HOST_DATABASE_URL = DATABASE_URL;
 
 type Server = {
   child: ChildProcess;
@@ -24,7 +26,7 @@ type Server = {
 // Starts the built backend in a child process that inherits only PATH and the given variables.
 function startServer(env: Record<string, string>): Server {
   const child = spawn(process.execPath, [BACKEND_ENTRY], {
-    env: { PATH: process.env.PATH ?? "", ...env },
+    env: { PATH: PATH ?? "", ...env },
     stdio: ["ignore", "pipe", "pipe"],
   });
   let output = "";
@@ -145,7 +147,11 @@ function verifyToken(
   token: string,
   secret: string,
 ): { valid: boolean; lifetime: number } {
-  const [header, payload, signature] = token.split(".");
+  const parts = token.split(".");
+  if (parts.length !== 3) {
+    throw new Error("the token is not a three-part JWT");
+  }
+  const [header = "", payload = "", signature = ""] = parts;
   const expected = createHmac("sha256", secret)
     .update(`${header}.${payload}`)
     .digest("base64url");
@@ -215,12 +221,13 @@ test("reads the database address, port, secret and token lifetime from the envir
   }
 });
 
-for (const [variable, value] of [
+const invalidSettings: [string, string][] = [
   ["PORT", "abc"],
   ["PORT", "0"],
   ["ACCESS_TOKEN_TTL_SECONDS", "0"],
   ["ACCESS_TOKEN_TTL_SECONDS", "1.5"],
-]) {
+];
+for (const [variable, value] of invalidSettings) {
   // @scenario specs/apps/knowledge-base/be/behaviours/configuration.feature: A non-integer or non-positive PORT or token lifetime stops startup with an error
   test(`stops at startup with an error when ${variable} is "${value}"`, async () => {
     const server = startServer(envWith({ [variable]: value }));

@@ -1,12 +1,14 @@
 """Integration tests for the settings that reach the running app."""
 
+from uuid import uuid4
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Connection, select
 
 from edutech_be.adapters.inbound.routes import get_store
 from edutech_be.adapters.outbound.db import create_db_engine
-from edutech_be.adapters.outbound.sql_store import SqlAuthStore, auth_tokens
+from edutech_be.adapters.outbound.sql_store import SqlAuthStore, auth_tokens, users
 from edutech_be.application.auth import AuthPorts
 from edutech_be.config import DEFAULT_DATABASE_URL, build_settings
 from edutech_be.main import create_app
@@ -38,7 +40,8 @@ def test_token_lifetimes_set_by_environment_shape_the_issued_tokens(
     app = create_app(settings, ports)
     app.dependency_overrides[get_store] = lambda: SqlAuthStore(connection)
     client = TestClient(app)
-    email = "ada@example.com"
+    # A fresh email gives this test its own user, even if e2e left rows behind.
+    email = f"{uuid4().hex}@example.com"
     password = "correct horse battery"
     client.post("/auth/register", json={"email": email, "password": password})
 
@@ -47,8 +50,14 @@ def test_token_lifetimes_set_by_environment_shape_the_issued_tokens(
     assert response.status_code == 200
     assert response.json()["expires_in"] == 60
     # expires_at comes from the test clock, so measure the lifetime from that clock.
+    # Filter by this test's user, not by time: database and process clocks differ.
+    user_id = connection.execute(
+        select(users.c.id).where(users.c.email == email)
+    ).scalar_one()
     rows = connection.execute(
-        select(auth_tokens.c.kind, auth_tokens.c.expires_at)
+        select(auth_tokens.c.kind, auth_tokens.c.expires_at).where(
+            auth_tokens.c.user_id == user_id
+        )
     ).all()
     lifetimes = {
         kind: (expires - clock.current).total_seconds() for kind, expires in rows

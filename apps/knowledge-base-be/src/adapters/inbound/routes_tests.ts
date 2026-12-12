@@ -93,7 +93,8 @@ describe("POST /api/auth/register", () => {
     expect(response.statusCode).toBe(422);
     expect(response.json()).toEqual({ message: "Invalid email" });
   });
-
+});
+describe("POST /api/auth/register", () => {
   // @scenario specs/apps/knowledge-base/be/behaviours/register.feature: Registering with a body that misses fields returns 422
   it("returns 422 when the body has no password", async () => {
     const response = await post("/api/auth/register", { email: ADA.email });

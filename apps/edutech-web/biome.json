@@ -13,19 +13,39 @@
         "preset": "recommended"
       },
       "correctness": {
-        "noUnusedVariables": "error"
+        "noUnusedVariables": "error",
+        "noUnusedImports": "error"
       },
       "style": {
-        "useTemplate": "error"
+        "useTemplate": "error",
+        "noExcessiveLinesPerFile": {
+          "level": "error",
+          "options": {
+            "maxLines": 300,
+            "skipBlankLines": false
+          }
+        },
+        "noNonNullAssertion": "error"
       },
       "suspicious": {
         "noConsole": "error",
         "noDoubleEquals": "error",
         "noFocusedTests": "error",
-        "noSkippedTests": "error"
+        "noSkippedTests": "error",
+        "noExplicitAny": "error"
       },
       "nursery": {
         "noFloatingPromises": "error"
+      },
+      "complexity": {
+        "noExcessiveLinesPerFunction": {
+          "level": "error",
+          "options": {
+            "maxLines": 50,
+            "skipBlankLines": false,
+            "skipIifes": false
+          }
+        }
       }
     }
   },
@@ -34,7 +54,8 @@
       "includes": [
         "app/**/*_tests.ts",
         "app/**/*_tests.tsx",
-        "domain/**/*_tests.ts"
+        "domain/**/*_tests.ts",
+        "tests/doubles/**/*.ts"
       ],
       "linter": {
         "rules": {

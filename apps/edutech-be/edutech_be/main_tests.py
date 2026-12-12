@@ -21,7 +21,7 @@ from tests.doubles.ports import ManualClock, ports_with_clock
 
 NOW = datetime(2026, 10, 15, 12, 0, tzinfo=UTC)
 
-# The OpenAPI document that the API has published. Changing it is a deliberate contract change.
+# The OpenAPI document the API publishes. Changing it is a deliberate contract change.
 CONTRACT_PATH = (
     Path(__file__).resolve().parents[1] / "tests" / "contracts" / "openapi.json"
 )
@@ -54,7 +54,7 @@ def test_app_serves_exactly_the_expected_routes() -> None:
 
 
 def test_openapi_document_matches_the_published_contract() -> None:
-    """GET /openapi.json serves the document in tests/contracts/openapi.json, byte for byte."""
+    """GET /openapi.json serves tests/contracts/openapi.json, byte for byte."""
     app = create_app(
         build_settings({}),
         ports_with_clock(ManualClock(NOW)),
