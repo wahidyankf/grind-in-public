@@ -1,13 +1,13 @@
 """HTTP routes for the auth API: the inbound adapter."""
 
 from collections.abc import Iterator
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi import Request as HTTPRequest
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from edutech_be.application import auth
 from edutech_be.application.auth import AuthPorts, TokenLifetimes
@@ -18,27 +18,38 @@ router = APIRouter()
 _bearer = HTTPBearer(auto_error=False)
 
 
-class RegisterRequest(BaseModel):
+def _drop_schema_description(schema: dict[str, Any]) -> None:
+    """Drop the class docstring that Pydantic copies into the OpenAPI schema."""
+    schema.pop("description", None)
+
+
+class _ApiModel(BaseModel):
+    """Base for request and response bodies. Docstrings stay out of the schema."""
+
+    model_config = ConfigDict(json_schema_extra=_drop_schema_description)
+
+
+class RegisterRequest(_ApiModel):
     """Body of POST /auth/register."""
 
     email: str
     password: str
 
 
-class RegisterResponse(BaseModel):
+class RegisterResponse(_ApiModel):
     """Body returned after a successful registration."""
 
     email: str
 
 
-class LoginRequest(BaseModel):
+class LoginRequest(_ApiModel):
     """Body of POST /auth/login."""
 
     email: str
     password: str
 
 
-class LoginResponse(BaseModel):
+class LoginResponse(_ApiModel):
     """Bearer tokens returned after a successful login."""
 
     access_token: str
@@ -47,13 +58,13 @@ class LoginResponse(BaseModel):
     expires_in: int
 
 
-class RefreshRequest(BaseModel):
+class RefreshRequest(_ApiModel):
     """Body of POST /auth/refresh and POST /auth/logout."""
 
     refresh_token: str
 
 
-class AccessTokenResponse(BaseModel):
+class AccessTokenResponse(_ApiModel):
     """Body returned by POST /auth/refresh: a new access token."""
 
     access_token: str
@@ -61,7 +72,7 @@ class AccessTokenResponse(BaseModel):
     expires_in: int
 
 
-class MeResponse(BaseModel):
+class MeResponse(_ApiModel):
     """Body of GET /auth/me: the signed-in user."""
 
     id: UUID
@@ -131,7 +142,10 @@ def register(
     return RegisterResponse(email=email)
 
 
-@router.post("/auth/login", response_model=LoginResponse)
+@router.post(
+    "/auth/login",
+    response_model=LoginResponse,
+)
 def login(
     body: LoginRequest,
     store: Annotated[AuthStore, Depends(get_store)],
@@ -150,7 +164,10 @@ def login(
     )
 
 
-@router.post("/auth/refresh", response_model=AccessTokenResponse)
+@router.post(
+    "/auth/refresh",
+    response_model=AccessTokenResponse,
+)
 def refresh(
     body: RefreshRequest,
     store: Annotated[AuthStore, Depends(get_store)],
@@ -165,7 +182,10 @@ def refresh(
     return AccessTokenResponse(access_token=token.token, expires_in=token.expires_in)
 
 
-@router.post("/auth/logout", status_code=status.HTTP_204_NO_CONTENT)
+@router.post(
+    "/auth/logout",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
 def logout(
     body: RefreshRequest,
     access_token: Annotated[str, Depends(_bearer_token)],
@@ -179,7 +199,10 @@ def logout(
         raise _unauthorized("Invalid or expired token") from None
 
 
-@router.get("/auth/me", response_model=MeResponse)
+@router.get(
+    "/auth/me",
+    response_model=MeResponse,
+)
 def me(
     access_token: Annotated[str, Depends(_bearer_token)],
     store: Annotated[AuthStore, Depends(get_store)],

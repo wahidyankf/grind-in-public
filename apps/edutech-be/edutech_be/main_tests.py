@@ -1,6 +1,7 @@
 """Unit tests for the composition root."""
 
 from datetime import UTC, datetime
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine
@@ -17,6 +18,11 @@ from tests.doubles.fake_database import FakeConnection, FakeEngine
 from tests.doubles.ports import ManualClock, ports_with_clock
 
 NOW = datetime(2026, 10, 15, 12, 0, tzinfo=UTC)
+
+# The OpenAPI document that the API has published. Changing it is a deliberate contract change.
+CONTRACT_PATH = (
+    Path(__file__).resolve().parents[1] / "tests" / "contracts" / "openapi.json"
+)
 
 # Every HTTP route the API serves. Add a route here when you add it to routes.py.
 EXPECTED_ROUTES = {
@@ -43,6 +49,19 @@ def test_app_serves_exactly_the_expected_routes() -> None:
         (method, path) for path, operations in paths.items() for method in operations
     }
     assert served == EXPECTED_ROUTES
+
+
+def test_openapi_document_matches_the_published_contract() -> None:
+    """GET /openapi.json serves the document in tests/contracts/openapi.json, byte for byte."""
+    app = create_app(
+        build_settings({}),
+        ports_with_clock(ManualClock(NOW)),
+        engine_factory=lambda _: FakeEngine(FakeConnection()),
+    )
+
+    served = TestClient(app).get("/openapi.json").content
+
+    assert served == CONTRACT_PATH.read_bytes()
 
 
 def test_lifespan_opens_the_engine_for_the_settings_and_disposes_it_on_shutdown() -> (

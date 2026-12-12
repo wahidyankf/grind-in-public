@@ -1,7 +1,8 @@
 """Outbound port of the auth use cases. Adapters implement it."""
 
+from contextlib import AbstractContextManager
 from datetime import datetime
-from typing import Protocol
+from typing import Any, Protocol
 from uuid import UUID
 
 from edutech_be.domain.auth_model import TokenRecord, User
@@ -35,4 +36,16 @@ class AuthStore(Protocol):
         self, token_id: UUID, revoked_at: datetime, actor_id: UUID
     ) -> None:
         """Mark a token revoked at the given time, by the given actor."""
+        ...
+
+
+class DatabaseEngine(Protocol):
+    """The part of SQLAlchemy's Engine the app uses, so unit tests can pass a double."""
+
+    def begin(self) -> AbstractContextManager[Any]:
+        """Open a connection in a transaction for the block."""
+        ...
+
+    def dispose(self) -> None:
+        """Release the engine's connections."""
         ...

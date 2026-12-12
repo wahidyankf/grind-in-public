@@ -4,6 +4,7 @@ from collections.abc import AsyncGenerator, Callable
 from contextlib import AbstractContextManager, asynccontextmanager
 from datetime import UTC, datetime
 from functools import partial
+from typing import Any
 from uuid import uuid4
 
 from fastapi import FastAPI
@@ -11,11 +12,11 @@ from fastapi import FastAPI
 from edutech_be.adapters.inbound.routes import router
 from edutech_be.adapters.outbound.argon2_passwords import hash_password, verify_password
 from edutech_be.adapters.outbound.common_passwords import load_common_passwords
-from edutech_be.adapters.outbound.db import DatabaseEngine, create_db_engine
+from edutech_be.adapters.outbound.db import create_db_engine
 from edutech_be.adapters.outbound.sql_store import open_sql_auth_store
 from edutech_be.adapters.outbound.tokens import generate_token, hash_token
 from edutech_be.application.auth import AuthPorts, TokenLifetimes
-from edutech_be.application.ports import AuthStore
+from edutech_be.application.ports import AuthStore, DatabaseEngine
 from edutech_be.config import Settings, settings_from_environment
 
 EngineFactory = Callable[[Settings], DatabaseEngine]
@@ -24,6 +25,27 @@ EngineFactory = Callable[[Settings], DatabaseEngine]
 def engine_from_settings(settings: Settings) -> DatabaseEngine:
     """Build the database engine for the settings URL."""
     return create_db_engine(settings.database_url)
+
+
+_HTTP_METHODS = frozenset(
+    {"get", "post", "put", "delete", "patch", "options", "head", "trace"}
+)
+
+
+class _ContractApp(FastAPI):
+    """The app, serving the published OpenAPI document."""
+
+    def openapi(self) -> dict[str, Any]:
+        """Return the generated document with no operation descriptions.
+
+        FastAPI copies each handler docstring into its operation. The contract
+        has none, so the docstrings stay in routes.py, out of the document.
+        """
+        document = super().openapi()
+        for path_item in document.get("paths", {}).values():
+            for method in _HTTP_METHODS.intersection(path_item):
+                path_item[method].pop("description", None)
+        return document
 
 
 def create_app(
@@ -40,7 +62,7 @@ def create_app(
         app.state.engine.dispose()
 
     # Routes are defined in adapters/inbound/routes.py. This file only builds the app.
-    app = FastAPI(title="edutech-be", lifespan=lifespan)
+    app = _ContractApp(title="edutech-be", lifespan=lifespan)
     app.state.settings = settings
     app.state.token_lifetimes = TokenLifetimes(
         access_token_ttl_seconds=settings.access_token_ttl_seconds,

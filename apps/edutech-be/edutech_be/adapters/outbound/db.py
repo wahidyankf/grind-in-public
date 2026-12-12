@@ -1,22 +1,11 @@
 """Database engine construction and the engine protocol the app uses."""
 
 from collections.abc import Callable
-from contextlib import AbstractContextManager
-from typing import Any, Protocol, overload
+from typing import overload
 
 from sqlalchemy import Engine, create_engine
 
-
-class DatabaseEngine(Protocol):
-    """The part of SQLAlchemy's Engine the app uses, so unit tests can pass a double."""
-
-    def begin(self) -> AbstractContextManager[Any]:
-        """Open a connection in a transaction for the block."""
-        ...
-
-    def dispose(self) -> None:
-        """Release the engine's connections."""
-        ...
+from edutech_be.application.ports import DatabaseEngine
 
 
 @overload

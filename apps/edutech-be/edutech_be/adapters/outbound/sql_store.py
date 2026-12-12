@@ -20,8 +20,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import insert
 
-from edutech_be.adapters.outbound.db import DatabaseEngine
-from edutech_be.application.ports import AuthStore
+from edutech_be.application.ports import AuthStore, DatabaseEngine
 from edutech_be.domain.auth_model import TokenRecord, User
 
 

@@ -10,3 +10,6 @@ local-tmp/
 .commandcode/agents/
 .agents/agents/
 .pi/agents/
+
+# The published OpenAPI document. A unit test compares the served bytes with this file, so formatting must not touch it.
+apps/edutech-be/tests/contracts/openapi.json
