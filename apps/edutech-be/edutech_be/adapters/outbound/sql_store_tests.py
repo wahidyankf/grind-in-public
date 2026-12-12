@@ -51,8 +51,7 @@ def test_find_user_by_id_returns_the_stored_user() -> None:
 
     user = store.find_user_by_id(USER_ID)
 
-    assert user is not None
-    assert user.email == "a@example.com"
+    assert user is not None and user.email == "a@example.com"  # noqa: PT018 one lookup check
 
 
 def test_find_user_by_id_returns_none_when_no_row_matches() -> None:

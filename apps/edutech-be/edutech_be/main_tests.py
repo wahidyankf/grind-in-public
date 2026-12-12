@@ -1,9 +1,16 @@
 from datetime import UTC, datetime
 
 from fastapi.testclient import TestClient
+from sqlalchemy import Engine
 
+from edutech_be.adapters.outbound.sql_store import SqlAuthStore
 from edutech_be.config import Settings, build_settings
-from edutech_be.main import create_app, create_default_app, system_ports
+from edutech_be.main import (
+    _engine_from_settings,
+    create_app,
+    create_default_app,
+    system_ports,
+)
 from tests.doubles.fake_database import FakeConnection, FakeEngine
 from tests.doubles.ports import ManualClock, ports_with_clock
 
@@ -74,3 +81,28 @@ def test_system_ports_carries_the_given_common_passwords() -> None:
     ports = system_ports(frozenset({"password"}))
 
     assert ports.common_passwords == frozenset({"password"})
+
+
+def test_default_engine_factory_builds_an_engine_from_the_database_url() -> None:
+    engine = _engine_from_settings(
+        build_settings({"DATABASE_URL": "postgresql+psycopg://u:p@db:5432/other"})
+    )
+    try:
+        assert isinstance(engine, Engine)
+        assert engine.url.database == "other"
+    finally:
+        engine.dispose()
+
+
+def test_open_auth_store_commits_one_transaction_for_the_block() -> None:
+    engine = FakeEngine(FakeConnection())
+    app = create_app(
+        build_settings({}),
+        ports_with_clock(ManualClock(NOW)),
+        lambda _: engine,
+    )
+
+    with TestClient(app), app.state.open_auth_store() as store:
+        assert isinstance(store, SqlAuthStore)
+
+    assert engine.transactions_committed == 1

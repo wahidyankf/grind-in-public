@@ -22,7 +22,7 @@ from tests.doubles.fake_store import FakeAuthStore
 from tests.doubles.ports import ManualClock, ports_with_clock
 
 NOW = datetime(2026, 10, 15, 12, 0, tzinfo=UTC)
-LIFETIMES = TokenLifetimes(
+SETTINGS = TokenLifetimes(
     access_token_ttl_seconds=DEFAULT_ACCESS_TOKEN_TTL_SECONDS,
     refresh_token_ttl_seconds=DEFAULT_REFRESH_TOKEN_TTL_SECONDS,
 )
@@ -36,7 +36,7 @@ def _ports(clock: ManualClock | None = None) -> AuthPorts:
 
 def _register_and_login(store: FakeAuthStore, ports: AuthPorts) -> auth.TokenPair:
     auth.register(store, ports, "a@example.com", PASSWORD)
-    return auth.login(store, ports, LIFETIMES, "a@example.com", PASSWORD)
+    return auth.login(store, ports, SETTINGS, "a@example.com", PASSWORD)
 
 
 def test_register_stores_normalized_email_and_hashed_password() -> None:
@@ -92,9 +92,8 @@ def test_register_rejects_common_password() -> None:
 def test_login_returns_access_and_refresh_tokens() -> None:
     pair = _register_and_login(FakeAuthStore(), _ports())
 
-    assert pair.access_token
-    assert pair.refresh_token
-    assert pair.access_expires_in == LIFETIMES.access_token_ttl_seconds
+    assert pair.access_token and pair.refresh_token  # noqa: PT018 one contract, kept as one assert
+    assert pair.access_expires_in == SETTINGS.access_token_ttl_seconds
 
 
 def test_login_stores_only_token_hashes() -> None:
@@ -112,7 +111,7 @@ def test_login_with_unknown_email_refuses_without_issuing_tokens() -> None:
     auth.register(store, _ports(), "a@example.com", PASSWORD)
 
     with pytest.raises(InvalidCredentials):
-        auth.login(store, _ports(), LIFETIMES, "nobody@example.com", PASSWORD)
+        auth.login(store, _ports(), SETTINGS, "nobody@example.com", PASSWORD)
 
     assert len(store.tokens) == 0
 
@@ -122,7 +121,7 @@ def test_login_with_wrong_password_refuses_without_issuing_tokens() -> None:
     auth.register(store, _ports(), "a@example.com", PASSWORD)
 
     with pytest.raises(InvalidCredentials):
-        auth.login(store, _ports(), LIFETIMES, "a@example.com", "wrong password")
+        auth.login(store, _ports(), SETTINGS, "a@example.com", "wrong password")
 
     assert len(store.tokens) == 0
 
@@ -151,7 +150,7 @@ def test_access_token_expires_after_its_ttl() -> None:
     clock = ManualClock(NOW)
     pair = _register_and_login(store, _ports(clock))
 
-    clock.advance(LIFETIMES.access_token_ttl_seconds + 1)
+    clock.advance(SETTINGS.access_token_ttl_seconds + 1)
 
     with pytest.raises(InvalidToken):
         auth.get_current_user(store, _ports(clock), pair.access_token)
@@ -162,12 +161,12 @@ def test_refresh_returns_a_new_working_access_token() -> None:
     ports = _ports()
     pair = _register_and_login(store, ports)
 
-    new_access = auth.refresh(store, ports, LIFETIMES, pair.refresh_token)
+    new_access = auth.refresh(store, ports, SETTINGS, pair.refresh_token)
 
     assert (
         auth.get_current_user(store, ports, new_access.token).email == "a@example.com"
     )
-    assert new_access.expires_in == LIFETIMES.access_token_ttl_seconds
+    assert new_access.expires_in == SETTINGS.access_token_ttl_seconds
 
 
 def test_refresh_with_expired_token_fails() -> None:
@@ -175,10 +174,10 @@ def test_refresh_with_expired_token_fails() -> None:
     clock = ManualClock(NOW)
     pair = _register_and_login(store, _ports(clock))
 
-    clock.advance(LIFETIMES.refresh_token_ttl_seconds + 1)
+    clock.advance(SETTINGS.refresh_token_ttl_seconds + 1)
 
     with pytest.raises(InvalidToken):
-        auth.refresh(store, _ports(clock), LIFETIMES, pair.refresh_token)
+        auth.refresh(store, _ports(clock), SETTINGS, pair.refresh_token)
 
 
 def test_refresh_with_access_token_fails() -> None:
@@ -187,12 +186,12 @@ def test_refresh_with_access_token_fails() -> None:
     pair = _register_and_login(store, ports)
 
     with pytest.raises(InvalidToken):
-        auth.refresh(store, ports, LIFETIMES, pair.access_token)
+        auth.refresh(store, ports, SETTINGS, pair.access_token)
 
 
 def test_refresh_with_unknown_token_fails() -> None:
     with pytest.raises(InvalidToken):
-        auth.refresh(FakeAuthStore(), _ports(), LIFETIMES, "never-issued")
+        auth.refresh(FakeAuthStore(), _ports(), SETTINGS, "never-issued")
 
 
 def test_refresh_fails_when_the_user_row_is_gone() -> None:
@@ -202,7 +201,7 @@ def test_refresh_fails_when_the_user_row_is_gone() -> None:
     store.users.clear()
 
     with pytest.raises(InvalidToken):
-        auth.refresh(store, ports, LIFETIMES, pair.refresh_token)
+        auth.refresh(store, ports, SETTINGS, pair.refresh_token)
 
 
 def test_current_user_fails_when_the_user_row_is_gone() -> None:
@@ -225,7 +224,7 @@ def test_logout_revokes_both_tokens() -> None:
     with pytest.raises(InvalidToken):
         auth.get_current_user(store, ports, pair.access_token)
     with pytest.raises(InvalidToken):
-        auth.refresh(store, ports, LIFETIMES, pair.refresh_token)
+        auth.refresh(store, ports, SETTINGS, pair.refresh_token)
 
 
 def test_logout_with_another_users_refresh_token_fails() -> None:
@@ -233,7 +232,7 @@ def test_logout_with_another_users_refresh_token_fails() -> None:
     ports = _ports()
     alice = _register_and_login(store, ports)
     auth.register(store, ports, "b@example.com", "another password")
-    bob = auth.login(store, ports, LIFETIMES, "b@example.com", "another password")
+    bob = auth.login(store, ports, SETTINGS, "b@example.com", "another password")
 
     with pytest.raises(InvalidToken):
         auth.logout(store, ports, alice.access_token, bob.refresh_token)

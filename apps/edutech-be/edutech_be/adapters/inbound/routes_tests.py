@@ -131,8 +131,7 @@ def test_login_returns_bearer_tokens_and_expiry(client: TestClient) -> None:
 
     assert tokens["token_type"] == "bearer"
     assert tokens["expires_in"] == 900
-    assert tokens["access_token"]
-    assert tokens["refresh_token"]
+    assert tokens["access_token"] and tokens["refresh_token"]  # noqa: PT018 one contract, kept as one assert
 
 
 # @scenario specs/apps/edutech/be/behaviours/login.feature: Every login failure returns the same 401

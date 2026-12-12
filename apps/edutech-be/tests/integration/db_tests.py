@@ -22,7 +22,7 @@ pytestmark = pytest.mark.integration
 
 PASSWORD = "correct horse battery"
 EMAIL = "ada@example.com"
-LIFETIMES = TokenLifetimes(
+SETTINGS = TokenLifetimes(
     access_token_ttl_seconds=DEFAULT_ACCESS_TOKEN_TTL_SECONDS,
     refresh_token_ttl_seconds=DEFAULT_REFRESH_TOKEN_TTL_SECONDS,
 )
@@ -67,7 +67,7 @@ def test_database_rejects_delete_on_auth_tokens(
 ) -> None:
     store = SqlAuthStore(connection)
     auth.register(store, ports, EMAIL, PASSWORD)
-    auth.login(store, ports, LIFETIMES, EMAIL, PASSWORD)
+    auth.login(store, ports, SETTINGS, EMAIL, PASSWORD)
 
     with pytest.raises(DBAPIError, match="hard delete"), connection.begin_nested():
         connection.execute(auth_tokens.delete())
@@ -78,7 +78,7 @@ def test_trigger_sets_updated_at_on_update(
 ) -> None:
     store = SqlAuthStore(connection)
     auth.register(store, ports, EMAIL, PASSWORD)
-    pair = auth.login(store, ports, LIFETIMES, EMAIL, PASSWORD)
+    pair = auth.login(store, ports, SETTINGS, EMAIL, PASSWORD)
     token = store.find_token_by_hash(hash_token(pair.refresh_token))
     assert token is not None
 
@@ -100,8 +100,8 @@ def test_an_access_token_past_its_expiry_is_rejected_by_postgres(
 ) -> None:
     store = SqlAuthStore(connection)
     auth.register(store, ports, EMAIL, PASSWORD)
-    pair = auth.login(store, ports, LIFETIMES, EMAIL, PASSWORD)
-    later = ports.now() + timedelta(seconds=LIFETIMES.access_token_ttl_seconds + 1)
+    pair = auth.login(store, ports, SETTINGS, EMAIL, PASSWORD)
+    later = ports.now() + timedelta(seconds=SETTINGS.access_token_ttl_seconds + 1)
 
     with pytest.raises(auth.InvalidToken):
         auth.get_current_user(
