@@ -15,11 +15,11 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
-    // Unit tests sit next to the source as *_tests.ts(x) under app/.
-    include: ["app/**/*_tests.{ts,tsx}"],
+    // Unit tests sit next to the source as *_tests.ts(x) under app/ and domain/.
+    include: ["app/**/*_tests.{ts,tsx}", "domain/**/*_tests.ts"],
     coverage: {
       provider: "v8",
-      include: ["app/**/*.{ts,tsx}"],
+      include: ["app/**/*.{ts,tsx}", "domain/**/*.ts"],
       exclude: ["**/*_tests.{ts,tsx}", "**/*.d.ts", "next-env.d.ts"],
       reportOnFailure: true,
       thresholds: {

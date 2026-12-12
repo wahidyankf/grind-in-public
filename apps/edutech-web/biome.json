@@ -5,9 +5,37 @@
   "files": {
     "includes": ["**", "!public"]
   },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "a11y": {
+        "preset": "recommended"
+      },
+      "correctness": {
+        "noUnusedVariables": "error"
+      },
+      "style": {
+        "useTemplate": "error"
+      },
+      "suspicious": {
+        "noConsole": "error",
+        "noDoubleEquals": "error",
+        "noFocusedTests": "error",
+        "noSkippedTests": "error"
+      },
+      "nursery": {
+        "noFloatingPromises": "error"
+      }
+    }
+  },
   "overrides": [
     {
-      "includes": ["app/**/*_tests.ts", "app/**/*_tests.tsx"],
+      "includes": [
+        "app/**/*_tests.ts",
+        "app/**/*_tests.tsx",
+        "domain/**/*_tests.ts"
+      ],
       "linter": {
         "rules": {
           "style": {
@@ -51,6 +79,38 @@
                   "setTimeout": "Unit tests are hermetic. Take a clock, timer or network double instead of this global.",
                   "setInterval": "Unit tests are hermetic. Take a clock, timer or network double instead of this global."
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["domain/**/*.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {},
+                "patterns": [
+                  {
+                    "group": [
+                      "next",
+                      "next/*",
+                      "react",
+                      "react/*",
+                      "react-dom",
+                      "react-dom/*"
+                    ],
+                    "message": "Domain has no framework import: next and react belong to the app layer."
+                  },
+                  {
+                    "group": ["**/app", "**/app/**", "**/tests", "**/tests/**"],
+                    "message": "Domain imports nothing from the app or the tests."
+                  }
+                ]
               }
             }
           }
