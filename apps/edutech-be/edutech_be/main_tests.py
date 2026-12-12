@@ -3,6 +3,7 @@
 from datetime import UTC, datetime
 from pathlib import Path
 
+from fastapi import APIRouter, FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 
@@ -11,6 +12,7 @@ from edutech_be.config import Settings, build_settings
 from edutech_be.main import (
     create_app,
     create_default_app,
+    drop_docstring_descriptions,
     engine_from_settings,
     system_ports,
 )
@@ -62,6 +64,30 @@ def test_openapi_document_matches_the_published_contract() -> None:
     served = TestClient(app).get("/openapi.json").content
 
     assert served == CONTRACT_PATH.read_bytes()
+
+
+def test_only_docstring_descriptions_are_dropped() -> None:
+    """An explicit route description stays, and a copy of a docstring is removed."""
+    probe = APIRouter()
+
+    @probe.get("/documented")
+    def documented() -> dict[str, str]:
+        """Text from the docstring."""
+        return {}
+
+    @probe.get("/explicit", description="Explicit text.")
+    def explicit() -> dict[str, str]:
+        """Text from the docstring."""
+        return {}
+
+    app = FastAPI()
+    app.include_router(probe)
+    document = app.openapi()
+
+    drop_docstring_descriptions(document, probe.routes)
+
+    assert "description" not in document["paths"]["/documented"]["get"]
+    assert document["paths"]["/explicit"]["get"]["description"] == "Explicit text."
 
 
 def test_lifespan_opens_the_engine_for_the_settings_and_disposes_it_on_shutdown() -> (

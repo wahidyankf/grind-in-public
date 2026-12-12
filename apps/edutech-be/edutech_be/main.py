@@ -1,6 +1,7 @@
 """Composition root: builds the app and wires the real adapters into it."""
 
-from collections.abc import AsyncGenerator, Callable
+import inspect
+from collections.abc import AsyncGenerator, Callable, Iterable
 from contextlib import AbstractContextManager, asynccontextmanager
 from datetime import UTC, datetime
 from functools import partial
@@ -8,6 +9,7 @@ from typing import Any
 from uuid import uuid4
 
 from fastapi import FastAPI
+from fastapi.routing import APIRoute
 
 from edutech_be.adapters.inbound.routes import router
 from edutech_be.adapters.outbound.argon2_passwords import hash_password, verify_password
@@ -27,24 +29,39 @@ def engine_from_settings(settings: Settings) -> DatabaseEngine:
     return create_db_engine(settings.database_url)
 
 
-_HTTP_METHODS = frozenset(
-    {"get", "post", "put", "delete", "patch", "options", "head", "trace"}
-)
+def drop_docstring_descriptions(
+    document: dict[str, Any], routes: Iterable[object]
+) -> None:
+    """Remove each operation description that FastAPI copied from a handler docstring.
+
+    An explicit description=... on a route is not a docstring, so it stays.
+    """
+    paths = document.get("paths", {})
+    for route in routes:
+        if not isinstance(route, APIRoute):
+            continue
+        # FastAPI's text for a route with no description=..., from fastapi/routing.py.
+        docstring = (
+            inspect.cleandoc(route.endpoint.__doc__ or "").split("\f")[0].strip()
+        )
+        operations = paths.get(route.path_format, {})
+        for method in route.methods or set():
+            operation = operations.get(method.lower(), {})
+            if operation.get("description") == docstring:
+                operation.pop("description", None)
 
 
 class _ContractApp(FastAPI):
     """The app, serving the published OpenAPI document."""
 
     def openapi(self) -> dict[str, Any]:
-        """Return the generated document with no operation descriptions.
+        """Return the generated document without the docstring-derived descriptions.
 
-        FastAPI copies each handler docstring into its operation. The contract
-        has none, so the docstrings stay in routes.py, out of the document.
+        The contract has none of them, so the docstrings stay in routes.py, out
+        of the document.
         """
         document = super().openapi()
-        for path_item in document.get("paths", {}).values():
-            for method in _HTTP_METHODS.intersection(path_item):
-                path_item[method].pop("description", None)
+        drop_docstring_descriptions(document, router.routes)
         return document
 
 
