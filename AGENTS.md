@@ -39,7 +39,7 @@ Run from the repository root with `npm run <script>`:
 - `npm run format` and `npm run format:check`: Prettier.
 - `npm run lint`, `npm run typecheck`, `npm run build`: Nx tasks for each project.
 
-Nx is used only as a raw task runner. Do not add Nx plugins.
+Nx is only a raw task runner; do not add Nx plugins.
 
 ## Conventions
 
@@ -54,15 +54,13 @@ Nx is used only as a raw task runner. Do not add Nx plugins.
 - Production data access: an agent never connects to, queries, inspects, or changes a production database or other
   production data store directly. This covers a direct connection, client CLI, ORM, script, or MCP or database tool, and
   also a read-only query. For production, give the human only the query or command text, one line on what it does, and
-  what result to paste back. The human reviews and runs it. This rule limits only an agent's direct access to a
-  production database or data store. It does not cover release or deploy tooling the user has authorized (including its
-  migration and convergence steps), health, readiness, and revision probes, or local data such as a vault, local files,
-  and local, test, and agent-created ephemeral databases.
+  what result to paste back. The human reviews and runs it. It covers only direct access, not authorized release or
+  deploy tooling, health probes, or local, test, or agent-created ephemeral data.
 - Remove the test containers, volumes, and networks this work leaked only by exact name, found through their compose
   label `com.docker.compose.project.working_dir` under this checkout, and never with a blanket prune.
-- Diagrams are Mermaid with `accTitle` and `accDescr`. Keep labels short and plain. Colours come only from the
-  accessible palette in `repo-config.yml`, and each flowchart declares `classDef default`. Decisions are orange, start
-  nodes blue, and end nodes teal. ASCII is kept only for file trees.
+- Diagrams are Mermaid with `accTitle` and `accDescr`. Keep labels short and plain. Use only the accessible palette in
+  `repo-config.yml`; each flowchart declares `classDef default` (decisions orange, starts blue, ends teal). ASCII only
+  for file trees.
 - Behaviour work starts from a Gherkin scenario in `specs/`, written test-first.
 - Keep comments, commit messages, and notes brief. Explain why the code is needed, not what it does.
 - Never open a `*.local.yml` file, an environment file, or a `secrets` or `credentials` folder, and never print
@@ -73,6 +71,10 @@ Nx is used only as a raw task runner. Do not add Nx plugins.
 All changes land through a pull request from a worktree branch named for the task, checked out under `worktrees/<task>`.
 The `quality-gate` job in `.github/workflows/pr-quality-gate.yml` is the one required check. It fails unless every job
 before it succeeds.
+
+Whoever merges the pull request immediately removes what that delivery created: its worktree, branch, build output and
+cache, and `local-tmp/` scratch, in the same session, then proves they are gone. Waiting until a session ends violates
+this rule; no deterministic check gates it, because only the delivering actor can prove authorship.
 
 ## Repository Reference
 
