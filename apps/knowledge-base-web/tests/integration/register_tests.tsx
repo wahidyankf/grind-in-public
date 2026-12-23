@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createAccount, pointFetchAt, startBackend, type Backend } from "../support/backend";
+import { type Backend, createAccount, pointFetchAt, startBackend } from "../support/backend";
 import { renderRealAppAt } from "../support/real_app";
 
 let backend: Backend;

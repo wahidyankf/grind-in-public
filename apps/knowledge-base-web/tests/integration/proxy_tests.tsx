@@ -2,7 +2,7 @@
 import { type ViteDevServer, createServer } from "vite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApiProxy } from "../../src/api_proxy";
-import { startBackend, type Backend } from "../support/backend";
+import { type Backend, startBackend } from "../support/backend";
 
 let backend: Backend;
 let web: ViteDevServer;

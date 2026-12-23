@@ -2,8 +2,8 @@ import { readFile, readdir } from "node:fs/promises";
 import nodePath from "node:path";
 import { fileURLToPath } from "node:url";
 import { Pool } from "pg";
-import { buildConfig, type Environment } from "./config.js";
-import { createPool, type PoolConstructor } from "./adapters/outbound/db.js";
+import { type Environment, buildConfig } from "./config.js";
+import { type PoolConstructor, createPool } from "./adapters/outbound/db.js";
 import { runIfEntry } from "./entry.js";
 
 // The file system is a port, so unit tests can supply migration files from memory.

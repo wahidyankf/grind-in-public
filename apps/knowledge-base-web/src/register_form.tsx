@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { type ReactElement, type SyntheticEvent, useState } from "react";
-import { registerUser, type PublicUser } from "./api";
+import { type PublicUser, registerUser } from "./api";
 import { registerSchema } from "./validation";
 
 interface Props {

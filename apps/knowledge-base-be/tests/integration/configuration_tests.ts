@@ -1,7 +1,7 @@
 import type { Pool } from "pg";
 import { jwtVerify } from "jose";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { DEVELOPMENT_JWT_SECRET, redactDatabaseUrl, DEFAULT_DATABASE_URL } from "../../src/config.js";
+import { DEFAULT_DATABASE_URL, DEVELOPMENT_JWT_SECRET, redactDatabaseUrl } from "../../src/config.js";
 import { databaseUrl, openPool, removeAccount, startServer, stopServer, waitUntilHealthy } from "./support.js";
 
 function isSession(value: unknown): value is { accessToken: string; expiresIn: number; user: { id: string } } {
