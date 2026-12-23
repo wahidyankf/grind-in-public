@@ -104,6 +104,12 @@ for (const name of ["cwd", "workdir", "file_path", "filePath", "files", "include
 await expect("block", "ls", { path: "docs", paths: ["secrets"] });
 await expect("block", "find", { pattern: "x", file_paths: ["secrets"] });
 await expect("block", "bash", { command: "git status", cwd: "/" });
+// Chaining after a metadata command ends its carve-out, whatever the separator.
+await expect("block", "bash", { command: "git status | cat .env" });
+await expect("block", "bash", { command: "git ls-files | xargs cat .env" });
+await expect("block", "bash", { command: "git status || cat .env" });
+await expect("block", "bash", { command: "git check-ignore x | tee .env" });
+await expect("block", "bash", { command: "git status; cat .env" });
 // Every argument Pi's tools do declare still passes.
 await expect("allow", "read", { path: "docs/note.md", offset: 1, limit: 1 });
 await expect("allow", "write", { path: "docs/new.md", content: "x" });

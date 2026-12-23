@@ -123,10 +123,7 @@ export function decide(payload, policy, root, effectKind = "dereference") {
    * @returns {boolean}
    */
   const blocked = (path) => {
-    if (input.workdir !== undefined && input.workdir !== null && typeof input.workdir !== "string") {
-      throw new TypeError("The working directory must be a string.");
-    }
-    const absolute = nodePath.resolve(typeof input.workdir === "string" ? input.workdir : root, path);
+    const absolute = nodePath.resolve(input.workdir ?? root, path);
     // Only the endpoint may supply validated internal namespace effects. Raw native/CLI calls dereference.
     const effect =
       effectKind === "namespace"
@@ -153,7 +150,7 @@ export function decide(payload, policy, root, effectKind = "dereference") {
       return deny("Invalid shell invocation; tool refused.");
     }
     // Metadata reveals filenames only. Chaining, redirection or substitution ends this carve-out.
-    if (/^\s*(?:rtk\s+)?(?:\/[-\w/.]+\/)?git\s+(?:check-ignore|ls-files|status)\b[^\n;&<>`$()]*$/u.test(command)) {
+    if (/^\s*(?:rtk\s+)?(?:\/[-\w/.]+\/)?git\s+(?:check-ignore|ls-files|status)\b[^\n;&|<>`$()]*$/u.test(command)) {
       return;
     }
     // Bounded literal reference guard, including quoted snippets and assignments. It is not a shell AST.
