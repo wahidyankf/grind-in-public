@@ -30,8 +30,8 @@ when_to_use: >-
 Versions held back on purpose. Check the reason before you bump them:
 
 - `@types/node` stays on 24 to match the Node 24 LTS runtime.
-- `pnpm audit` reports findings in root tooling: `markdownlint-cli2` and its chain, and `undici`. The offered fixes are
-  downgrades or major upgrades, so they are not applied without a separate review.
+- `pnpm audit --audit-level=low` reports no known vulnerabilities on the committed lockfile. The overrides in
+  `pnpm-workspace.yaml` clear the advisories that `markdownlint-cli2` and `undici` once carried.
 - `nx` findings are cleared by scoped overrides, `nx>minimatch` 11.0.10 and `nx>semver` 7.8.6, under the owner's soak
   waiver recorded in `pnpm-workspace.yaml`.
 - `node-pg-migrate` is not used. Its `glob` dependency has an open advisory, so `knowledge-base-be` runs its own small
