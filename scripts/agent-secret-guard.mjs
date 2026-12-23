@@ -123,7 +123,12 @@ export function decide(payload, policy, root, effectKind = "dereference") {
    * @returns {boolean}
    */
   const blocked = (path) => {
-    const absolute = nodePath.resolve(input.workdir ?? root, path);
+    const workdir = input.workdir ?? root;
+    // An absolute path ignores the working directory, as on base; a relative one has no base, so it is refused.
+    if (typeof workdir !== "string" && !nodePath.isAbsolute(path)) {
+      throw new TypeError("The working directory must be a string.");
+    }
+    const absolute = nodePath.resolve(typeof workdir === "string" ? workdir : root, path);
     // Only the endpoint may supply validated internal namespace effects. Raw native/CLI calls dereference.
     const effect =
       effectKind === "namespace"
