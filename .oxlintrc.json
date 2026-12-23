@@ -53,6 +53,7 @@
     // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
     // Named members are sorted by autofix; the order of import statements is a layout choice (an options relaxation, rule 13).
     "sort-imports": ["error", { "ignoreDeclarationSort": true }],
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
     // Statement count per function is a size preference.
     "max-statements": "off",
     // Parameter count per function is a size preference.
