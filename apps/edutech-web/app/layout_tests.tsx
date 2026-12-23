@@ -8,7 +8,7 @@ describe("RootLayout", () => {
     const markup = renderToStaticMarkup(
       <RootLayout params={Promise.resolve({})}>
         <p>page body</p>
-      </RootLayout>,
+      </RootLayout>
     );
 
     expect(markup).toContain('<html lang="en"');

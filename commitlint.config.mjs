@@ -1,5 +1,7 @@
-// Commitlint loads CommonJS configuration here; conventional commits provide a
+// Commitlint loads this ES module configuration; conventional commits provide a
 // shared, machine-checkable history format without custom repository rules.
-module.exports = {
+const config = {
   extends: ["@commitlint/config-conventional"],
 };
+
+export default config;

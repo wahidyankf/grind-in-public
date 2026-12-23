@@ -1,6 +1,6 @@
 @baseUrl = http://localhost:8200
 
-### Health check (run with `npx nx dev knowledge-base-be`)
+### Health check (run with `pnpm exec nx dev knowledge-base-be`)
 GET {{baseUrl}}/api/health
 
 ### Register a user

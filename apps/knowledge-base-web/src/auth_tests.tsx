@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import type { ReactElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { AuthProvider, useAuth } from "./auth";
 
@@ -6,19 +7,19 @@ afterEach(() => {
   cleanup();
 });
 
-function SessionProbe() {
+function SessionProbe(): ReactElement {
   const { session, signIn } = useAuth();
   return (
     <div>
       <p>{session ? `Signed in as ${session.user.email}` : "No session"}</p>
       <button
         type="button"
-        onClick={() =>
+        onClick={() => {
           signIn({
             accessToken: "token",
-            user: { id: "1", email: "ada@example.com" },
-          })
-        }
+            user: { email: "ada@example.com", id: "1" },
+          });
+        }}
       >
         Sign in
       </button>
@@ -31,7 +32,7 @@ describe("AuthProvider", () => {
     render(
       <AuthProvider>
         <SessionProbe />
-      </AuthProvider>,
+      </AuthProvider>
     );
     expect(screen.getByText("No session")).toBeTruthy();
 
@@ -43,8 +44,6 @@ describe("AuthProvider", () => {
 
 describe("useAuth", () => {
   it("throws when it is used outside AuthProvider", () => {
-    expect(() => render(<SessionProbe />)).toThrow(
-      "useAuth must be used inside AuthProvider",
-    );
+    expect(() => render(<SessionProbe />)).toThrow("useAuth must be used inside AuthProvider");
   });
 });

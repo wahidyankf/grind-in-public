@@ -8,23 +8,17 @@ const ISSUED_AT = 1_800_000_000;
 describe("access tokens", () => {
   it("verifies a token signed with the same secret before it expires", async () => {
     const token = await signAccessToken("user-1", SECRET, 900, ISSUED_AT);
-    expect(await verifyAccessToken(token, SECRET, ISSUED_AT + 899)).toBe(
-      "user-1",
-    );
+    await expect(verifyAccessToken(token, SECRET, ISSUED_AT + 899)).resolves.toBe("user-1");
   });
 
   it("rejects a token signed with another secret", async () => {
     const token = await signAccessToken("user-1", SECRET, 900, ISSUED_AT);
-    await expect(
-      verifyAccessToken(token, "x".repeat(32), ISSUED_AT),
-    ).rejects.toThrow();
+    await expect(verifyAccessToken(token, "x".repeat(32), ISSUED_AT)).rejects.toThrow();
   });
 
   it("rejects a token once its lifetime has passed", async () => {
     const token = await signAccessToken("user-1", SECRET, 900, ISSUED_AT);
-    await expect(
-      verifyAccessToken(token, SECRET, ISSUED_AT + 900),
-    ).rejects.toThrow();
+    await expect(verifyAccessToken(token, SECRET, ISSUED_AT + 900)).rejects.toThrow();
   });
 
   it("rejects a valid token that has no subject", async () => {
@@ -33,8 +27,6 @@ describe("access tokens", () => {
       .setIssuedAt(ISSUED_AT)
       .setExpirationTime(ISSUED_AT + 900)
       .sign(new TextEncoder().encode(SECRET));
-    await expect(verifyAccessToken(token, SECRET, ISSUED_AT)).rejects.toThrow(
-      "Token has no subject",
-    );
+    await expect(verifyAccessToken(token, SECRET, ISSUED_AT)).rejects.toThrow("Token has no subject");
   });
 });

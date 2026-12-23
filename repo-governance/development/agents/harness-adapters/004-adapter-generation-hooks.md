@@ -27,11 +27,11 @@ nuisance, a blocked checkout is lost work. Both Git hooks do nothing when the ch
 
 - After a merge: the `post-merge` Git hook.
 - After a branch change: the `post-checkout` Git hook, when Git passes `1` as its third argument.
-- Dependency install: the `prepare` script that `npm install` and `npm ci` run.
+- Dependency install: the `prepare` script that `pnpm install` and `pnpm ci` run.
 - Session start: Claude Code (`.claude/settings.json`), Codex (`.codex/hooks.json`), Command Code
   (`.commandcode/settings.json`), Muse (`.muse/hooks.json`), OpenCode (`.opencode/plugins/generate-adapters.ts`), and Pi
   (`.pi/extensions/generate-adapters.js`).
-- A new worktree: its first `npm install`, which also installs the Git hooks there.
+- A new worktree: its first `pnpm install`, which also installs the Git hooks there.
 
 A harness may require trust before it runs a project hook, and may read its agent list before the hook ends, so a new
 adapter can first appear in the next session. No live session of any harness has been observed running these bindings.

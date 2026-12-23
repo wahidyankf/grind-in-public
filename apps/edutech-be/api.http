@@ -1,6 +1,6 @@
 @baseUrl = http://localhost:8000
 
-### Health check (FastAPI, run with `npx nx dev edutech-be`)
+### Health check (FastAPI, run with `pnpm exec nx dev edutech-be`)
 GET {{baseUrl}}/health
 
 ### Backend: register (creates the user; returns 409 when the email already exists)

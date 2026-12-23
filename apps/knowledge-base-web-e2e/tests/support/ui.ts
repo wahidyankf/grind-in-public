@@ -8,22 +8,14 @@ export function newEmail(): string {
   return `user-${randomUUID()}@example.test`;
 }
 
-export async function registerThroughUi(
-  page: Page,
-  email: string,
-  password = PASSWORD,
-) {
+export async function registerThroughUi(page: Page, email: string, password = PASSWORD): Promise<void> {
   await page.goto("/register");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Register" }).click();
 }
 
-export async function logInThroughUi(
-  page: Page,
-  email: string,
-  password: string,
-) {
+export async function logInThroughUi(page: Page, email: string, password: string): Promise<void> {
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);

@@ -3,7 +3,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { createSqlAuthStore } from "../../src/adapters/outbound/sql_store.js";
 import { openPool } from "./support.js";
 
-// Needs Postgres with migrations applied (npx nx run knowledge-base-be:db:migrate).
+// Needs Postgres with migrations applied (pnpm exec nx run knowledge-base-be:db:migrate).
 const pool = openPool();
 const store = createSqlAuthStore(pool);
 
@@ -24,6 +24,6 @@ describe("SQL auth store", () => {
   it("returns null when the email is already stored", async () => {
     const email = `user-${randomUUID()}@example.test`;
     await store.createUser({ email, passwordHash: "hash" });
-    expect(await store.createUser({ email, passwordHash: "other" })).toBeNull();
+    await expect(store.createUser({ email, passwordHash: "other" })).resolves.toBeNull();
   });
 });

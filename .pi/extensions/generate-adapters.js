@@ -3,17 +3,26 @@
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-const script = fileURLToPath(
-  new URL("../../scripts/generate-local-adapters.sh", import.meta.url),
-);
+const script = fileURLToPath(new URL("../../scripts/generate-local-adapters.sh", import.meta.url));
 
-export default function (pi) {
+/**
+ * @param {{ on: (name: string, handler: (event: unknown, ctx: { hasUI: boolean, ui: { notify: (message: string, level: string) => void } }) => Promise<void>) => void }} pi
+ */
+/** @returns {Promise<string>} */
+function runAdapters() {
+  return new Promise((resolve) => {
+    execFile("bash", [script], { timeout: 120_000 }, (_error, _out, stderr) => resolve(stderr.trim()));
+  });
+}
+
+/**
+ * @param {{ on: (name: string, handler: (event: unknown, ctx: { hasUI: boolean, ui: { notify: (message: string, level: string) => void } }) => Promise<void>) => void }} pi
+ */
+export default function adapterExtension(pi) {
   pi.on("session_start", async (_event, ctx) => {
-    const warning = await new Promise((resolve) => {
-      execFile("bash", [script], { timeout: 120000 }, (_error, _out, stderr) =>
-        resolve(stderr.trim()),
-      );
-    });
-    if (warning && ctx.hasUI) ctx.ui.notify(warning, "warning");
+    const warning = await runAdapters();
+    if (warning && ctx.hasUI) {
+      ctx.ui.notify(warning, "warning");
+    }
   });
 }

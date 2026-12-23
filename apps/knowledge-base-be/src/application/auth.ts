@@ -8,14 +8,16 @@ import type { PublicUser } from "../domain/auth_model.js";
 import { isAcceptablePassword } from "../domain/password_policy.js";
 import type { AuthPorts, PasswordHasher } from "./ports.js";
 
-export type AuthSettings = { accessTokenTtlSeconds: number };
+export interface AuthSettings {
+  readonly accessTokenTtlSeconds: number;
+}
 
-export type LoginResult = {
-  accessToken: string;
-  tokenType: "bearer";
-  expiresIn: number;
-  user: PublicUser;
-};
+export interface LoginResult {
+  readonly accessToken: string;
+  readonly tokenType: "bearer";
+  readonly expiresIn: number;
+  readonly user: PublicUser;
+}
 
 function normalizeEmail(rawEmail: string, ports: AuthPorts): string {
   const email = rawEmail.trim().toLowerCase();
@@ -25,11 +27,7 @@ function normalizeEmail(rawEmail: string, ports: AuthPorts): string {
   return email;
 }
 
-export async function register(
-  ports: AuthPorts,
-  rawEmail: string,
-  password: string,
-): Promise<PublicUser> {
+export async function register(ports: AuthPorts, rawEmail: string, password: string): Promise<PublicUser> {
   const email = normalizeEmail(rawEmail, ports);
   if (!isAcceptablePassword(password)) {
     throw new WeakPasswordError("Weak password");
@@ -47,7 +45,7 @@ export async function register(
 // Checked when the email is unknown, so login takes about as long either way.
 // Cached per hasher, as the module-level cache was before the port existed.
 const unknownUserHashes = new WeakMap<PasswordHasher, Promise<string>>();
-function getUnknownUserHash(passwords: PasswordHasher): Promise<string> {
+async function getUnknownUserHash(passwords: PasswordHasher): Promise<string> {
   let hash = unknownUserHashes.get(passwords);
   if (hash === undefined) {
     hash = passwords.hash("unknown-user-timing-filler");
@@ -61,25 +59,20 @@ export async function login(
   settings: AuthSettings,
   rawEmail: string,
   password: string,
-  nowSeconds: number,
+  nowSeconds: number
 ): Promise<LoginResult> {
   const email = rawEmail.trim().toLowerCase();
   const user = await ports.store.findUserByEmail(email);
-  const hash =
-    user?.passwordHash ?? (await getUnknownUserHash(ports.passwords));
+  const hash = user?.passwordHash ?? (await getUnknownUserHash(ports.passwords));
   const passwordMatches = await ports.passwords.verify(hash, password);
   if (!user || !passwordMatches) {
     throw new InvalidCredentialsError("Invalid email or password");
   }
-  const accessToken = await ports.tokens.sign(
-    user.id,
-    settings.accessTokenTtlSeconds,
-    nowSeconds,
-  );
+  const accessToken = await ports.tokens.sign(user.id, settings.accessTokenTtlSeconds, nowSeconds);
   return {
     accessToken,
-    tokenType: "bearer",
     expiresIn: settings.accessTokenTtlSeconds,
-    user: { id: user.id, email: user.email },
+    tokenType: "bearer",
+    user: { email: user.email, id: user.id },
   };
 }

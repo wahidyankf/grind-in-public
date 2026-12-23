@@ -13,9 +13,9 @@ describe("session", () => {
   it("a page reload signs the user out because the session lives in memory", async () => {
     stubFetchJson(200, {
       accessToken: "token",
-      tokenType: "bearer",
       expiresIn: 900,
-      user: { id: "1", email: "ada@example.com" },
+      tokenType: "bearer",
+      user: { email: "ada@example.com", id: "1" },
     });
     await renderAtPath("/login");
     fireEvent.change(screen.getByLabelText("Email"), {
@@ -25,14 +25,12 @@ describe("session", () => {
       target: { value: "correct horse battery" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Log in" }));
-    expect(
-      await screen.findByText("Signed in as ada@example.com"),
-    ).toBeTruthy();
+    await expect(screen.findByText("Signed in as ada@example.com")).resolves.toBeTruthy();
 
     // A reload tears the page down and starts the app again, with no stored session.
     cleanup();
     await renderAtPath("/");
 
-    expect(await screen.findByText("You are not signed in.")).toBeTruthy();
+    await expect(screen.findByText("You are not signed in.")).resolves.toBeTruthy();
   });
 });

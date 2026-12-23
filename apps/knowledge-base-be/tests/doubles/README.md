@@ -6,4 +6,4 @@ Doubles for the unit tests, which reach Postgres, the file system, and the netwo
   migration file system. Unit tests receive them through their imports.
 - `ports.ts`: the one exception. It wires the real argon2 hasher, jose token signer, and zod email validator for the
   unit tests, so they run the same hashing, token, and email rules as production. Taking adapters from here is a
-  convention; Biome does not check where a unit test gets its adapters.
+  convention; oxlint does not check where a unit test gets its adapters.

@@ -42,23 +42,23 @@ rather than cramming for a deadline.
 
 ## Nx Workspace
 
-The repository uses Nx as a raw task runner for its npm workspaces:
+The repository uses Nx as a raw task runner for its pnpm workspaces:
 
 - `apps/` holds runnable applications.
 - `libs/` holds reusable packages consumed by applications.
 
-Build all projects with `npm run build` and run quick checks with `npm test`. This workspace deliberately avoids
+Build all projects with `pnpm run build` and run quick checks with `pnpm test`. This workspace deliberately avoids
 technology-specific Nx plugins and uses Nx only as a raw task runner.
 
 Markdown links and diagrams are checked by [RHINO](https://github.com/wahidyankf/rhino), a Rust CLI consumed through a
 checksum-pinned wrapper. Its policy lives in `repo-config.yml`. Markdown line length is checked by markdownlint. Git
 hooks use husky: pre-commit formats the staged files and refuses secret and machine-local paths, commit-msg checks the
 message, and pre-push screens the pushed commits. The pull request runs every other check, and Nx runs the tests. Run
-`npm test` for the quick tests.
+`pnpm test` for the quick tests.
 
-Node and npm versions are pinned with [Volta](https://volta.sh) in the root `package.json`. Install Volta, then run
-`npm install` from the repository root. Biome lints, and Prettier formats. Every app pins exact dependency versions, and
-a package shared by two apps has the same version in both. Each version is more than a week old and has no known
+Node.js and pnpm versions are pinned with [mise](https://mise.jdx.dev) in `.mise.toml`. Install mise, then run
+`pnpm install` from the repository root. oxlint lints, and oxfmt formats. Every app pins exact dependency versions, and
+a package shared by two apps has the same version in both. Each version passes the repository soak and has no known
 advisory.
 
 The `edutech-*` and `knowledge-base-*` apps live here and are standalone. Their behaviour is specified in Gherkin under
@@ -70,7 +70,7 @@ The `edutech-*` and `knowledge-base-*` apps live here and are standalone. Their 
 The repository carries agent definitions in [`agents/`](agents/README.md) and skills in
 [`.agents/skills/`](.agents/skills/README.md) for Claude Code, Codex, OpenCode, Command Code, Muse, and Pi.
 
-- `npm install` generates this machine's agent adapters; `./rhino harness adapters generate` does it by hand.
+- `pnpm install` generates this machine's agent adapters; `./rhino harness adapters generate` does it by hand.
 - To use your own models, copy `repo-config.local.example.yml` to `repo-config.local.yml`.
 - To tell agents about your other projects or machines, copy `agent-context.local.example.yml` to
   `agent-context.local.yml`, then check it with `./rhino context list`.

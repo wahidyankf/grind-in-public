@@ -1,12 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import type { ReactElement } from "react";
 import { useAuth } from "../auth";
 import { LoginForm } from "../login_form";
 
-export const Route = createFileRoute("/login")({
-  component: LoginPage,
-});
-
-function LoginPage() {
+function LoginPage(): ReactElement {
   const navigate = useNavigate();
   const { signIn } = useAuth();
   return (
@@ -15,9 +12,13 @@ function LoginPage() {
       <LoginForm
         onLoggedIn={(session) => {
           signIn(session);
-          navigate({ to: "/" });
+          void navigate({ to: "/" });
         }}
       />
     </section>
   );
 }
+
+export const Route = createFileRoute("/login")({
+  component: LoginPage,
+});

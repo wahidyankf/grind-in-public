@@ -11,9 +11,9 @@ describe("runIfEntry", () => {
         calls.push(args);
       },
       "env",
-      9000,
+      9000
     );
-    expect(calls).toEqual([["env", 9000]]);
+    expect(calls).toStrictEqual([["env", 9000]]);
   });
 
   it("does nothing when another script is the one Node started", async () => {
@@ -21,7 +21,7 @@ describe("runIfEntry", () => {
     await runIfEntry("/app/other.js", "file:///app/dist/main.js", () => {
       calls.push(true);
     });
-    expect(calls).toEqual([]);
+    expect(calls).toStrictEqual([]);
   });
 
   it("does nothing when Node was started without a script path", async () => {
@@ -29,6 +29,6 @@ describe("runIfEntry", () => {
     await runIfEntry(undefined, "file:///app/dist/main.js", () => {
       calls.push(true);
     });
-    expect(calls).toEqual([]);
+    expect(calls).toStrictEqual([]);
   });
 });

@@ -11,7 +11,7 @@ afterEach(() => {
 describe("register page", () => {
   // @scenario specs/apps/knowledge-base/web/behaviours/register.feature: A valid registration sends the user to the log in page
   it("sends the user to the log in page after a valid registration", async () => {
-    stubFetchJson(201, { id: "1", email: "ada@example.com" });
+    stubFetchJson(201, { email: "ada@example.com", id: "1" });
     await renderAtPath("/register");
     fireEvent.change(screen.getByLabelText("Email"), {
       target: { value: "ada@example.com" },
@@ -21,6 +21,6 @@ describe("register page", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Register" }));
 
-    expect(await screen.findByRole("heading", { name: "Log in" })).toBeTruthy();
+    await expect(screen.findByRole("heading", { name: "Log in" })).resolves.toBeTruthy();
   });
 });

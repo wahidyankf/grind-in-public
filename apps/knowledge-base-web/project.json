@@ -5,10 +5,17 @@
   "sourceRoot": "apps/knowledge-base-web",
   "implicitDependencies": ["knowledge-base-be"],
   "targets": {
+    "generate": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm run generate",
+        "cwd": "apps/knowledge-base-web"
+      }
+    },
     "dev": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "npm run dev",
+        "command": "pnpm run dev",
         "cwd": "apps/knowledge-base-web"
       }
     },
@@ -16,7 +23,7 @@
       "executor": "nx:run-commands",
       "outputs": ["{projectRoot}/dist"],
       "options": {
-        "command": "npm run build",
+        "command": "pnpm run build",
         "cwd": "apps/knowledge-base-web"
       }
     },
@@ -24,42 +31,45 @@
       "executor": "nx:run-commands",
       "dependsOn": ["build"],
       "options": {
-        "command": "npm run start",
+        "command": "pnpm run start",
         "cwd": "apps/knowledge-base-web"
       }
     },
     "lint": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "npm run lint",
+        "command": "pnpm run lint",
         "cwd": "apps/knowledge-base-web"
       }
     },
     "typecheck": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "npm run typecheck",
+        "command": "pnpm run typecheck",
         "cwd": "apps/knowledge-base-web"
       }
     },
     "test:unit": {
       "executor": "nx:run-commands",
+      "dependsOn": ["generate"],
       "options": {
-        "command": "npx vitest run --coverage",
+        "command": "pnpm exec vitest run --coverage",
         "cwd": "apps/knowledge-base-web"
       }
     },
     "test:unit:watch": {
       "executor": "nx:run-commands",
+      "dependsOn": ["generate"],
       "options": {
-        "command": "npx vitest",
+        "command": "pnpm exec vitest",
         "cwd": "apps/knowledge-base-web"
       }
     },
     "test:integration": {
       "executor": "nx:run-commands",
+      "dependsOn": ["generate"],
       "options": {
-        "command": "npx vitest run --config vitest.integration.config.mts",
+        "command": "pnpm exec vitest run --config vitest.integration.config.mts",
         "cwd": "apps/knowledge-base-web"
       }
     },
@@ -74,10 +84,10 @@
       "executor": "nx:run-commands",
       "options": {
         "commands": [
-          "npx nx typecheck knowledge-base-web",
-          "npx nx lint knowledge-base-web",
-          "npx nx test:unit knowledge-base-web",
-          "npx nx test:behaviour:coverage knowledge-base-web"
+          "pnpm exec nx typecheck knowledge-base-web",
+          "pnpm exec nx lint knowledge-base-web",
+          "pnpm exec nx test:unit knowledge-base-web",
+          "pnpm exec nx test:behaviour:coverage knowledge-base-web"
         ],
         "cwd": ".",
         "parallel": false
@@ -86,7 +96,7 @@
     "test:quick:watch": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "npx nx watch --projects=knowledge-base-web --initialRun -- npx nx run-many -t typecheck lint test:unit -p knowledge-base-web --output-style=stream",
+        "command": "pnpm exec nx watch --projects=knowledge-base-web --initialRun -- pnpm exec nx run-many -t typecheck lint test:unit -p knowledge-base-web --output-style=stream",
         "cwd": "."
       }
     }

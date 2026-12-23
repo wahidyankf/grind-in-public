@@ -11,6 +11,6 @@ describe("home page", () => {
   it("tells a visitor they are not signed in", async () => {
     await renderAtPath("/");
 
-    expect(await screen.findByText("You are not signed in.")).toBeTruthy();
+    await expect(screen.findByText("You are not signed in.")).resolves.toBeTruthy();
   });
 });

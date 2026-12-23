@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loginSchema, registerSchema } from "./validation";
 
-function firstMessage(result: {
-  success: boolean;
-  error?: { issues: { message: string }[] };
-}) {
+function firstMessage(result: { success: boolean; error?: { issues: { message: string }[] } }): string {
   if (result.success || !result.error) {
     throw new Error("expected the input to be rejected");
   }
@@ -17,13 +14,13 @@ describe("registerSchema", () => {
       registerSchema.safeParse({
         email: "ada@example.com",
         password: "a".repeat(8),
-      }).success,
+      }).success
     ).toBe(true);
     expect(
       registerSchema.safeParse({
         email: "ada@example.com",
         password: "a".repeat(64),
-      }).success,
+      }).success
     ).toBe(true);
   });
 
@@ -33,8 +30,8 @@ describe("registerSchema", () => {
         registerSchema.safeParse({
           email: "not-an-email",
           password: "a".repeat(8),
-        }),
-      ),
+        })
+      )
     ).toBe("Enter a valid email");
   });
 
@@ -44,8 +41,8 @@ describe("registerSchema", () => {
         registerSchema.safeParse({
           email: "ada@example.com",
           password: "abcdefg",
-        }),
-      ),
+        })
+      )
     ).toBe("Password must be at least 8 characters");
   });
 
@@ -55,24 +52,18 @@ describe("registerSchema", () => {
         registerSchema.safeParse({
           email: "ada@example.com",
           password: "a".repeat(65),
-        }),
-      ),
+        })
+      )
     ).toBe("Password must be at most 64 characters");
   });
 });
 
 describe("loginSchema", () => {
   it("rejects an empty password", () => {
-    expect(
-      firstMessage(
-        loginSchema.safeParse({ email: "ada@example.com", password: "" }),
-      ),
-    ).toBe("Enter your password");
+    expect(firstMessage(loginSchema.safeParse({ email: "ada@example.com", password: "" }))).toBe("Enter your password");
   });
 
   it("rejects a malformed email", () => {
-    expect(
-      firstMessage(loginSchema.safeParse({ email: "nope", password: "x" })),
-    ).toBe("Enter a valid email");
+    expect(firstMessage(loginSchema.safeParse({ email: "nope", password: "x" }))).toBe("Enter a valid email");
   });
 });

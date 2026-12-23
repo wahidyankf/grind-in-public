@@ -33,6 +33,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
   NX_NO_CLOUD: "true"
   NX_DAEMON: "false"
 
@@ -48,12 +49,11 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
 
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: "24.21.0"
-          cache: npm
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - name: Retire the bundled npm and npx launchers
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
 
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
       # The interpreter and uv are pinned to the versions the edutech-be project was locked with.
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
@@ -90,6 +90,13 @@ jobs:
             --entry public-safety-tree \
             --entry public-safety-tests \
             --entry repo-config \
+            --entry js-toolchain \
+            --entry js-toolchain-tests \
+            --entry js-typecheck \
+            --entry js-audit \
+            --entry oxlint \
+            --entry hermetic-clock \
+            --entry hermetic-clock-tests \
             --entry internal-link \
             --entry mermaid \
             --entry markdownlint \
@@ -103,6 +110,7 @@ jobs:
             --entry harness-adapters \
             --entry tracked-paths-tests \
             --entry local-adapters-tests \
+            --entry format-staged-tests \
             --entry pi-agent-policy-tests \
             --entry remote-dispatch-refusal \
             --entry remote-dispatch-tests \
@@ -119,12 +127,11 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
 
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: "24.21.0"
-          cache: npm
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - name: Retire the bundled npm and npx launchers
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
 
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
       # Proves the pin resolves and verifies on a runner with an empty cache,
       # which is the state every adopter starts from. A failure here is a broken
@@ -161,12 +168,11 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
 
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: "24.21.0"
-          cache: npm
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - name: Retire the bundled npm and npx launchers
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
 
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
       # Proves the pin resolves and verifies on a runner with an empty cache,
       # which is the state every adopter starts from. A failure here is a broken
@@ -205,12 +211,11 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
 
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: "24.21.0"
-          cache: npm
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - name: Retire the bundled npm and npx launchers
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
 
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
       # The interpreter and uv are pinned to the versions the edutech-be project was locked with.
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
@@ -258,12 +263,11 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
 
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: "24.21.0"
-          cache: npm
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - name: Retire the bundled npm and npx launchers
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
 
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
       # Proves the pin resolves and verifies on a runner with an empty cache,
       # which is the state every adopter starts from. A failure here is a broken
@@ -297,12 +301,11 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
 
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: "24.21.0"
-          cache: npm
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - name: Retire the bundled npm and npx launchers
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
 
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
       # Proves the pin resolves and verifies on a runner with an empty cache,
       # which is the state every adopter starts from. A failure here is a broken
@@ -336,12 +339,11 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
 
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: "24.21.0"
-          cache: npm
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - name: Retire the bundled npm and npx launchers
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
 
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
       # Proves the pin resolves and verifies on a runner with an empty cache,
       # which is the state every adopter starts from. A failure here is a broken
@@ -375,12 +377,11 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
 
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: "24.21.0"
-          cache: npm
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - name: Retire the bundled npm and npx launchers
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
 
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
       # Proves the pin resolves and verifies on a runner with an empty cache,
       # which is the state every adopter starts from. A failure here is a broken
@@ -414,12 +415,11 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
 
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: "24.21.0"
-          cache: npm
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - name: Retire the bundled npm and npx launchers
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
 
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
       # Proves the pin resolves and verifies on a runner with an empty cache,
       # which is the state every adopter starts from. A failure here is a broken
@@ -453,12 +453,11 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
 
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: "24.21.0"
-          cache: npm
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - name: Retire the bundled npm and npx launchers
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
 
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
       # The interpreter and uv are pinned to the versions the edutech-be project was locked with.
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
@@ -523,12 +522,11 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
 
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: "24.21.0"
-          cache: npm
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - name: Retire the bundled npm and npx launchers
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
 
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
       # Proves the pin resolves and verifies on a runner with an empty cache,
       # which is the state every adopter starts from. A failure here is a broken
@@ -579,12 +577,11 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
 
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: "24.21.0"
-          cache: npm
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - name: Retire the bundled npm and npx launchers
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
 
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
       # Proves the pin resolves and verifies on a runner with an empty cache,
       # which is the state every adopter starts from. A failure here is a broken
@@ -635,12 +632,11 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
 
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: "24.21.0"
-          cache: npm
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - name: Retire the bundled npm and npx launchers
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
 
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
       # Proves the pin resolves and verifies on a runner with an empty cache,
       # which is the state every adopter starts from. A failure here is a broken

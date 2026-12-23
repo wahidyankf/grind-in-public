@@ -122,7 +122,7 @@ await expect("block", "powershell", { command: "cat .env" });
 await expect("block", "custom_reader", { path: ".env" });
 await expect("block", "custom_reader", { file_path: "secrets/token" });
 // This repository tracks no compute guard, so the extension judges paths only.
-await expect("allow", "bash", { command: "npm ci" });
+await expect("allow", "bash", { command: "pnpm install --frozen-lockfile" });
 
 // A policy or classifier that cannot be loaded refuses every call.
 const policyPath = join(root, ".agents/agent-policy.json");

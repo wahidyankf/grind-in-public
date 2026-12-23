@@ -1,0 +1,33 @@
+packages:
+  - apps/*
+  - libs/*
+
+# Seven days in minutes. New toolchain pins are chosen under the 60-day soak; see the dispatch report.
+minimumReleaseAge: 10080
+
+# Public hoisting copies @types/chai to the root beside its store copy, and tsc then reports duplicates.
+publicHoistPattern: []
+
+# Native builds that run by default under npm; pnpm needs each one named.
+allowBuilds:
+  argon2: true
+  esbuild: true
+  nx: true
+
+# Audit remediation. Each override is the newest release that the 60-day soak allows and that clears the advisory.
+# undici 7.30.2 is younger than the soak and is not pinned.
+# Owner waivers of the soak, approved 2026-12-24. Each release clears its advisories and is at least seven days old.
+#   minimatch 11.0.10 (nx>minimatch): GHSA-g3hv-75wg-m249 (moderate), GHSA-c859-jr93-m5j4 (moderate).
+#     Released 2026-11-30. Soak clears 2027-01-29. The owner chose 11.0.10 over 11.0.1.
+#   semver 7.8.6 (nx>semver): GHSA-rfgr-cjwv-66j6 (moderate).
+#     Released 2026-11-02. Soak clears 2027-01-01.
+#   @isaacs/nonrecursive-glob-match 1.1.0: forced by minimatch 11.0.10, advisory-free; approved by the standing rule.
+#     Released 2026-11-05. Soak clears 2027-01-04.
+overrides:
+  brace-expansion: 5.0.12
+  nx>undici: 7.30.1
+  nx>minimatch: 11.0.10
+  nx>semver: 7.8.6
+  markdownlint-cli2>markdown-it: 15.0.3
+  markdownlint-cli2>smol-toml: 1.9.1
+  katex: 0.18.11

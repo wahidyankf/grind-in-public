@@ -11,7 +11,7 @@ Each row is one gate: a registry entry from `repo-config.yml`, with the surface 
 
 | Surface      | Entry id                       | What it checks                                                     |
 | ------------ | ------------------------------ | ------------------------------------------------------------------ |
-| pre-commit   | format-staged                  | Prettier on the staged files only                                  |
+| pre-commit   | format-staged                  | oxfmt on the staged files only                                     |
 | pre-commit   | staged-environment             | Refuses a secret, environment, or machine-local path in the index  |
 | commit-msg   | commit-message                 | Conventional Commits for the message                               |
 | pre-push     | public-safety-range            | Public-safety scan of the pushed range                             |
@@ -26,7 +26,7 @@ Each row is one gate: a registry entry from `repo-config.yml`, with the surface 
 | pull-request | internal-link                  | `./rhino md internal-link validate`                                |
 | pull-request | mermaid                        | `./rhino md mermaid validate`                                      |
 | pull-request | markdownlint                   | Markdown line length (markdownlint-cli2)                           |
-| pull-request | format-check                   | `prettier --check .`                                               |
+| pull-request | format-check                   | `oxfmt --check .`                                                  |
 | pull-request | python-format                  | `ruff format --check .` in edutech-be                              |
 | pull-request | british-spelling               | Forbidden non-British spellings                                    |
 | pull-request | hooks-health                   | Husky hooks are installed and executable                           |

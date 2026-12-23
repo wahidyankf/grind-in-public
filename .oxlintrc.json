@@ -1,0 +1,1555 @@
+{
+  // Canonical oxlint configuration for wkf projects. Every category runs at error; the rules below are the only
+  // exception catalog. A rule is off only under one of the class headings (a) to (e), each with a one-line reason.
+  // Run as: oxlint -c .oxlintrc.json --deny-warnings --type-aware <paths>
+  // Port gap: oxlint 1.97 has no naming-convention rule for type-like names (PascalCase).
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import", "promise", "node", "jsdoc"],
+  "env": { "builtin": true, "node": true, "es2024": true },
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "pedantic": "error",
+    "perf": "error",
+    "style": "error",
+    "restriction": "error",
+    "nursery": "error"
+  },
+  "rules": {
+    // Consecutive comment lines are one comment, so only its first line starts with a capital letter.
+    "capitalized-comments": ["error", "always", { "ignoreConsecutiveComments": true }],
+    // (a) it contradicts another enabled rule or oxfmt.
+    // it contradicts another enabled rule or oxfmt. With import/no-default-export on, a module that also loses its named exports could export nothing at all.
+    "import/no-named-export": "off",
+    // It asks for the default export that import/no-default-export forbids.
+    "import/prefer-default-export": "off",
+    // promise-function-async makes every promise-returning function async; this rule flags those that await nothing.
+    "require-await": "off",
+    // The same conflict as require-await, in the typed rule.
+    "typescript/require-await": "off",
+
+    // (b) it bans a language feature the code legitimately uses.
+    // it bans a language feature the code legitimately uses. ESM entrypoints use top-level await, which Node 24 runs.
+    "node/no-top-level-await": "off",
+    // async/await is the project's asynchronous style for Node I/O.
+    "oxc/no-async-await": "off",
+    // Ternary expressions choose between two values in expressions.
+    "no-ternary": "off",
+    // ++ and -- count loop positions and offsets.
+    "no-plusplus": "off",
+    // continue skips the rest of a loop body in validation loops.
+    "no-continue": "off",
+    // undefined marks a missing optional value in typed and JSON-shaped data.
+    "no-undefined": "off",
+    // null is the value Node APIs and JSON use for absence.
+    "unicorn/no-null": "off",
+    // ?. reads an optional property that the code checks for absence.
+    "oxc/no-optional-chaining": "off",
+    // Object spread copies and merges configuration objects.
+    "oxc/no-rest-spread-properties": "off",
+    // Wrapping a callback-based Node API in new Promise is how the code awaits it.
+    "promise/avoid-new": "off",
+
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13). The autofix sorted the named members; the residual is the order of import statements, a layout choice.
+    "sort-imports": "off",
+    // Statement count per function is a size preference.
+    "max-statements": "off",
+    // Parameter count per function is a size preference.
+    "max-params": "off",
+    // File length is a size preference; the code is split where a file reads badly.
+    "max-lines": "off",
+    // Function length is a size preference.
+    "max-lines-per-function": "off",
+    // Nesting depth of call arguments is a size preference.
+    "unicorn/max-nested-calls": "off",
+    // Identifier length is a naming preference.
+    "id-length": "off",
+    // Export grouping is a layout order, not a defect.
+    "import/group-exports": "off",
+    // Export position is a layout order, not a defect.
+    "import/exports-last": "off",
+    // Description text for JSDoc tags is documentation style; the tags themselves stay required.
+    "jsdoc/require-param-description": "off",
+    // Description text for JSDoc tags is documentation style; the tags themselves stay required.
+    "jsdoc/require-returns-description": "off",
+    // Description text for JSDoc tags is documentation style; the tags themselves stay required.
+    "jsdoc/require-property-description": "off",
+    // The autofix combines declarations that sort-vars rejects and no-unsafe-argument flags, so it is not a safe fix.
+    "one-var": "off",
+    // Arrow and declaration forms are a contested style choice; oxlint has no autofix for it.
+    "func-style": "off",
+    // Where a variable takes its initializer is a contested style choice; oxlint has no autofix for it.
+    "init-declarations": "off",
+    "eslint/no-magic-numbers": ["error", { "ignore": [-1, 0, 1], "ignoreArrayIndexes": true }],
+    "typescript/explicit-function-return-type": [
+      "error",
+      { "allowExpressions": true, "allowTypedFunctionExpressions": true, "allowHigherOrderFunctions": true }
+    ],
+    "typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }],
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // a file-naming rule: the repository names its source and test files in snake_case, as its own convention The example src/migrate_tests.ts shows the pattern; a rename has no defect-prevention value and no autofix.
+    "unicorn/filename-case": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // a layout choice: the hexagonal layers import their neighbours by relative path, and the layer boundaries The architecture bans in the overrides below enforce the layer boundaries.
+    "import/no-relative-parent-imports": "off"
+  },
+  "overrides": [
+    {
+      // (e) a typed rule beyond the recommended typed set, on untyped JavaScript, where tsc checkJs owns types.
+      "files": ["**/*.{js,mjs,cjs}"],
+      "rules": {
+        // Parameters of untyped JavaScript carry no readonly type; tsc checkJs owns the parameter types.
+        "typescript/prefer-readonly-parameter-types": "off",
+        // Truthiness checks are the JavaScript idiom; tsc checkJs owns the value types.
+        "typescript/strict-boolean-expressions": "off",
+        // A function returns a value on some paths and nothing on others, as the guard and loader code does.
+        "typescript/consistent-return": "off",
+        // A callback that returns a value is passed where a void callback is expected; Node ignores the value.
+        "typescript/strict-void-return": "off",
+        // A function that returns a promise without async is valid JavaScript; tsc checkJs owns the promise type.
+        "typescript/promise-function-async": "off",
+        // A void call as an arrow body is how the Promise callbacks are written; tsc checkJs owns void checks.
+        "typescript/no-confusing-void-expression": "off"
+      }
+    },
+    {
+      // (c) it bans the platform the code runs on, scoped here to the Node tooling paths.
+      "files": ["scripts/**", ".opencode/plugins/**", ".pi/extensions/**"],
+      "rules": {
+        // These paths are Node tooling, and Node tooling imports the Node standard library.
+        "import/no-nodejs-modules": "off",
+        // The tooling reads and writes files synchronously in its startup and gate paths.
+        "node/no-sync": "off",
+        // The tooling reads the environment that its host and the gates pass in.
+        "node/no-process-env": "off"
+      }
+    },
+    {
+      // (b) it bans a language feature the code legitimately uses.
+      "files": ["commitlint.config.mjs"],
+      "rules": {
+        // commitlint reads its configuration through the default export, the shape its loader requires.
+        "import/no-default-export": "off"
+      }
+    },
+    {
+      // (c) it bans the platform the code runs on; OpenCode and Pi load these plugins by their default export.
+      "files": [".opencode/plugins/**", ".pi/extensions/**"],
+      "rules": {
+        // The host loader reads each plugin through its default export.
+        "import/no-default-export": "off"
+      }
+    },
+    {
+      "files": ["scripts/**/*.test.mjs", "apps/*/scripts/**/*.test.mjs", "apps/*/assets/js/**/*.test.mjs"],
+      "rules": {
+        // (c) it bans the platform the code runs on, scoped here to the platform paths.
+        // it bans the platform the code runs on, scoped here to Node test paths. The root validator tests and the app script tests run on the node:test runner, which test:validators starts.
+        "vitest/no-import-node-test": "off"
+      }
+    },
+    {
+      "files": ["**/*.{ts,tsx,mts,cts}"],
+      "rules": {
+        // (a) it contradicts another enabled rule or oxfmt.
+        // it contradicts another enabled rule or oxfmt. A TypeScript signature declares the parameter types, so a JSDoc type would copy them and drift from tsc.
+        "jsdoc/require-param-type": "off",
+        // The same holds for the return type, which the explicit return type of the signature declares.
+        "jsdoc/require-returns-type": "off"
+      }
+    },
+    // Ported from apps/edutech-web/biome.json: architecture and hermeticity bans, now error rules.
+    {
+      "files": [
+        "apps/edutech-web/app/**/*_tests.ts",
+        "apps/edutech-web/app/**/*_tests.tsx",
+        "apps/edutech-web/domain/**/*_tests.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "fs",
+                  "fs/**",
+                  "node:fs",
+                  "node:fs/**",
+                  "fs/promises",
+                  "fs/promises/**",
+                  "node:fs/promises",
+                  "node:fs/promises/**",
+                  "child_process",
+                  "child_process/**",
+                  "node:child_process",
+                  "node:child_process/**",
+                  "net",
+                  "net/**",
+                  "node:net",
+                  "node:net/**",
+                  "http",
+                  "http/**",
+                  "node:http",
+                  "node:http/**",
+                  "https",
+                  "https/**",
+                  "node:https",
+                  "node:https/**",
+                  "http2",
+                  "http2/**",
+                  "node:http2",
+                  "node:http2/**",
+                  "tls",
+                  "tls/**",
+                  "node:tls",
+                  "node:tls/**",
+                  "dgram",
+                  "dgram/**",
+                  "node:dgram",
+                  "node:dgram/**",
+                  "dns",
+                  "dns/**",
+                  "node:dns",
+                  "node:dns/**",
+                  "os",
+                  "os/**",
+                  "node:os",
+                  "node:os/**",
+                  "crypto",
+                  "crypto/**",
+                  "node:crypto",
+                  "node:crypto/**",
+                  "timers",
+                  "timers/**",
+                  "node:timers",
+                  "node:timers/**",
+                  "timers/promises",
+                  "timers/promises/**",
+                  "node:timers/promises",
+                  "node:timers/promises/**",
+                  "worker_threads",
+                  "worker_threads/**",
+                  "node:worker_threads",
+                  "node:worker_threads/**",
+                  "cluster",
+                  "cluster/**",
+                  "node:cluster",
+                  "node:cluster/**",
+                  "vm",
+                  "vm/**",
+                  "node:vm",
+                  "node:vm/**",
+                  "inspector",
+                  "inspector/**",
+                  "node:inspector",
+                  "node:inspector/**",
+                  "process",
+                  "process/**",
+                  "node:process",
+                  "node:process/**",
+                  "readline",
+                  "readline/**",
+                  "node:readline",
+                  "node:readline/**",
+                  "tty",
+                  "tty/**",
+                  "node:tty",
+                  "node:tty/**",
+                  "perf_hooks",
+                  "perf_hooks/**",
+                  "node:perf_hooks",
+                  "node:perf_hooks/**",
+                  "module",
+                  "module/**",
+                  "node:module",
+                  "node:module/**"
+                ],
+                "message": "Unit tests are hermetic. Take a test double or port instead of this module."
+              }
+            ]
+          }
+        ],
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "fetch",
+            "message": "Unit tests are hermetic. Take a clock, timer or network double instead of this global."
+          },
+          {
+            "name": "process",
+            "message": "Unit tests are hermetic. Take a clock, timer or network double instead of this global."
+          },
+          {
+            "name": "XMLHttpRequest",
+            "message": "Unit tests are hermetic. Take a clock, timer or network double instead of this global."
+          },
+          {
+            "name": "WebSocket",
+            "message": "Unit tests are hermetic. Take a clock, timer or network double instead of this global."
+          },
+          {
+            "name": "setTimeout",
+            "message": "Unit tests are hermetic. Take a clock, timer or network double instead of this global."
+          },
+          {
+            "name": "setInterval",
+            "message": "Unit tests are hermetic. Take a clock, timer or network double instead of this global."
+          },
+          {
+            "name": "setImmediate",
+            "message": "Unit tests are hermetic. Take a clock, timer or network double instead of this global."
+          }
+        ]
+      }
+    },
+    // Ported from apps/edutech-web/biome.json: architecture and hermeticity bans, now error rules.
+    {
+      "files": ["apps/edutech-web/domain/**/*.ts"],
+      "excludeFiles": ["apps/edutech-web/**/*_tests.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["next", "next/**", "react", "react/**", "react-dom", "react-dom/**"],
+                "message": "Domain has no framework import: next and react belong to the app layer."
+              },
+              {
+                "group": ["**/app", "**/app/**", "**/tests", "**/tests/**"],
+                "message": "Domain imports nothing from the app or the tests."
+              },
+              {
+                "group": [
+                  "node:*",
+                  "node:*/**",
+                  "fs",
+                  "fs/**",
+                  "node:fs",
+                  "node:fs/**",
+                  "fs/promises",
+                  "fs/promises/**",
+                  "node:fs/promises",
+                  "node:fs/promises/**",
+                  "child_process",
+                  "child_process/**",
+                  "node:child_process",
+                  "node:child_process/**",
+                  "net",
+                  "net/**",
+                  "node:net",
+                  "node:net/**",
+                  "http",
+                  "http/**",
+                  "node:http",
+                  "node:http/**",
+                  "https",
+                  "https/**",
+                  "node:https",
+                  "node:https/**",
+                  "http2",
+                  "http2/**",
+                  "node:http2",
+                  "node:http2/**",
+                  "tls",
+                  "tls/**",
+                  "node:tls",
+                  "node:tls/**",
+                  "dgram",
+                  "dgram/**",
+                  "node:dgram",
+                  "node:dgram/**",
+                  "dns",
+                  "dns/**",
+                  "node:dns",
+                  "node:dns/**",
+                  "os",
+                  "os/**",
+                  "node:os",
+                  "node:os/**",
+                  "crypto",
+                  "crypto/**",
+                  "node:crypto",
+                  "node:crypto/**",
+                  "timers",
+                  "timers/**",
+                  "node:timers",
+                  "node:timers/**",
+                  "timers/promises",
+                  "timers/promises/**",
+                  "node:timers/promises",
+                  "node:timers/promises/**",
+                  "worker_threads",
+                  "worker_threads/**",
+                  "node:worker_threads",
+                  "node:worker_threads/**",
+                  "cluster",
+                  "cluster/**",
+                  "node:cluster",
+                  "node:cluster/**",
+                  "vm",
+                  "vm/**",
+                  "node:vm",
+                  "node:vm/**",
+                  "inspector",
+                  "inspector/**",
+                  "node:inspector",
+                  "node:inspector/**",
+                  "process",
+                  "process/**",
+                  "node:process",
+                  "node:process/**",
+                  "readline",
+                  "readline/**",
+                  "node:readline",
+                  "node:readline/**",
+                  "tty",
+                  "tty/**",
+                  "node:tty",
+                  "node:tty/**",
+                  "perf_hooks",
+                  "perf_hooks/**",
+                  "node:perf_hooks",
+                  "node:perf_hooks/**",
+                  "module",
+                  "module/**",
+                  "node:module",
+                  "node:module/**"
+                ],
+                "message": "Domain performs no I/O: take a port instead of a Node builtin."
+              }
+            ]
+          }
+        ],
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "process",
+            "message": "Domain and application code take their inputs as parameters. Read the environment in config.ts."
+          },
+          {
+            "name": "fetch",
+            "message": "Domain and application code do no network I/O. Call a port instead."
+          },
+          {
+            "name": "setTimeout",
+            "message": "Domain and application code have no timers. Take a clock or scheduler port instead."
+          },
+          {
+            "name": "setInterval",
+            "message": "Domain and application code have no timers. Take a clock or scheduler port instead."
+          },
+          {
+            "name": "setImmediate",
+            "message": "Domain and application code have no timers. Take a clock or scheduler port instead."
+          },
+          {
+            "name": "XMLHttpRequest",
+            "message": "Domain and application code do no network I/O. Call a port instead."
+          },
+          {
+            "name": "WebSocket",
+            "message": "Domain and application code do no network I/O. Call a port instead."
+          },
+          {
+            "name": "require",
+            "message": "The project is ESM. Use an import."
+          },
+          {
+            "name": "Buffer",
+            "message": "Domain and application code handle no binary data. Use a port that returns a typed value."
+          }
+        ]
+      }
+    },
+    // Ported from apps/knowledge-base-be/biome.json: architecture and hermeticity bans, now error rules.
+    {
+      "files": ["apps/knowledge-base-be/src/**/*_tests.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "node:*",
+                  "node:*/**",
+                  "fs",
+                  "fs/**",
+                  "node:fs",
+                  "node:fs/**",
+                  "fs/promises",
+                  "fs/promises/**",
+                  "node:fs/promises",
+                  "node:fs/promises/**",
+                  "child_process",
+                  "child_process/**",
+                  "node:child_process",
+                  "node:child_process/**",
+                  "net",
+                  "net/**",
+                  "node:net",
+                  "node:net/**",
+                  "http",
+                  "http/**",
+                  "node:http",
+                  "node:http/**",
+                  "https",
+                  "https/**",
+                  "node:https",
+                  "node:https/**",
+                  "http2",
+                  "http2/**",
+                  "node:http2",
+                  "node:http2/**",
+                  "tls",
+                  "tls/**",
+                  "node:tls",
+                  "node:tls/**",
+                  "dgram",
+                  "dgram/**",
+                  "node:dgram",
+                  "node:dgram/**",
+                  "dns",
+                  "dns/**",
+                  "node:dns",
+                  "node:dns/**",
+                  "os",
+                  "os/**",
+                  "node:os",
+                  "node:os/**",
+                  "crypto",
+                  "crypto/**",
+                  "node:crypto",
+                  "node:crypto/**",
+                  "timers",
+                  "timers/**",
+                  "node:timers",
+                  "node:timers/**",
+                  "timers/promises",
+                  "timers/promises/**",
+                  "node:timers/promises",
+                  "node:timers/promises/**",
+                  "worker_threads",
+                  "worker_threads/**",
+                  "node:worker_threads",
+                  "node:worker_threads/**",
+                  "cluster",
+                  "cluster/**",
+                  "node:cluster",
+                  "node:cluster/**",
+                  "vm",
+                  "vm/**",
+                  "node:vm",
+                  "node:vm/**",
+                  "inspector",
+                  "inspector/**",
+                  "node:inspector",
+                  "node:inspector/**",
+                  "process",
+                  "process/**",
+                  "node:process",
+                  "node:process/**",
+                  "readline",
+                  "readline/**",
+                  "node:readline",
+                  "node:readline/**",
+                  "tty",
+                  "tty/**",
+                  "node:tty",
+                  "node:tty/**",
+                  "perf_hooks",
+                  "perf_hooks/**",
+                  "node:perf_hooks",
+                  "node:perf_hooks/**",
+                  "module",
+                  "module/**",
+                  "node:module",
+                  "node:module/**"
+                ],
+                "message": "Unit tests are hermetic. Use a test double for this instead."
+              }
+            ]
+          }
+        ],
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "fetch",
+            "message": "Unit tests are hermetic. Take a clock, timer or network double instead of this global."
+          },
+          {
+            "name": "process",
+            "message": "Unit tests are hermetic. Take a clock, timer or network double instead of this global."
+          },
+          {
+            "name": "setTimeout",
+            "message": "Unit tests are hermetic. Take a clock, timer or network double instead of this global."
+          },
+          {
+            "name": "setInterval",
+            "message": "Unit tests are hermetic. Take a clock, timer or network double instead of this global."
+          },
+          {
+            "name": "setImmediate",
+            "message": "Unit tests are hermetic. Take a clock, timer or network double instead of this global."
+          },
+          {
+            "name": "XMLHttpRequest",
+            "message": "Unit tests are hermetic. Take a clock, timer or network double instead of this global."
+          },
+          {
+            "name": "WebSocket",
+            "message": "Unit tests are hermetic. Take a clock, timer or network double instead of this global."
+          }
+        ]
+      }
+    },
+    // Ported from apps/knowledge-base-be/biome.json: architecture and hermeticity bans, now error rules.
+    {
+      "files": ["apps/knowledge-base-be/src/domain/**/*.ts"],
+      "excludeFiles": ["apps/knowledge-base-be/src/**/*_tests.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "zod",
+                  "zod/**",
+                  "argon2",
+                  "argon2/**",
+                  "jose",
+                  "jose/**",
+                  "pg",
+                  "pg/**",
+                  "fastify",
+                  "fastify/**",
+                  "node:*",
+                  "node:*/**",
+                  "fs",
+                  "fs/**",
+                  "node:fs",
+                  "node:fs/**",
+                  "fs/promises",
+                  "fs/promises/**",
+                  "node:fs/promises",
+                  "node:fs/promises/**",
+                  "child_process",
+                  "child_process/**",
+                  "node:child_process",
+                  "node:child_process/**",
+                  "net",
+                  "net/**",
+                  "node:net",
+                  "node:net/**",
+                  "http",
+                  "http/**",
+                  "node:http",
+                  "node:http/**",
+                  "https",
+                  "https/**",
+                  "node:https",
+                  "node:https/**",
+                  "http2",
+                  "http2/**",
+                  "node:http2",
+                  "node:http2/**",
+                  "tls",
+                  "tls/**",
+                  "node:tls",
+                  "node:tls/**",
+                  "dgram",
+                  "dgram/**",
+                  "node:dgram",
+                  "node:dgram/**",
+                  "dns",
+                  "dns/**",
+                  "node:dns",
+                  "node:dns/**",
+                  "os",
+                  "os/**",
+                  "node:os",
+                  "node:os/**",
+                  "crypto",
+                  "crypto/**",
+                  "node:crypto",
+                  "node:crypto/**",
+                  "timers",
+                  "timers/**",
+                  "node:timers",
+                  "node:timers/**",
+                  "timers/promises",
+                  "timers/promises/**",
+                  "node:timers/promises",
+                  "node:timers/promises/**",
+                  "worker_threads",
+                  "worker_threads/**",
+                  "node:worker_threads",
+                  "node:worker_threads/**",
+                  "cluster",
+                  "cluster/**",
+                  "node:cluster",
+                  "node:cluster/**",
+                  "vm",
+                  "vm/**",
+                  "node:vm",
+                  "node:vm/**",
+                  "inspector",
+                  "inspector/**",
+                  "node:inspector",
+                  "node:inspector/**",
+                  "process",
+                  "process/**",
+                  "node:process",
+                  "node:process/**",
+                  "readline",
+                  "readline/**",
+                  "node:readline",
+                  "node:readline/**",
+                  "tty",
+                  "tty/**",
+                  "node:tty",
+                  "node:tty/**",
+                  "perf_hooks",
+                  "perf_hooks/**",
+                  "node:perf_hooks",
+                  "node:perf_hooks/**",
+                  "module",
+                  "module/**",
+                  "node:module",
+                  "node:module/**",
+                  "**/adapters",
+                  "**/adapters/**",
+                  "**/application",
+                  "**/application/**",
+                  "**/app",
+                  "**/app.js",
+                  "**/app.ts",
+                  "**/main",
+                  "**/main.js",
+                  "**/main.ts",
+                  "**/config",
+                  "**/config.js",
+                  "**/config.ts",
+                  "**/entry",
+                  "**/entry.js",
+                  "**/entry.ts",
+                  "**/migrate",
+                  "**/migrate.js",
+                  "**/migrate.ts"
+                ],
+                "message": "Domain has no outward import: no package, node builtin, application, adapter, or entry point. Pass what it needs as a parameter."
+              }
+            ]
+          }
+        ],
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "process",
+            "message": "Domain and application code take their inputs as parameters. Read the environment in config.ts."
+          },
+          {
+            "name": "fetch",
+            "message": "Domain and application code do no network I/O. Call a port instead."
+          },
+          {
+            "name": "setTimeout",
+            "message": "Domain and application code have no timers. Take a clock or scheduler port instead."
+          },
+          {
+            "name": "setInterval",
+            "message": "Domain and application code have no timers. Take a clock or scheduler port instead."
+          },
+          {
+            "name": "setImmediate",
+            "message": "Domain and application code have no timers. Take a clock or scheduler port instead."
+          },
+          {
+            "name": "XMLHttpRequest",
+            "message": "Domain and application code do no network I/O. Call a port instead."
+          },
+          {
+            "name": "WebSocket",
+            "message": "Domain and application code do no network I/O. Call a port instead."
+          },
+          {
+            "name": "require",
+            "message": "The project is ESM. Use an import."
+          },
+          {
+            "name": "Buffer",
+            "message": "Domain and application code handle no binary data. Use a port that returns a typed value."
+          }
+        ]
+      }
+    },
+    // Ported from apps/knowledge-base-be/biome.json: architecture and hermeticity bans, now error rules.
+    {
+      "files": ["apps/knowledge-base-be/src/application/**/*.ts"],
+      "excludeFiles": ["apps/knowledge-base-be/src/**/*_tests.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "zod",
+                  "zod/**",
+                  "argon2",
+                  "argon2/**",
+                  "jose",
+                  "jose/**",
+                  "pg",
+                  "pg/**",
+                  "fastify",
+                  "fastify/**",
+                  "node:*",
+                  "node:*/**",
+                  "fs",
+                  "fs/**",
+                  "node:fs",
+                  "node:fs/**",
+                  "fs/promises",
+                  "fs/promises/**",
+                  "node:fs/promises",
+                  "node:fs/promises/**",
+                  "child_process",
+                  "child_process/**",
+                  "node:child_process",
+                  "node:child_process/**",
+                  "net",
+                  "net/**",
+                  "node:net",
+                  "node:net/**",
+                  "http",
+                  "http/**",
+                  "node:http",
+                  "node:http/**",
+                  "https",
+                  "https/**",
+                  "node:https",
+                  "node:https/**",
+                  "http2",
+                  "http2/**",
+                  "node:http2",
+                  "node:http2/**",
+                  "tls",
+                  "tls/**",
+                  "node:tls",
+                  "node:tls/**",
+                  "dgram",
+                  "dgram/**",
+                  "node:dgram",
+                  "node:dgram/**",
+                  "dns",
+                  "dns/**",
+                  "node:dns",
+                  "node:dns/**",
+                  "os",
+                  "os/**",
+                  "node:os",
+                  "node:os/**",
+                  "crypto",
+                  "crypto/**",
+                  "node:crypto",
+                  "node:crypto/**",
+                  "timers",
+                  "timers/**",
+                  "node:timers",
+                  "node:timers/**",
+                  "timers/promises",
+                  "timers/promises/**",
+                  "node:timers/promises",
+                  "node:timers/promises/**",
+                  "worker_threads",
+                  "worker_threads/**",
+                  "node:worker_threads",
+                  "node:worker_threads/**",
+                  "cluster",
+                  "cluster/**",
+                  "node:cluster",
+                  "node:cluster/**",
+                  "vm",
+                  "vm/**",
+                  "node:vm",
+                  "node:vm/**",
+                  "inspector",
+                  "inspector/**",
+                  "node:inspector",
+                  "node:inspector/**",
+                  "process",
+                  "process/**",
+                  "node:process",
+                  "node:process/**",
+                  "readline",
+                  "readline/**",
+                  "node:readline",
+                  "node:readline/**",
+                  "tty",
+                  "tty/**",
+                  "node:tty",
+                  "node:tty/**",
+                  "perf_hooks",
+                  "perf_hooks/**",
+                  "node:perf_hooks",
+                  "node:perf_hooks/**",
+                  "module",
+                  "module/**",
+                  "node:module",
+                  "node:module/**",
+                  "**/adapters",
+                  "**/adapters/**",
+                  "**/app",
+                  "**/app.js",
+                  "**/app.ts",
+                  "**/main",
+                  "**/main.js",
+                  "**/main.ts",
+                  "**/config",
+                  "**/config.js",
+                  "**/config.ts",
+                  "**/entry",
+                  "**/entry.js",
+                  "**/entry.ts",
+                  "**/migrate",
+                  "**/migrate.js",
+                  "**/migrate.ts"
+                ],
+                "message": "Application imports the domain and its own ports only: no package, node builtin, adapter, or entry point."
+              }
+            ]
+          }
+        ],
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "process",
+            "message": "Domain and application code take their inputs as parameters. Read the environment in config.ts."
+          },
+          {
+            "name": "fetch",
+            "message": "Domain and application code do no network I/O. Call a port instead."
+          },
+          {
+            "name": "setTimeout",
+            "message": "Domain and application code have no timers. Take a clock or scheduler port instead."
+          },
+          {
+            "name": "setInterval",
+            "message": "Domain and application code have no timers. Take a clock or scheduler port instead."
+          },
+          {
+            "name": "setImmediate",
+            "message": "Domain and application code have no timers. Take a clock or scheduler port instead."
+          },
+          {
+            "name": "XMLHttpRequest",
+            "message": "Domain and application code do no network I/O. Call a port instead."
+          },
+          {
+            "name": "WebSocket",
+            "message": "Domain and application code do no network I/O. Call a port instead."
+          },
+          {
+            "name": "require",
+            "message": "The project is ESM. Use an import."
+          },
+          {
+            "name": "Buffer",
+            "message": "Domain and application code handle no binary data. Use a port that returns a typed value."
+          }
+        ]
+      }
+    },
+    // Ported from apps/knowledge-base-be/biome.json: architecture and hermeticity bans, now error rules.
+    {
+      "files": ["apps/knowledge-base-be/src/adapters/inbound/**/*.ts"],
+      "excludeFiles": ["apps/knowledge-base-be/src/**/*_tests.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/outbound",
+                  "**/outbound/**",
+                  "**/app",
+                  "**/app.js",
+                  "**/app.ts",
+                  "**/main",
+                  "**/main.js",
+                  "**/main.ts",
+                  "**/config",
+                  "**/config.js",
+                  "**/config.ts",
+                  "**/entry",
+                  "**/entry.js",
+                  "**/entry.ts",
+                  "**/migrate",
+                  "**/migrate.js",
+                  "**/migrate.ts"
+                ],
+                "message": "Inbound adapters call the application layer only; the composition root wires outbound adapters."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    // Ported from apps/knowledge-base-be/biome.json: architecture and hermeticity bans, now error rules.
+    {
+      "files": ["apps/knowledge-base-be/src/adapters/outbound/**/*.ts"],
+      "excludeFiles": ["apps/knowledge-base-be/src/**/*_tests.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/inbound",
+                  "**/inbound/**",
+                  "**/app",
+                  "**/app.js",
+                  "**/app.ts",
+                  "**/main",
+                  "**/main.js",
+                  "**/main.ts",
+                  "**/config",
+                  "**/config.js",
+                  "**/config.ts",
+                  "**/entry",
+                  "**/entry.js",
+                  "**/entry.ts",
+                  "**/migrate",
+                  "**/migrate.js",
+                  "**/migrate.ts"
+                ],
+                "message": "Outbound adapters never import inbound adapters, the app builder, or the composition root."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    // Ported from apps/knowledge-base-be/biome.json: architecture and hermeticity bans, now error rules.
+    {
+      "files": ["apps/knowledge-base-be/src/app.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/outbound",
+                  "**/outbound/**",
+                  "**/app",
+                  "**/app.js",
+                  "**/app.ts",
+                  "**/main",
+                  "**/main.js",
+                  "**/main.ts",
+                  "**/config",
+                  "**/config.js",
+                  "**/config.ts",
+                  "**/entry",
+                  "**/entry.js",
+                  "**/entry.ts",
+                  "**/migrate",
+                  "**/migrate.js",
+                  "**/migrate.ts"
+                ],
+                "message": "app.ts builds the app from the ports it is given; it never imports an outbound adapter or the composition root."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    // Ported from apps/knowledge-base-web/biome.json: architecture and hermeticity bans, now error rules.
+    {
+      "files": ["apps/knowledge-base-web/src/**/*_tests.ts", "apps/knowledge-base-web/src/**/*_tests.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "node:fs",
+                "message": "Unit tests are hermetic. Take a test double or port instead of this module."
+              },
+              {
+                "name": "fs",
+                "message": "Unit tests are hermetic. Take a test double or port instead of this module."
+              },
+              {
+                "name": "node:fs/promises",
+                "message": "Unit tests are hermetic. Take a test double or port instead of this module."
+              },
+              {
+                "name": "fs/promises",
+                "message": "Unit tests are hermetic. Take a test double or port instead of this module."
+              },
+              {
+                "name": "node:child_process",
+                "message": "Unit tests are hermetic. Take a test double or port instead of this module."
+              },
+              {
+                "name": "child_process",
+                "message": "Unit tests are hermetic. Take a test double or port instead of this module."
+              },
+              {
+                "name": "node:net",
+                "message": "Unit tests are hermetic. Take a test double or port instead of this module."
+              },
+              {
+                "name": "net",
+                "message": "Unit tests are hermetic. Take a test double or port instead of this module."
+              },
+              {
+                "name": "node:http",
+                "message": "Unit tests are hermetic. Take a test double or port instead of this module."
+              },
+              {
+                "name": "http",
+                "message": "Unit tests are hermetic. Take a test double or port instead of this module."
+              },
+              {
+                "name": "node:https",
+                "message": "Unit tests are hermetic. Take a test double or port instead of this module."
+              },
+              {
+                "name": "https",
+                "message": "Unit tests are hermetic. Take a test double or port instead of this module."
+              },
+              {
+                "name": "node:crypto",
+                "message": "Unit tests are hermetic. Take a test double or port instead of this module."
+              },
+              {
+                "name": "crypto",
+                "message": "Unit tests are hermetic. Take a test double or port instead of this module."
+              },
+              {
+                "name": "node:os",
+                "message": "Unit tests are hermetic. Take a test double or port instead of this module."
+              },
+              {
+                "name": "os",
+                "message": "Unit tests are hermetic. Take a test double or port instead of this module."
+              },
+              {
+                "name": "node:dns",
+                "message": "Unit tests are hermetic. Take a test double or port instead of this module."
+              },
+              {
+                "name": "dns",
+                "message": "Unit tests are hermetic. Take a test double or port instead of this module."
+              },
+              {
+                "name": "node:timers",
+                "message": "Unit tests are hermetic. Take a test double or port instead of this module."
+              },
+              {
+                "name": "timers",
+                "message": "Unit tests are hermetic. Take a test double or port instead of this module."
+              },
+              {
+                "name": "node:timers/promises",
+                "message": "Unit tests are hermetic. Take a test double or port instead of this module."
+              },
+              {
+                "name": "timers/promises",
+                "message": "Unit tests are hermetic. Take a test double or port instead of this module."
+              }
+            ]
+          }
+        ],
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "fetch",
+            "message": "Unit tests are hermetic. Take a clock, timer or network double instead of this global."
+          },
+          {
+            "name": "process",
+            "message": "Unit tests are hermetic. Take a clock, timer or network double instead of this global."
+          },
+          {
+            "name": "XMLHttpRequest",
+            "message": "Unit tests are hermetic. Take a clock, timer or network double instead of this global."
+          },
+          {
+            "name": "WebSocket",
+            "message": "Unit tests are hermetic. Take a clock, timer or network double instead of this global."
+          },
+          {
+            "name": "setTimeout",
+            "message": "Unit tests are hermetic. Take a clock, timer or network double instead of this global."
+          },
+          {
+            "name": "setInterval",
+            "message": "Unit tests are hermetic. Take a clock, timer or network double instead of this global."
+          }
+        ]
+      }
+    },
+    // (c) it bans the platform the code runs on: an architecture test reads the source tree to check the layers.
+    // The test reads the file system synchronously, so the hermetic file-system ban does not apply to it.
+    {
+      "files": ["apps/knowledge-base-be/src/architecture_tests.ts", "apps/edutech-web/domain/architecture_tests.ts"],
+      "rules": {
+        // (c) it bans the platform the code runs on, scoped here to the platform paths.
+        // it bans the platform the code runs on: an architecture test reads the source tree to check the layers. The architecture test allow-lists the layer imports itself, so the restricted-import ban does not apply.
+        "no-restricted-imports": "off",
+        // (c) it bans the platform the code runs on, scoped here to the platform paths.
+        // it bans a synchronous platform call: the architecture test reads the source tree at start-up. The architecture test reads each module synchronously once, before any test runs.
+        "node/no-sync": "off",
+        // (c) it bans the platform the code runs on, scoped here to the platform paths.
+        // it bans the Node standard library, which the architecture test reads the source tree with. The architecture test is Node tooling, and it reads the source tree with the Node standard library.
+        "import/no-nodejs-modules": "off"
+      }
+    },
+    // (c) it bans the platform the code runs on: the backend and the e2e runners run on Node.
+    // They import the Node standard library and read the environment that the host passes in.
+    {
+      "files": [
+        "apps/knowledge-base-be/**",
+        "apps/*-e2e/**",
+        "apps/*/tests/support/**",
+        "apps/*/**/*.config.{ts,mts,js,mjs,cjs}",
+        "apps/*/playwright.config.ts"
+      ],
+      "rules": {
+        // (c) it bans the platform the code runs on, scoped here to the platform paths.
+        // it bans the platform the code runs on: the backend and the e2e runners import the Node standard library. A Node process reads files, sockets, and the environment; these paths are Node code by design.
+        "import/no-nodejs-modules": "off",
+        // (c) it bans the platform the code runs on, scoped here to the platform paths.
+        // it bans the environment of the platform: the backend and the e2e runners read configuration from it. The configuration is read from the environment that the host or the gate passes in, by design.
+        "node/no-process-env": "off"
+      }
+    },
+    // (b) it bans a language feature the code legitimately uses.
+    // A framework entry default-exports the page, route, or configuration that the framework loads.
+    {
+      "files": [
+        "apps/edutech-web/app/**/*.{ts,tsx}",
+        "apps/knowledge-base-web/src/routes/**/*.{ts,tsx}",
+        "**/*.config.{ts,mts,js,mjs,cjs}"
+      ],
+      "rules": {
+        // (b) it bans a language feature the code legitimately uses.
+        // it bans a language feature the code legitimately uses: the framework loads a default export. Next.js pages and layouts and TanStack routes are loaded through their default export.
+        "import/no-default-export": "off"
+      }
+    },
+    // (d) a contested style choice with no defect-prevention value: test fixtures and expectations are literals by design.
+    // Naming each number in a test prevents no defect, so the magic-number rule does not apply to test code.
+    {
+      "files": [
+        "**/*_tests.{ts,tsx,mts,cts}",
+        "**/*.test.{js,mjs,cjs,ts,tsx}",
+        "**/tests/**",
+        "**/support/**",
+        "**/doubles/**"
+      ],
+      "rules": {
+        // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+        // numbers in test fixtures and expectations are literals by design; a name adds no defect check. The rule is off for test code only; production code keeps it.
+        "eslint/no-magic-numbers": "off"
+      }
+    },
+    // (b) a framework entry uses a form that the framework requires: a CSS side-effect import and a font factory.
+    {
+      "files": ["apps/edutech-web/app/layout.tsx"],
+      "rules": {
+        // (b) it bans a language feature the code legitimately uses.
+        // the root layout imports the global stylesheet for its side effect, as Next.js requires. A side-effect import has no binding to assign, so the rule cannot be satisfied here.
+        "import/no-unassigned-import": "off",
+        // (b) it bans a language feature the code legitimately uses.
+        // the Next.js font loader is a capitalized factory that Next.js calls without new. The loader is a named export of next/font, and calling it with new would break it.
+        "new-cap": "off"
+      }
+    },
+    // (b) an ambient declaration file is a script by design, so the module-detection rule does not apply to it.
+    {
+      "files": ["**/*.d.ts"],
+      "rules": {
+        // (b) it bans a language feature the code legitimately uses.
+        // a declaration file describes ambient modules; it is read as a script, not as a module. Adding an export would turn the ambient declaration into a module augmentation.
+        "import/unambiguous": "off"
+      }
+    },
+    // (b) the readiness poll waits for each attempt in turn by design, and the vitest global setup has a default export.
+    {
+      "files": ["apps/edutech-web/tests/support/next-server.ts"],
+      "rules": {
+        // (b) it bans a language feature the code legitimately uses.
+        // a readiness poll sends one request after another until the deadline; each attempt waits for the last. Running the attempts in parallel would not make the server start sooner.
+        "eslint/no-await-in-loop": "off",
+        // (b) it bans a language feature the code legitimately uses.
+        // vitest loads a global setup through its default export, the shape its loader requires.
+        "import/no-default-export": "off"
+      }
+    },
+    // (b) the framework declares the props of its root layout, and Next.js constructs them; they cannot be readonly here.
+    {
+      "files": ["apps/edutech-web/app/layout.tsx"],
+      "rules": {
+        // (b) it bans a language feature the code legitimately uses.
+        // the layout props type comes from Next.js, so its properties are mutable by the framework's declaration. The layout only reads the children, and the framework's type is the one the page router passes.
+        "prefer-readonly-parameter-types": "off"
+      }
+    },
+    // (c) the platform the code runs on includes the host console: the plugins report warnings through it.
+    {
+      "files": [".opencode/plugins/**"],
+      "rules": {
+        // (c) it bans the platform the code runs on, scoped here to the platform paths.
+        // the OpenCode host shows a plugin's console output as its warnings channel. The adapter generator reports its failure through that channel, once per failure.
+        "no-console": "off"
+      }
+    },
+    // (b) the generator runs in the background, so the plugin deliberately does not await it.
+    {
+      "files": [".opencode/plugins/generate-adapters.ts"],
+      "rules": {
+        // (b) it bans a language feature the code legitimately uses.
+        // a fire-and-forget background run is the design: void marks the promise as intentionally unawaited. Awaiting it would hold plugin setup for up to the generator's timeout.
+        "no-void": "off"
+      }
+    },
+    // (b) the promisify typing expects a callback that returns void, while execFile returns a child process handle.
+    {
+      "files": [".opencode/plugins/generate-adapters.ts"],
+      "rules": {
+        // (b) it bans a language feature the code legitimately uses.
+        // promisify takes a function whose callback form returns void; the child handle it discards is not a result. The promisified call reports only the output and the error, so the value the typing flags is never read.
+        "typescript/strict-void-return": "off"
+      }
+    },
+    // (b) the test code receives framework fixtures and DOM and Node objects whose types the framework declares mutable.
+    {
+      "files": ["**/*_tests.{ts,tsx,mts,cts}", "**/tests/**", "apps/*-e2e/**"],
+      "rules": {
+        // (b) it bans a language feature the code legitimately uses.
+        // a readonly view of a framework fixture or DOM type is not the value the framework passes, so the rule cannot be met without a wrapper that tests nothing. Production parameters keep the rule.
+        "typescript/prefer-readonly-parameter-types": "off"
+      }
+    },
+    // (b) the end-to-end journeys run their steps in order, each asserting before the next one starts.
+    {
+      "files": ["apps/*-e2e/**"],
+      "rules": {
+        // (b) it bans a language feature the code legitimately uses.
+        // a journey is a sequence: a step that awaits a page state must finish before the next step reads it. Parallel steps would assert on a page that a previous step has not yet produced.
+        "eslint/no-await-in-loop": "off"
+      }
+    },
+    // (a) the import rule contradicts no-duplicate-imports: the inline type form and the top-level form cannot both hold.
+    {
+      "files": ["**/*.{ts,tsx,mts,cts,js,mjs,cjs}"],
+      "rules": {
+        // (a) it contradicts another enabled rule or oxfmt.
+        // the top-level type import and the single combined import cannot both be written without a duplicate import. The inline type specifier satisfies the duplicate-import rule, so the form rule is the one turned off.
+        "import/consistent-type-specifier-style": "off"
+      }
+    },
+    // (b) the e2e specs and their helpers run as CommonJS under this commonjs root, so __dirname is the spec's own directory.
+    {
+      "files": ["apps/*-e2e/**"],
+      "rules": {
+        // (b) it bans a language feature the code legitimately uses.
+        // Playwright loads these TypeScript files as CommonJS, where __dirname names the directory of the file. The module-based alternative is not available to a CommonJS load, so the modern form would break the path.
+        "unicorn/prefer-module": "off"
+      }
+    },
+    // (b) React components receive framework props and DOM event objects, and React declares their types mutable.
+    // A readonly view of those objects does not exist, so the parameter rule is off for component files only.
+    {
+      "files": ["apps/knowledge-base-web/src/**/*.tsx", "apps/knowledge-base-web/tests/**/*.tsx"],
+      "rules": {
+        // (b) it bans a language feature the code legitimately uses.
+        // a component's props and event parameters are framework types; their mutability is the framework's design. Production parameters that are not framework objects keep the rule in the TypeScript modules.
+        "typescript/prefer-readonly-parameter-types": "off"
+      }
+    },
+    // (d) the HTML standard names the document encoding utf-8; the rule prefers the Node spelling utf8.
+    // The meta element's output stays as the standard writes it, so the rule's spelling would change the page.
+    {
+      "files": ["apps/knowledge-base-web/src/routes/__root.tsx"],
+      "rules": {
+        // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+        // a spelling preference for an encoding label: both spellings are the same encoding in HTML. Changing the label would change the emitted document for no defect-prevention value.
+        "unicorn/text-encoding-identifier-case": "off"
+      }
+    },
+    // (b) the router's navigation returns a promise that the event handler does not need to await.
+    {
+      "files": ["apps/knowledge-base-web/src/routes/**/*.tsx"],
+      "rules": {
+        // (b) it bans a language feature the code legitimately uses.
+        // a navigation started from a form handler is fire-and-forget by design; void marks it as intentional. Awaiting it would hold the handler, and a failed navigation is reported by the router itself.
+        "no-void": "off"
+      }
+    },
+    // (c) the web integration tests run a real backend and a Vite server in Node processes, and read their ports.
+    {
+      "files": ["apps/knowledge-base-web/tests/**"],
+      "rules": {
+        // (c) it bans the platform the code runs on, scoped here to the platform paths.
+        // the integration harness starts processes and opens sockets; those are the platform the test runs on. The unit-test hermeticity bans do not apply to this harness, which is outside the unit-test scope.
+        "import/no-nodejs-modules": "off"
+      }
+    },
+    // (b) the inbound adapter receives framework objects: the Fastify app, request, and reply. Fastify declares them mutable.
+    {
+      "files": ["apps/knowledge-base-be/src/adapters/inbound/**/*.ts"],
+      "rules": {
+        // (b) it bans a language feature the code legitimately uses.
+        // a route handler's request and reply are framework types; a readonly view of them is not what the framework passes. The inbound adapter's own parameters keep the rule, and the domain and application layers keep it too.
+        "typescript/prefer-readonly-parameter-types": "off"
+      }
+    },
+    // (b) the migrations apply in filename order, each in its own transaction, and each waits for the one before it.
+    // The database driver's pool is a driver class, so its parameter type is the driver's declaration, not ours.
+    {
+      "files": ["apps/knowledge-base-be/src/migrate.ts"],
+      "rules": {
+        // (b) it bans a language feature the code legitimately uses.
+        // a migration must finish before the next one starts, so the steps run one after another by design.
+        "eslint/no-await-in-loop": "off",
+        // (b) it bans a language feature the code legitimately uses.
+        // the pool is the database driver's class, which the driver declares mutable; a readonly view of it is not the driver's type.
+        "typescript/prefer-readonly-parameter-types": "off"
+      }
+    },
+    // (d) a size preference: the error types are small and belong together in one file, so the file-size rule does not apply.
+    // (d) the class count is a layout choice, and the errors are the one place that names each refusal.
+    {
+      "files": ["apps/knowledge-base-be/src/domain/auth_errors.ts"],
+      "rules": {
+        // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+        // a grouping preference: each refusal is a class with its own name, and they share a file by design.
+        "max-classes-per-file": "off"
+      }
+    },
+    // (b) the Fastify app is a framework object, and its factory is called without new by the documented API.
+    // (c) the composition root imports every adapter, so the dependency count is the wiring itself.
+    {
+      "files": ["apps/knowledge-base-be/src/app.ts"],
+      "rules": {
+        // (b) it bans a language feature the code legitimately uses.
+        // Fastify exports a factory function with a capitalized name; the framework's API calls it without new.
+        "new-cap": "off",
+        // (b) it bans a language feature the code legitimately uses.
+        // the Fastify instance is a framework type that the framework declares mutable.
+        "typescript/prefer-readonly-parameter-types": "off"
+      }
+    },
+    {
+      "files": ["apps/knowledge-base-be/src/main.ts"],
+      "rules": {
+        // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+        // a size preference: the composition root wires each adapter once, so it imports each of them.
+        "import/max-dependencies": "off",
+        // (b) it bans a language feature the code legitimately uses.
+        // the Fastify instance is a framework type that the framework declares mutable.
+        "typescript/prefer-readonly-parameter-types": "off"
+      }
+    },
+    // (b) the SQL store and the pool factory receive the database driver's pool, a class whose type the driver declares mutable.
+    {
+      "files": [
+        "apps/knowledge-base-be/src/adapters/outbound/sql_store.ts",
+        "apps/knowledge-base-be/src/adapters/outbound/db.ts"
+      ],
+      "rules": {
+        // (b) it bans a language feature the code legitimately uses.
+        // a readonly view of the driver's pool is not the pool the driver constructs; the adapter only queries it.
+        "typescript/prefer-readonly-parameter-types": "off"
+      }
+    },
+    // (b) the test doubles stand in for framework classes whose types the framework declares; a double can only match
+    // the class's shape with an assertion, so the assertion rule is off for the double files and the two test files that use them.
+    {
+      "files": [
+        "apps/knowledge-base-be/tests/doubles/**",
+        "apps/knowledge-base-be/src/main_tests.ts",
+        "apps/knowledge-base-be/src/adapters/outbound/db_tests.ts"
+      ],
+      "rules": {
+        // (b) it bans a language feature the code legitimately uses.
+        // a fake app or pool is a partial stand-in for the framework object; the cast is the honest type of the double.
+        "typescript/consistent-type-assertions": "off",
+        // (b) it bans a language feature the code legitimately uses.
+        // the same stand-in: the double's partial type is asserted to the framework type it replaces.
+        "typescript/no-unsafe-type-assertion": "off"
+      }
+    },
+    {
+      "files": ["apps/knowledge-base-be/src/adapters/outbound/db_tests.ts"],
+      "rules": {
+        // (b) it bans a language feature the code legitimately uses.
+        // the test checks that the adapter hands the pool's own query function through, which needs the same reference.
+        "typescript/unbound-method": "off"
+      }
+    },
+    {
+      "files": ["apps/knowledge-base-be/src/adapters/outbound/sql_store_tests.ts"],
+      "rules": {
+        // (b) it bans a language feature the code legitimately uses.
+        // the vitest asymmetric matcher is typed any by vitest; it matches the SQL text without asserting a type.
+        "typescript/no-unsafe-assignment": "off"
+      }
+    },
+    // (b) vitest's asymmetric matchers, such as expect.any, are typed any by vitest; the assertion they make is still checked.
+    {
+      "files": ["**/*_tests.{ts,tsx,mts,cts}", "apps/*/tests/**/*.ts"],
+      "rules": {
+        // (b) it bans a language feature the code legitimately uses.
+        // expect.any and its siblings are declared any by the test framework; the matched value is still checked.
+        "typescript/no-unsafe-assignment": "off"
+      }
+    },
+    {
+      "files": ["apps/knowledge-base-be/tests/doubles/**"],
+      "rules": {
+        // (b) it bans a language feature the code legitimately uses.
+        // the fake constructor is a class so that it can stand where the driver's pool class is expected.
+        "typescript/no-extraneous-class": "off"
+      }
+    },
+    {
+      "files": ["apps/knowledge-base-be/tests/integration/support.ts"],
+      "rules": {
+        // (b) it bans a language feature the code legitimately uses.
+        // the readiness check polls the server one attempt after another; each attempt waits for the last.
+        "eslint/no-await-in-loop": "off"
+      }
+    }
+  ],
+  "ignorePatterns": [
+    "node_modules/**",
+    "worktrees/**",
+    "local-tmp/**",
+    "specs/fixtures/**",
+    "**/generated/**",
+    "apps/*/public/**",
+    "apps/*/coverage/**",
+    "apps/*/test-results/**",
+    "apps/*/playwright-report/**",
+    "**/.next/**",
+    "**/.features-gen/**",
+    // Generated by TanStack Router and untracked (see apps/knowledge-base-web/README.md): it is not authored code.
+    "apps/knowledge-base-web/src/routeTree.gen.ts"
+  ]
+}

@@ -13,7 +13,7 @@ describe("navigation links", () => {
 
     fireEvent.click(screen.getByRole("link", { name: "Home" }));
 
-    expect(await screen.findByText("You are not signed in.")).toBeTruthy();
+    await expect(screen.findByText("You are not signed in.")).resolves.toBeTruthy();
   });
 
   // @scenario specs/apps/knowledge-base/web/behaviours/home.feature: The navigation links reach the home, register and log in pages
@@ -22,7 +22,7 @@ describe("navigation links", () => {
 
     fireEvent.click(screen.getByRole("link", { name: "Register" }));
 
-    expect(await screen.findByLabelText("Email")).toBeTruthy();
+    await expect(screen.findByLabelText("Email")).resolves.toBeTruthy();
     expect(screen.getByRole("heading", { name: "Register" })).toBeTruthy();
   });
 
@@ -32,7 +32,7 @@ describe("navigation links", () => {
 
     fireEvent.click(screen.getByRole("link", { name: "Log in" }));
 
-    expect(await screen.findByLabelText("Email")).toBeTruthy();
+    await expect(screen.findByLabelText("Email")).resolves.toBeTruthy();
     expect(screen.getByRole("heading", { name: "Log in" })).toBeTruthy();
   });
 });

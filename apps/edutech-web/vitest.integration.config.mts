@@ -5,8 +5,8 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     environment: "node",
-    include: ["tests/integration/*_tests.ts"],
     globalSetup: ["tests/support/next-server.ts"],
+    include: ["tests/integration/*_tests.ts"],
     testTimeout: 30_000,
   },
 });

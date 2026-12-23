@@ -11,8 +11,8 @@ validation.
 
 ## Directory Map
 
-- [format-staged.sh](format-staged.sh): formats the staged files with Prettier. The pre-commit gate runs it, and the
-  pull request replays it.
+- [format-staged.sh](format-staged.sh): formats the staged files with oxfmt. The pre-commit gate runs it, and the pull
+  request replays it.
 - [check-commit-message.sh](check-commit-message.sh): checks one commit message with commitlint. The commit-msg hook and
   the pull request run it.
 - [check-commit-range.sh](check-commit-range.sh): checks each commit in a range with commitlint, one commit at a time.

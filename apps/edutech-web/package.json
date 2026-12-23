@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "biome lint --error-on-warnings .",
+    "lint": "oxlint -c ../../.oxlintrc.json --deny-warnings --type-aware .",
     "test": "vitest run"
   },
   "dependencies": {

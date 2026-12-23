@@ -13,9 +13,9 @@ describe("log in page", () => {
   it("shows the signed-in home page after a valid login", async () => {
     stubFetchJson(200, {
       accessToken: "token",
-      tokenType: "bearer",
       expiresIn: 900,
-      user: { id: "1", email: "ada@example.com" },
+      tokenType: "bearer",
+      user: { email: "ada@example.com", id: "1" },
     });
     await renderAtPath("/login");
     fireEvent.change(screen.getByLabelText("Email"), {
@@ -26,8 +26,6 @@ describe("log in page", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Log in" }));
 
-    expect(
-      await screen.findByText("Signed in as ada@example.com"),
-    ).toBeTruthy();
+    await expect(screen.findByText("Signed in as ada@example.com")).resolves.toBeTruthy();
   });
 });

@@ -12,56 +12,44 @@ import { type Environment, buildConfig, redactDatabaseUrl } from "./config.js";
 import { runIfEntry } from "./entry.js";
 
 // The one place adapters are built and bound to the ports.
-export function createAuthPorts(
-  store: AuthStore,
-  jwtSecret: string,
-): AuthPorts {
+export function createAuthPorts(store: AuthStore, jwtSecret: string): AuthPorts {
   return {
-    store,
-    passwords: createArgon2PasswordHasher(),
-    tokens: createJoseTokenSigner(jwtSecret),
     emails: createZodEmailValidator(),
+    passwords: createArgon2PasswordHasher(),
+    store,
+    tokens: createJoseTokenSigner(jwtSecret),
   };
 }
 
-export type ServerPorts = {
-  poolConstructor: PoolConstructor;
-  listen: (app: FastifyInstance, port: number) => Promise<void>;
-  logger: boolean;
-};
+export interface ServerPorts {
+  readonly poolConstructor: PoolConstructor;
+  readonly listen: (app: FastifyInstance, port: number) => Promise<void>;
+  readonly logger: boolean;
+}
 
 // Builds the app from the environment it is given, then listens on the configured port.
-export async function start(
-  env: Environment,
-  ports: ServerPorts,
-): Promise<FastifyInstance> {
+export async function start(env: Environment, ports: ServerPorts): Promise<FastifyInstance> {
   const config = buildConfig(env);
   const pool = createPool(ports.poolConstructor, config.databaseUrl);
   const app = buildApp({
+    logger: ports.logger,
+    now: currentSeconds,
     ports: createAuthPorts(createSqlAuthStore(pool), config.jwtSecret),
     settings: { accessTokenTtlSeconds: config.accessTokenTtlSeconds },
-    now: currentSeconds,
-    logger: ports.logger,
   });
-  app.log.info(
-    { database: redactDatabaseUrl(config.databaseUrl) },
-    "database address set",
-  );
+  app.log.info({ database: redactDatabaseUrl(config.databaseUrl) }, "database address set");
   await ports.listen(app, config.port);
   return app;
 }
 
 // The one real listen call. It is the only code that binds a socket.
-export async function listenOn(
-  app: FastifyInstance,
-  port: number,
-): Promise<void> {
+export async function listenOn(app: FastifyInstance, port: number): Promise<void> {
   await app.listen({ port });
 }
 
 // Starts the server only when this file is the script Node runs, for example `node dist/main.js`.
 await runIfEntry(process.argv[1], import.meta.url, start, process.env, {
-  poolConstructor: Pool,
   listen: listenOn,
   logger: true,
+  poolConstructor: Pool,
 });

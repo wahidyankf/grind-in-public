@@ -5,10 +5,6 @@ describe("getRouter", () => {
   it("builds a router over the home, register and log in pages", () => {
     const router = getRouter();
 
-    expect(Object.keys(router.routesByPath).sort()).toEqual([
-      "/",
-      "/login",
-      "/register",
-    ]);
+    expect(Object.keys(router.routesByPath).toSorted()).toStrictEqual(["/", "/login", "/register"]);
   });
 });

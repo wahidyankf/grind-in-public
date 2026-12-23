@@ -1,11 +1,6 @@
 import { cleanup, screen, fireEvent } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  type Backend,
-  createAccount,
-  pointFetchAt,
-  startBackend,
-} from "../support/backend";
+import { createAccount, pointFetchAt, startBackend, type Backend } from "../support/backend";
 import { renderRealAppAt } from "../support/real_app";
 
 let backend: Backend;
@@ -26,7 +21,7 @@ describe("home page with the real backend", () => {
   it("tells a visitor they are not signed in", async () => {
     await renderRealAppAt("/");
 
-    expect(await screen.findByText("You are not signed in.")).toBeTruthy();
+    await expect(screen.findByText("You are not signed in.")).resolves.toBeTruthy();
   });
 
   // @scenario specs/apps/knowledge-base/web/behaviours/home.feature: The navigation links reach the home, register and log in pages
@@ -39,16 +34,12 @@ describe("home page with the real backend", () => {
 
     fireEvent.click(screen.getByRole("link", { name: link }));
 
-    expect(await screen.findByText(expected)).toBeTruthy();
+    await expect(screen.findByText(expected)).resolves.toBeTruthy();
   });
 
   // @scenario specs/apps/knowledge-base/web/behaviours/home.feature: A page reload signs the user out
   it("a page reload signs the user out", async () => {
-    await createAccount(
-      backend.origin,
-      "ada@example.com",
-      "correct horse battery",
-    );
+    await createAccount(backend.origin, "ada@example.com", "correct horse battery");
     await renderRealAppAt("/login");
     fireEvent.change(screen.getByLabelText("Email"), {
       target: { value: "ada@example.com" },
@@ -57,13 +48,11 @@ describe("home page with the real backend", () => {
       target: { value: "correct horse battery" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Log in" }));
-    expect(
-      await screen.findByText("Signed in as ada@example.com"),
-    ).toBeTruthy();
+    await expect(screen.findByText("Signed in as ada@example.com")).resolves.toBeTruthy();
 
     cleanup();
     await renderRealAppAt("/");
 
-    expect(await screen.findByText("You are not signed in.")).toBeTruthy();
+    await expect(screen.findByText("You are not signed in.")).resolves.toBeTruthy();
   });
 });

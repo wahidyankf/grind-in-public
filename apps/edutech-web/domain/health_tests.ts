@@ -3,6 +3,6 @@ import { healthStatus } from "./health";
 
 describe("healthStatus", () => {
   it("reports ok", () => {
-    expect(healthStatus()).toEqual({ status: "ok" });
+    expect(healthStatus()).toStrictEqual({ status: "ok" });
   });
 });

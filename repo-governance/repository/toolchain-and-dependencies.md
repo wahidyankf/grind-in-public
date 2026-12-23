@@ -7,25 +7,32 @@ when_to_use: >-
 
 # Toolchain and Dependencies
 
-- Volta pins Node and npm in the root `package.json` (`volta.node`, `volta.npm`). `engines.node` sets the allowed range.
-  There is no `.nvmrc`. CI reads the same pin.
-- One root `package-lock.json` serves every app. Run `npm install` from the repository root.
-- Use caret ranges (`^`) in `package.json`, as in the `super-*` reference repository. A package used by more than one
-  app uses the same range.
-- Pick a release that is more than 7 days old, has no known advisory, and is the latest LTS when an LTS exists. Check
-  with `npm view <package> time` and `npm audit`. Never run `npm audit fix --force`.
-- Keep one copy of each shared package at the root. After a change, run `npm ls <package>` and look for stale copies
+- mise pins Node.js and pnpm in `.mise.toml`. The root `package.json` sets `packageManager` to the same pnpm version,
+  and `engines.node` sets the allowed Node.js range. There is no `.nvmrc`. CI reads the same pins.
+- One root `pnpm-lock.yaml` serves every app. Run `pnpm install` from the repository root. CI runs
+  `pnpm install --frozen-lockfile` after mise provisions Node.js, and first retires the npm and npx launchers that
+  Node.js bundles, with `scripts/retire-ci-node-npm.sh`.
+- `pnpm-workspace.yaml` sets `minimumReleaseAge: 10080`, seven days in minutes, as the floor for every version the
+  lockfile installs. The repository soak in the
+  [Dependency Bump Policy](../development/workflow/dependency-bump-policy.md) still decides which version a bump may
+  choose.
+- Use caret ranges (`^`) in `package.json` for application dependencies. A package used by more than one app uses the
+  same range. Toolchain pins are exact.
+- Pick a release that passes the repository soak, has no known advisory, and is the latest LTS when an LTS exists. Check
+  with `pnpm view <package> time` and `pnpm audit`. Never run `pnpm audit --fix --force`.
+- Keep one copy of each shared package at the root. After a change, run `pnpm why <package>` and look for stale copies
   under `apps/*/node_modules`. A second React copy causes "Invalid hook call".
-- Biome is the only TypeScript linter. The root `biome.json` is shared, and each app has a nested `biome.json` with
-  `"root": false` and `"extends": "//"`. In our checks, Biome 2.5.15 ignored `domains` and `plugins` in a nested file,
-  so the `types` domain and the clock plugin live in the root file. A nested file adds rules and overrides. Python uses
-  ruff, whose D1 rules require docstrings.
+- oxlint is the only linter. The root `.oxlintrc.json` holds the strict profile, and each app lints with
+  `oxlint -c ../../.oxlintrc.json --deny-warnings --type-aware`. oxfmt is the only formatter for JavaScript, TypeScript,
+  JSON, and Markdown. There is no ESLint, Biome, or Prettier.
 - Each JS app has its own self-contained `tsconfig.json`. No app extends the root `tsconfig.base.json`.
 
 Versions held back on purpose. Check the reason before you bump them:
 
 - `@types/node` stays on 24 to match the Node 24 LTS runtime.
-- `npm audit` reports findings in root tooling: `markdownlint-cli2` and its chain, `nx`, and `undici`. The offered fixes
-  are downgrades or major upgrades, so they are not applied without a separate review.
+- `pnpm audit` reports findings in root tooling: `markdownlint-cli2` and its chain, and `undici`. The offered fixes are
+  downgrades or major upgrades, so they are not applied without a separate review.
+- `nx` findings are cleared by scoped overrides, `nx>minimatch` 11.0.10 and `nx>semver` 7.8.6, under the owner's soak
+  waiver recorded in `pnpm-workspace.yaml`.
 - `node-pg-migrate` is not used. Its `glob` dependency has an open advisory, so `knowledge-base-be` runs its own small
   migration runner (`src/migrate.ts`).

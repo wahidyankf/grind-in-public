@@ -5,16 +5,16 @@ import { createFakePool } from "../../../tests/doubles/fake_pool.js";
 describe("SQL auth store", () => {
   it("inserts the user and returns its id and email", async () => {
     const fake = createFakePool({
-      respond: () => [{ id: "user-1", email: "ada@example.com" }],
+      respond: () => [{ email: "ada@example.com", id: "user-1" }],
     });
     const store = createSqlAuthStore(fake.pool);
-    expect(
-      await store.createUser({
+    await expect(
+      store.createUser({
         email: "ada@example.com",
         passwordHash: "hash",
-      }),
-    ).toEqual({ id: "user-1", email: "ada@example.com" });
-    expect(fake.statements).toEqual([
+      })
+    ).resolves.toStrictEqual({ email: "ada@example.com", id: "user-1" });
+    expect(fake.statements).toStrictEqual([
       {
         text: expect.stringContaining("insert into users"),
         values: ["ada@example.com", "hash"],
@@ -24,28 +24,28 @@ describe("SQL auth store", () => {
 
   it("returns null when the email is already stored", async () => {
     const store = createSqlAuthStore(createFakePool().pool);
-    expect(
-      await store.createUser({
+    await expect(
+      store.createUser({
         email: "ada@example.com",
         passwordHash: "hash",
-      }),
-    ).toBeNull();
+      })
+    ).resolves.toBeNull();
   });
 
   it("finds a user by email and maps its stored hash", async () => {
     const fake = createFakePool({
-      respond: () => [
-        { id: "user-1", email: "ada@example.com", password_hash: "hash" },
-      ],
+      respond: () => [{ email: "ada@example.com", id: "user-1", password_hash: "hash" }],
     });
-    expect(
-      await createSqlAuthStore(fake.pool).findUserByEmail("ada@example.com"),
-    ).toEqual({ id: "user-1", email: "ada@example.com", passwordHash: "hash" });
-    expect(fake.statements[0]?.values).toEqual(["ada@example.com"]);
+    await expect(createSqlAuthStore(fake.pool).findUserByEmail("ada@example.com")).resolves.toStrictEqual({
+      email: "ada@example.com",
+      id: "user-1",
+      passwordHash: "hash",
+    });
+    expect(fake.statements[0]?.values).toStrictEqual(["ada@example.com"]);
   });
 
   it("returns null when no user has the email", async () => {
     const store = createSqlAuthStore(createFakePool().pool);
-    expect(await store.findUserByEmail("nobody@example.com")).toBeNull();
+    await expect(store.findUserByEmail("nobody@example.com")).resolves.toBeNull();
   });
 });

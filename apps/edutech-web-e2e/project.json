@@ -8,38 +8,35 @@
     "typecheck": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "npx tsc --noEmit",
+        "command": "pnpm exec tsc --noEmit",
         "cwd": "apps/edutech-web-e2e"
       }
     },
     "lint": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "npx biome lint --error-on-warnings .",
+        "command": "pnpm run lint",
         "cwd": "apps/edutech-web-e2e"
       }
     },
     "test:e2e": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "npx playwright test",
+        "command": "pnpm exec playwright test",
         "cwd": "apps/edutech-web-e2e"
       }
     },
     "test:e2e:watch": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "npx playwright test --ui",
+        "command": "pnpm exec playwright test --ui",
         "cwd": "apps/edutech-web-e2e"
       }
     },
     "test:quick": {
       "executor": "nx:run-commands",
       "options": {
-        "commands": [
-          "npx nx typecheck edutech-web-e2e",
-          "npx nx lint edutech-web-e2e"
-        ],
+        "commands": ["pnpm exec nx typecheck edutech-web-e2e", "pnpm exec nx lint edutech-web-e2e"],
         "cwd": ".",
         "parallel": false
       }
@@ -47,7 +44,7 @@
     "test:quick:watch": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "npx nx watch --projects=edutech-web-e2e --initialRun -- npx nx run-many -t typecheck lint -p edutech-web-e2e --output-style=stream",
+        "command": "pnpm exec nx watch --projects=edutech-web-e2e --initialRun -- pnpm exec nx run-many -t typecheck lint -p edutech-web-e2e --output-style=stream",
         "cwd": "."
       }
     }

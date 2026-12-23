@@ -9,33 +9,30 @@ afterEach(() => {
 describe("registerUser", () => {
   it("posts JSON to the register route and returns the user", async () => {
     const fetchMock = stubFetchJson(201, {
-      id: "1",
       email: "user@example.com",
+      id: "1",
     });
 
     const user = await registerUser("user@example.com", "correct horse");
 
-    expect(user).toEqual({ id: "1", email: "user@example.com" });
+    expect(user).toStrictEqual({ email: "user@example.com", id: "1" });
     expect(fetchMock).toHaveBeenCalledWith("/api/auth/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         email: "user@example.com",
         password: "correct horse",
       }),
+      headers: { "Content-Type": "application/json" },
+      method: "POST",
     });
   });
 
   it("throws an ApiError with the server message on failure", async () => {
     stubFetchJson(409, { message: "Email is already registered" });
 
-    const error = await registerUser("user@example.com", "correct horse").catch(
-      (caught: unknown) => caught,
-    );
+    const error = await registerUser("user@example.com", "correct horse").catch((error_: unknown) => error_);
 
     expect(error).toBeInstanceOf(ApiError);
-    expect((error as ApiError).status).toBe(409);
-    expect((error as ApiError).message).toBe("Email is already registered");
+    expect(error).toMatchObject({ message: "Email is already registered", status: 409 });
   });
 });
 
@@ -43,9 +40,9 @@ describe("loginUser", () => {
   it("returns the access token and user", async () => {
     stubFetchJson(200, {
       accessToken: "token",
-      tokenType: "bearer",
       expiresIn: 900,
-      user: { id: "1", email: "user@example.com" },
+      tokenType: "bearer",
+      user: { email: "user@example.com", id: "1" },
     });
 
     const session = await loginUser("user@example.com", "correct horse");
@@ -53,22 +50,31 @@ describe("loginUser", () => {
     expect(session.accessToken).toBe("token");
     expect(session.user.email).toBe("user@example.com");
   });
+
+  it("throws an ApiError when a success body does not match the login shape", async () => {
+    stubFetchJson(200, { accessToken: "token" });
+
+    const error = await loginUser("user@example.com", "correct horse").catch((error_: unknown) => error_);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ message: "Unexpected response from the server", status: 200 });
+  });
 });
+
+async function messageFor(response: Response): Promise<string> {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response));
+  const error = await loginUser("user@example.com", "wrong").catch((error_: unknown) => error_);
+  if (!(error instanceof ApiError)) {
+    throw new TypeError("expected an ApiError");
+  }
+  return error.message;
+}
 
 describe("error messages", () => {
   // Each failure body that carries no usable message falls back to the generic text.
-  async function messageFor(response: Response): Promise<string> {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response));
-    const error = await loginUser("user@example.com", "wrong").catch(
-      (caught: unknown) => caught,
-    );
-    return (error as ApiError).message;
-  }
 
   it("uses the generic text when the failure body is not JSON", async () => {
-    expect(
-      await messageFor(new Response("upstream down", { status: 502 })),
-    ).toBe("Request failed");
+    await expect(messageFor(new Response("upstream down", { status: 502 }))).resolves.toBe("Request failed");
   });
 
   it.each([
@@ -76,17 +82,14 @@ describe("error messages", () => {
     ["a number", 5],
     ["an object without a message", { error: "nope" }],
     ["a message that is not text", { message: 42 }],
-  ])(
-    "uses the generic text when the failure body is %s",
-    async (_label, body) => {
-      expect(
-        await messageFor(
-          new Response(JSON.stringify(body), {
-            status: 400,
-            headers: { "Content-Type": "application/json" },
-          }),
-        ),
-      ).toBe("Request failed");
-    },
-  );
+  ])("uses the generic text when the failure body is %s", async (_label, body) => {
+    await expect(
+      messageFor(
+        Response.json(body, {
+          headers: { "Content-Type": "application/json" },
+          status: 400,
+        })
+      )
+    ).resolves.toBe("Request failed");
+  });
 });
