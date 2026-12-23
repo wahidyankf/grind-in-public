@@ -11,7 +11,7 @@ set -euo pipefail
 for file in "$@"; do
 	[[ -e "$file" || -L "$file" ]] || continue
 	case "$file" in
-	*.js | *.cjs | *.mjs | *.jsx | *.ts | *.cts | *.mts | *.tsx | *.json | *.jsonc | *.md)
+	*.js | *.cjs | *.mjs | *.jsx | *.ts | *.cts | *.mts | *.tsx | *.json | *.jsonc | *.css | *.scss | *.md | *.mdx | *.yaml | *.yml)
 		oxfmt --write --no-error-on-unmatched-pattern "$file"
 		;;
 	*) ;;
