@@ -20,6 +20,7 @@ overrides:
   nx>minimatch: 11.0.10
   nx>semver: 7.8.6
   "semver@^7": 7.8.6
+  "semver@^6": 6.3.2
   markdownlint-cli2>markdown-it: 15.0.3
   markdownlint-cli2>smol-toml: 1.9.1
   katex: 0.18.2
@@ -31,10 +32,6 @@ overrides:
 # swe-developer agent. Each waived release is at least seven days old and advisory-free. Soak clears = release + 60
 # days.
 # Every other changed or added version is on or before the cutoff, 2026-10-25, or is forced by a waived release.
-#
-# Open, not waived: semver 6.3.1 (GHSA-rfgr-cjwv-66j6, moderate, fixed in 6.3.2) is still reported by
-# `pnpm audit --audit-level=low`. Its fix, 6.3.2, was released 2026-11-02 and is inside the soak. The owner approved
-# semver 7.8.6 only, so 6.3.2 is not applied. The js-audit gate stays red until the owner decides.
 #
 # Waived releases (approval: repository owner 2026-12-24; applied by: swe-developer; cutoff: 2026-10-25)
 #   vite 8.3.7 (override vite): clears GHSA-p4f5-76q4-ffq7 (critical),
@@ -61,6 +58,10 @@ overrides:
 #   semver 7.8.6 (overrides nx>semver and semver@^7): clears GHSA-rfgr-cjwv-66j6 (moderate),
 #     https://github.com/advisories/GHSA-rfgr-cjwv-66j6. Affected >=7.0.0 <7.8.6. Previous 7.8.5, released 2026-06-19.
 #     Released 2026-11-02; soak clears 2027-01-01.
+#   semver 6.3.2 (override semver@^6): clears GHSA-rfgr-cjwv-66j6 (moderate),
+#     https://github.com/advisories/GHSA-rfgr-cjwv-66j6. Affected >=6.0.0 <6.3.2. Previous 6.3.1, released 2023-07-10.
+#     Released 2026-11-02; soak clears 2027-01-01. Justification: the fixed release on the 6.x line, with no
+#     other release forced.
 #
 # Not waived, because each is on or before the cutoff: undici 7.30.1 and 8.12.2 (released 2026-10-15), fast-uri 3.1.9
 #   (2026-10-19), katex 0.18.2 (2026-08-08; 0.18.5 and later require commander 15, which is inside the soak),
