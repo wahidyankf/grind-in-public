@@ -5,6 +5,7 @@ export function RootDocument({ children }: { readonly children: ReactNode }): Re
   return (
     <html lang="en">
       <head>
+        <meta charSet="utf-8" />
         <HeadContent />
       </head>
       <body>

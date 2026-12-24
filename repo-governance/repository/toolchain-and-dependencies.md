@@ -11,7 +11,7 @@ when_to_use: >-
   and `engines.node` sets the allowed Node.js range. There is no `.nvmrc`. CI reads the same pins.
 - One root `pnpm-lock.yaml` serves every app. Run `pnpm install` from the repository root. CI runs
   `pnpm install --frozen-lockfile` after mise provisions Node.js, and first retires the npm and npx launchers that
-  Node.js bundles, with `scripts/retire-ci-node-npm.sh`.
+  Node.js bundles, with `scripts/retire-ci-node-npm.py`.
 - `pnpm-workspace.yaml` sets `minimumReleaseAge: 10080`, seven days in minutes, as the floor for every version the
   lockfile installs. The repository soak in the
   [Dependency Bump Policy](../development/workflow/dependency-bump-policy.md) still decides which version a bump may

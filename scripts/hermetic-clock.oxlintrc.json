@@ -1,0 +1,15 @@
+{
+  "jsPlugins": ["./oxlint-wkf-rules.mjs"],
+  "categories": {
+    "correctness": "off",
+    "suspicious": "off",
+    "perf": "off",
+    "style": "off",
+    "pedantic": "off",
+    "restriction": "off",
+    "nursery": "off"
+  },
+  "rules": {
+    "wkf/no-clock-new-date": "error"
+  }
+}

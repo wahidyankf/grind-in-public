@@ -933,6 +933,7 @@ gates:
         args:
           - { literal: --test }
           - { literal: scripts/check-hermetic-clock.test.mjs }
+          - { literal: scripts/oxlint-wkf-rules.test.mjs }
       run-on:
         pull-request:
           reason: "C6: a check outside the local hooks' allowed lists runs at pull-request only."

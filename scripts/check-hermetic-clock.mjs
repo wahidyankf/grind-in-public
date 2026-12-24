@@ -1,7 +1,9 @@
 // Keeps the hermetic unit-test rule of the former Biome grit plugin: a unit test reads no real clock, so new Date()
 // with no argument is refused in the unit-test scopes. Run from the repository root; it reads tracked files only.
-import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+// The scan is oxlint's own parse through the no-clock-new-date rule, so a regex, a string, or JSX text cannot hide a call.
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 
 /** Unit-test scopes: the paths the Biome plugin covered. */
@@ -17,19 +19,11 @@ export const HERMETIC_SCOPES = [
 const MESSAGE = "Hermetic unit test: new Date() with no arguments reads the real clock. Pass a fixed time.";
 const DOUBLE_STAR = "**";
 const DOUBLE_STAR_SLASH = "**/";
-const LINE_OPEN = "//";
-const BLOCK_OPEN = "/*";
-const BLOCK_CLOSE = "*/";
-const BACKTICK = "`";
-const BACKSLASH = "\\";
-const ESCAPE_LENGTH = 2;
-const BLANK = " ";
-const NEWLINE = "\n";
-const DOLLAR_CODE_POINT = 36;
-const DOLLAR = String.fromCodePoint(DOLLAR_CODE_POINT);
-const SUBSTITUTION_OPEN = `${DOLLAR}{`;
 const REGEXP_SPECIAL = /[.+^${}()|[\]\\]/u;
-const CLOCK_READ = /\bnew\s+Date\s*\(\s*\)/gu;
+const BACKSLASH = "\\";
+const OXLINT = path.join(import.meta.dirname, "..", "node_modules", ".bin", "oxlint");
+const CONFIG = path.join(import.meta.dirname, "hermetic-clock.oxlintrc.json");
+const CLOCK_DIAGNOSTIC = /^(?<file>.+?):(?<line>\d+):\d+: .* \[Error\/wkf\(no-clock-new-date\)\]$/u;
 
 /**
  * Converts a repository glob with ** and * into an anchored regular expression.
@@ -59,162 +53,49 @@ export function globToRegExp(glob) {
 }
 
 /**
- * @param {string} text
- * @returns {string} The same text with every character except line breaks replaced by a space.
+ * Runs oxlint with only the clock rule over the paths, and maps each finding to its file and line numbers.
+ * @param {string} cwd The directory the paths are relative to.
+ * @param {string[]} paths
+ * @returns {Map<string, number[]>}
  */
-function blank(text) {
-  return text.replaceAll(/[^\n]/gu, BLANK);
-}
-
-/**
- * @typedef {{ text: string, next: number }} Scan
- */
-
-/**
- * @param {string} source
- * @param {number} start
- * @returns {Scan}
- */
-function skipLineComment(source, start) {
-  const found = source.indexOf(NEWLINE, start);
-  const end = found === -1 ? source.length : found;
-  return { next: end, text: blank(source.slice(start, end)) };
-}
-
-/**
- * @param {string} source
- * @param {number} start
- * @returns {Scan}
- */
-function skipBlockComment(source, start) {
-  const close = source.indexOf(BLOCK_CLOSE, start + BLOCK_OPEN.length);
-  const next = close === -1 ? source.length : close + BLOCK_CLOSE.length;
-  return { next, text: blank(source.slice(start, next)) };
-}
-
-/**
- * Copies a substitution's code, from its opening brace to the matching closing brace.
- * @param {string} source
- * @param {number} start The index of the dollar sign.
- * @returns {Scan}
- */
-function skipSubstitution(source, start) {
-  let out = DOLLAR;
-  let depth = 0;
-  let i = start + 1;
-  while (i < source.length) {
-    const c = source.charAt(i);
-    out += c;
-    i += 1;
-    if (c === "{") {
-      depth += 1;
-    } else if (c === "}") {
-      depth -= 1;
-      if (depth === 0) {
-        break;
-      }
-    }
+function clockReadsIn(cwd, paths) {
+  /** @type {Map<string, number[]>} */
+  const found = new Map();
+  if (paths.length === 0) {
+    return found;
   }
-  return { next: i, text: out };
-}
-
-/**
- * @param {string} source
- * @param {number} start
- * @returns {Scan}
- */
-function skipTemplate(source, start) {
-  let out = BACKTICK;
-  let i = start + 1;
-  while (i < source.length && source.charAt(i) !== BACKTICK) {
-    if (source.charAt(i) === BACKSLASH) {
-      out += blank(source.slice(i, i + ESCAPE_LENGTH));
-      i += ESCAPE_LENGTH;
-    } else if (source.startsWith(SUBSTITUTION_OPEN, i)) {
-      const code = skipSubstitution(source, i);
-      out += code.text;
-      i = code.next;
-    } else {
-      out += blank(source.charAt(i));
-      i += 1;
-    }
+  const run = spawnSync(OXLINT, ["-c", CONFIG, "--format", "unix", ...paths], {
+    cwd,
+    encoding: "utf8",
+    maxBuffer: 134_217_728,
+  });
+  const matches = run.stdout
+    .split("\n")
+    .map((line) => CLOCK_DIAGNOSTIC.exec(line)?.groups)
+    .filter((groups) => groups !== undefined);
+  if (run.error !== undefined || (run.status !== 0 && matches.length === 0)) {
+    throw new Error(`oxlint could not run the clock rule (status ${run.status}): ${run.stderr || run.error?.message}`);
   }
-  if (i < source.length) {
-    out += BACKTICK;
-    i += 1;
+  for (const { file = "", line = "" } of matches) {
+    found.set(file, [...(found.get(file) ?? []), Number(line)]);
   }
-  return { next: i, text: out };
-}
-
-/**
- * @param {string} source
- * @param {number} start
- * @returns {Scan}
- */
-function skipQuoted(source, start) {
-  const quote = source.charAt(start);
-  let out = quote;
-  let i = start + 1;
-  while (i < source.length && source.charAt(i) !== quote) {
-    const width = source.charAt(i) === BACKSLASH ? ESCAPE_LENGTH : 1;
-    out += blank(source.slice(i, i + width));
-    i += width;
-  }
-  if (i < source.length) {
-    out += quote;
-    i += 1;
-  }
-  return { next: i, text: out };
-}
-
-/**
- * @param {string} source
- * @param {number} i
- * @returns {Scan}
- */
-function scanOne(source, i) {
-  const two = source.slice(i, i + ESCAPE_LENGTH);
-  const c = source.charAt(i);
-  if (two === LINE_OPEN) {
-    return skipLineComment(source, i);
-  }
-  if (two === BLOCK_OPEN) {
-    return skipBlockComment(source, i);
-  }
-  if (c === '"' || c === "'") {
-    return skipQuoted(source, i);
-  }
-  if (c === BACKTICK) {
-    return skipTemplate(source, i);
-  }
-  return { next: i + 1, text: c };
-}
-
-/**
- * Blanks out comments and string contents, keeping line breaks, so that a match in code cannot come from prose or from
- * a string. Template substitutions stay code.
- * @param {string} source
- * @returns {string}
- */
-export function blankNonCode(source) {
-  let out = "";
-  let i = 0;
-  while (i < source.length) {
-    const step = scanOne(source, i);
-    out += step.text;
-    i = step.next;
-  }
-  return out;
+  return found;
 }
 
 /**
  * Finds each zero-argument Date construction in a source text.
  * @param {string} source
+ * @param {string} fileName The extension decides the grammar: a .tsx file keeps its JSX text out of the code.
  * @returns {number[]} One-based line numbers.
  */
-export function findClockReads(source) {
-  const blanked = blankNonCode(source);
-  return [...blanked.matchAll(CLOCK_READ)].map((match) => blanked.slice(0, match.index).split(NEWLINE).length);
+export function findClockReads(source, fileName = "source.ts") {
+  const dir = mkdtempSync(path.join(tmpdir(), "hermetic-clock-"));
+  try {
+    writeFileSync(path.join(dir, fileName), source);
+    return clockReadsIn(dir, [fileName]).get(fileName) ?? [];
+  } finally {
+    rmSync(dir, { force: true, recursive: true });
+  }
 }
 
 /**
@@ -223,12 +104,11 @@ export function findClockReads(source) {
  */
 export function checkFiles(files) {
   const regexps = HERMETIC_SCOPES.map((glob) => globToRegExp(glob));
+  const scoped = files.filter((file) => regexps.some((re) => re.test(file)));
+  const found = clockReadsIn(process.cwd(), scoped);
   const findings = [];
-  for (const file of files) {
-    if (!regexps.some((re) => re.test(file))) {
-      continue;
-    }
-    for (const line of findClockReads(readFileSync(file, "utf8"))) {
+  for (const file of scoped) {
+    for (const line of found.get(file) ?? []) {
       findings.push({ file, line, message: MESSAGE });
     }
   }

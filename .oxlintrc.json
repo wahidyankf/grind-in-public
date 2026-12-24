@@ -3,10 +3,13 @@
   // exception catalog. A rule is off only under one of the class headings (a) to (e), each with a one-line reason.
   // Run as: oxlint -c .oxlintrc.json --deny-warnings --type-aware <paths>
   // Port gap: oxlint 1.89.0 has no naming-convention rule for type-like names (PascalCase).
-  // Port gap: Biome grit rule no-clock-new-date has no oxlint equivalent (no-restricted-syntax is absent in 1.89.0); check-hermetic-clock.mjs enforces it.
+  // Port: Biome grit rule no-clock-new-date runs as wkf/no-clock-new-date, through scripts/check-hermetic-clock.mjs.
+  // Port: Biome noExportsInTest and noImplicitAnyLet run as wkf/no-exports-in-test and wkf/no-implicit-any-let.
+  // Port gap: oxlint does not lint CSS. Biome linted globals.css and page.module.css; no CSS lint is adopted here.
   // Port map: Biome noConsole, noDoubleEquals and noUnusedVariables are no-console, eqeqeq and no-unused-vars; the a11y, react, next, test and types domains are jsx-a11y, react, nextjs, vitest and type-aware typescript rules.
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc", "import", "promise", "node", "jsdoc", "react", "jsx-a11y"],
+  "jsPlugins": ["./scripts/oxlint-wkf-rules.mjs"],
   "env": { "builtin": true, "node": true, "es2024": true },
   "categories": {
     "correctness": "error",
@@ -98,6 +101,35 @@
     "import/no-relative-parent-imports": "off"
   },
   "overrides": [
+    // (b) it bans a language feature the code legitimately uses.
+    {
+      "files": ["scripts/oxlint-wkf-rules.mjs"],
+      "rules": {
+        // (b) it bans a language feature the code legitimately uses.
+        // oxlint loads a JS plugin through its default export, the one shape its loader accepts.
+        "import/no-default-export": "off"
+      }
+    },
+    // Plugin rules from scripts/oxlint-wkf-rules.mjs: a test file exports nothing, and a let declares its type.
+    {
+      "files": ["**/*.{ts,tsx,mts,cts}"],
+      "rules": {
+        "wkf/no-exports-in-test": "error",
+        "wkf/no-implicit-any-let": "error"
+      }
+    },
+    // A focused or skipped e2e test runs one case or none, so a committed one hides the rest of its suite. The vitest
+    // plugin does not read the Playwright test object, so a focus or skip call is refused by its property name here.
+    {
+      "files": ["apps/*-e2e/**"],
+      "rules": {
+        "eslint/no-restricted-properties": [
+          "error",
+          { "property": "only", "message": "A focused e2e test or group hides the rest of its suite." },
+          { "property": "skip", "message": "A skipped e2e test or group runs nothing; fix it or remove it." }
+        ]
+      }
+    },
     {
       "files": ["apps/edutech-web/**"],
       "plugins": ["nextjs"]

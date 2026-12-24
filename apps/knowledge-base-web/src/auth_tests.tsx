@@ -1,32 +1,11 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import type { ReactElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { AuthProvider } from "./auth";
-import { useAuth } from "./auth_context";
+import { SessionProbe } from "./auth_probe";
 
 afterEach(() => {
   cleanup();
 });
-
-export function SessionProbe(): ReactElement {
-  const { session, signIn } = useAuth();
-  return (
-    <div>
-      <p>{session ? `Signed in as ${session.user.email}` : "No session"}</p>
-      <button
-        type="button"
-        onClick={() => {
-          signIn({
-            accessToken: "token",
-            user: { email: "ada@example.com", id: "1" },
-          });
-        }}
-      >
-        Sign in
-      </button>
-    </div>
-  );
-}
 
 describe("AuthProvider", () => {
   it("starts with no session and keeps the session it is given", () => {

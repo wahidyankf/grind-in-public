@@ -25,7 +25,7 @@ export async function verifyAccessToken(token: string, secret: string, atSeconds
     algorithms: [ALGORITHM],
     currentDate: new Date(atSeconds * MS_PER_SECOND),
   });
-  if (payload.sub === undefined || payload.sub === "") {
+  if (typeof payload.sub !== "string" || payload.sub === "") {
     throw new Error("Token has no subject");
   }
   return payload.sub;

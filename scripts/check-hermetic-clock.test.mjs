@@ -1,11 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { blankNonCode, findClockReads, globToRegExp } from "./check-hermetic-clock.mjs";
+import { findClockReads, globToRegExp } from "./check-hermetic-clock.mjs";
 
 const DOLLAR = String.fromCodePoint(36);
 
 await test("a zero-argument Date construction is found on its line", () => {
   assert.deepEqual(findClockReads("const a = 1;\nconst now = new Date();\n"), [2]);
+});
+
+await test("a bare new Date reads the clock too", () => {
+  assert.deepEqual(findClockReads("const now = new Date;\n"), [1]);
 });
 
 await test("a Date with an argument, or a Date.now call, is not a clock read here", () => {
@@ -27,8 +31,20 @@ await test("a template literal's own text is not code", () => {
   assert.deepEqual(findClockReads(source), []);
 });
 
-await test("blanking keeps line breaks so that later lines keep their numbers", () => {
-  assert.equal(blankNonCode("a /* x\ny */ b\n").split("\n").length, 3);
+await test("a regular expression literal that holds a quote does not hide the code after it", () => {
+  assert.deepEqual(findClockReads("const q = /'/u;\nnew Date();\n"), [2]);
+});
+
+await test("a regular expression literal that holds the call text is not code", () => {
+  assert.deepEqual(findClockReads("const r = /new Date()/u;\n"), []);
+});
+
+await test("an apostrophe in JSX text does not hide the code after it", () => {
+  assert.deepEqual(findClockReads("const a = <p>Don't</p>;\nnew Date();\n", "page.tsx"), [2]);
+});
+
+await test("the call text in JSX text is not code", () => {
+  assert.deepEqual(findClockReads("const a = <p>new Date()</p>;\n", "page.tsx"), []);
 });
 
 await test("globs match nested test paths and not sibling directories", () => {

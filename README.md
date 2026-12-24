@@ -58,8 +58,8 @@ message, and pre-push screens the pushed commits. The pull request runs every ot
 
 Node.js and pnpm versions are pinned with [mise](https://mise.jdx.dev) in `.mise.toml`. Install mise, then run
 `pnpm install` from the repository root. oxlint lints, and oxfmt formats. Every app pins exact dependency versions, and
-a package shared by two apps has the same version in both. Each version passes the repository soak and has no known
-advisory.
+a package shared by two apps has the same version in both. Each version passes the repository soak or is covered by the
+waiver register in `pnpm-workspace.yaml`, and has no known advisory.
 
 The `edutech-*` and `knowledge-base-*` apps live here and are standalone. Their behaviour is specified in Gherkin under
 [`specs/`](specs/README.md). Their local Postgres databases run from the root Compose files `compose.edutech.yaml` and
