@@ -40,5 +40,5 @@ This convention implements Reproducibility through pinned tools and frozen insta
 ## Related
 
 - [Stack Packs](stack-packs.md)
-- [Dependency Bump Stability Policy](../../development/workflow/dependency-bump-policy.md)
+- [Dependency Bump Policy](../../development/workflow/dependency-bump-policy.md)
 - [TypeScript Standards](../../development/quality/stacks/typescript-standards.md)
