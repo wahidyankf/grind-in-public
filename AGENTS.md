@@ -37,7 +37,9 @@ Run from the repository root with `pnpm run <script>`:
 - `pnpm run check:spelling`, `pnpm run check:hooks`: British spelling and Git hook health.
 - `pnpm run validate:config`: validates `repo-config.yml`.
 - `pnpm run format` and `pnpm run format:check`: oxfmt.
-- `pnpm run lint`, `pnpm run typecheck`, `pnpm run build`: Nx tasks for each project.
+- `pnpm run lint`: the repository-wide oxlint run over the JavaScript and TypeScript apps. `edutech-be` is Python and
+  lints with ruff: `pnpm exec nx lint edutech-be`.
+- `pnpm run typecheck`, `pnpm run build`: Nx tasks for each project.
 
 Nx is only a raw task runner; do not add Nx plugins.
 
