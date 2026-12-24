@@ -12,6 +12,18 @@ const MIGRATIONS = {
 };
 const SOURCE = createMigrationSource("/migrations", createFakeFileSystem(MIGRATIONS));
 
+// Throws for any statement that holds the fragment, and otherwise answers as the given responder does.
+type Responder = NonNullable<NonNullable<Parameters<typeof createFakePool>[0]>["respond"]>;
+
+function failingOn(fragment: string, error: Error, otherwise: Responder): Responder {
+  return (text, values) => {
+    if (text.includes(fragment)) {
+      throw error;
+    }
+    return otherwise(text, values);
+  };
+}
+
 // Answers the applied-migrations query with the given names and every other statement with no rows.
 function appliedNames(names: string[]) {
   return (text: string) => (text.startsWith("select name") ? names.map((name) => ({ name })) : []);
@@ -19,6 +31,7 @@ function appliedNames(names: string[]) {
 
 describe("migrate", () => {
   it("applies pending migrations in filename order, each in a transaction", async () => {
+    expect.hasAssertions();
     const fake = createFakePool({ respond: appliedNames([]) });
     const ran = await migrate(fake.pool, SOURCE);
     expect(ran).toStrictEqual(["001_create-users.sql", "002_add-name.sql"]);
@@ -31,6 +44,7 @@ describe("migrate", () => {
   });
 
   it("skips migrations that are already recorded", async () => {
+    expect.hasAssertions();
     const fake = createFakePool({
       respond: appliedNames(["001_create-users.sql"]),
     });
@@ -39,19 +53,16 @@ describe("migrate", () => {
   });
 
   it("runs only the up part of each migration file", async () => {
+    expect.hasAssertions();
     const fake = createFakePool({ respond: appliedNames([]) });
     await migrate(fake.pool, SOURCE);
     expect(fake.statements.some((s) => s.text.includes("drop"))).toBe(false);
   });
 
   it("rolls back a failing migration and passes its error on", async () => {
+    expect.hasAssertions();
     const fake = createFakePool({
-      respond: (text) => {
-        if (text.includes("add column")) {
-          throw new Error("column already exists");
-        }
-        return appliedNames([])(text);
-      },
+      respond: failingOn("add column", new Error("column already exists"), appliedNames([])),
     });
     await expect(migrate(fake.pool, SOURCE)).rejects.toThrow("column already exists");
     expect(fake.statements.some((s) => s.text === "rollback")).toBe(true);
@@ -62,6 +73,7 @@ describe("migrate", () => {
 
 describe("createMigrationSource", () => {
   it("lists only .sql files in filename order and reads each one", async () => {
+    expect.hasAssertions();
     await expect(SOURCE.list()).resolves.toStrictEqual(["001_create-users.sql", "002_add-name.sql"]);
     await expect(SOURCE.read("001_create-users.sql")).resolves.toContain("create table users");
   });
@@ -69,6 +81,7 @@ describe("createMigrationSource", () => {
 
 describe("runMigrations", () => {
   it("reads the database address from the environment and reports what ran", async () => {
+    expect.hasAssertions();
     const fake = createFakePool({ respond: appliedNames([]) });
     const fakeConstructor = createFakePoolConstructor(fake.pool);
     const written: string[] = [];
@@ -89,6 +102,7 @@ describe("runMigrations", () => {
   });
 
   it("reports when nothing is left to apply", async () => {
+    expect.hasAssertions();
     const fake = createFakePool({
       respond: appliedNames(["001_create-users.sql", "002_add-name.sql"]),
     });

@@ -30,11 +30,12 @@ function fillRegister(email: string, password: string): void {
 describe("register page with the real backend", () => {
   // @scenario specs/apps/knowledge-base/web/behaviours/register.feature: A valid registration sends the user to the log in page
   it("sends the user to the log in page after a valid registration", async () => {
+    expect.hasAssertions();
     await renderRealAppAt("/register");
 
     fillRegister("ada@example.com", "correct horse battery");
 
-    await expect(screen.findByRole("heading", { name: "Log in" })).resolves.toBeTruthy();
+    await expect(screen.findByRole("heading", { name: "Log in" })).resolves.toBeDefined();
   });
 
   // @scenario specs/apps/knowledge-base/web/behaviours/register.feature: An invalid email or a password outside 8 to 64 characters shows a validation error and sends no request
@@ -43,6 +44,7 @@ describe("register page with the real backend", () => {
     ["ada@example.com", "abcdefg", "Password must be at least 8 characters"],
     ["ada@example.com", "a".repeat(65), "Password must be at most 64 characters"],
   ])("shows '%s' and '%s' as a validation error and sends no request", async (email, password, message) => {
+    expect.hasAssertions();
     await renderRealAppAt("/register");
 
     fillRegister(email, password);
@@ -58,6 +60,7 @@ describe("register page with the real backend", () => {
     ["ada@example.com", "correct horse battery", "Email is already registered"],
     ["grace@example.com", "password", "Password must be 8 to 64 characters and not a common password"],
   ])("shows the server message when '%s' with '%s' is refused", async (email, password, message) => {
+    expect.hasAssertions();
     await createAccount(backend.origin, "ada@example.com", "correct horse battery");
     await renderRealAppAt("/register");
 

@@ -3,8 +3,10 @@
   // exception catalog. A rule is off only under one of the class headings (a) to (e), each with a one-line reason.
   // Run as: oxlint -c .oxlintrc.json --deny-warnings --type-aware <paths>
   // Port gap: oxlint 1.89.0 has no naming-convention rule for type-like names (PascalCase).
+  // Port gap: Biome grit rule no-clock-new-date has no oxlint equivalent (no-restricted-syntax is absent in 1.89.0); check-hermetic-clock.mjs enforces it.
+  // Port map: Biome noConsole, noDoubleEquals and noUnusedVariables are no-console, eqeqeq and no-unused-vars; the a11y, react, next, test and types domains are jsx-a11y, react, nextjs, vitest and type-aware typescript rules.
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc", "import", "promise", "node", "jsdoc"],
+  "plugins": ["typescript", "unicorn", "oxc", "import", "promise", "node", "jsdoc", "react", "jsx-a11y"],
   "env": { "builtin": true, "node": true, "es2024": true },
   "categories": {
     "correctness": "error",
@@ -96,6 +98,68 @@
     "import/no-relative-parent-imports": "off"
   },
   "overrides": [
+    {
+      "files": ["apps/edutech-web/**"],
+      "plugins": ["nextjs"]
+    },
+    {
+      "files": ["apps/edutech-web/**", "apps/knowledge-base-be/**", "apps/knowledge-base-web/**"],
+      "plugins": ["vitest"],
+      "rules": {
+        // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+        // Title case is a description style. The autofix lowercases the first letter, so GET becomes gET and no fix is safe.
+        "vitest/prefer-lowercase-title": "off",
+        // (a) it contradicts another enabled rule or oxfmt.
+        // require-hook keeps each hook inside a describe block; no-hooks bans every hook, so the two cannot both pass.
+        "vitest/no-hooks": "off",
+        // Its fix turns a string describe title into an identifier, which valid-title rejects, so the two cannot both pass.
+        "vitest/prefer-describe-function-title": "off",
+        // prefer-importing-vitest-globals asks for the explicit import that this rule forbids.
+        "vitest/no-importing-vitest-globals": "off",
+        // prefer-strict-boolean-matchers asks for toBe(true) instead of toBeTruthy; this rule asks for the reverse.
+        "vitest/prefer-to-be-truthy": "off",
+        // prefer-strict-boolean-matchers asks for toBe(false); this rule asks for toBeFalsy.
+        "vitest/prefer-to-be-falsy": "off",
+        // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+        // Tests may sit at top level in the apps' files; nesting them in describe blocks is a layout choice.
+        "vitest/require-top-level-describe": "off",
+        // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+        // Vitest's own testTimeout applies to every test, so a per-test timeout argument has no defect to prevent.
+        "vitest/require-test-timeout": "off",
+        // An options relaxation, not an exemption: Vitest's expect takes an optional message as its second argument.
+        "vitest/valid-expect": ["error", { "maxArgs": 2 }]
+      }
+    },
+    {
+      "files": ["apps/edutech-web/**", "apps/knowledge-base-web/**"],
+      "rules": {
+        // (a) it contradicts another enabled rule or oxfmt.
+        // The react-jsx runtime both apps configure imports JSX without React, so this rule's import is unused under no-unused-vars.
+        "react/react-in-jsx-scope": "off",
+        // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+        // Literal text in JSX is copy the page owns; wrapping every string in braces adds no defect prevention.
+        "react/jsx-no-literals": "off",
+        // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+        // Nesting depth is a size preference; the markup stays as the page needs it.
+        "react/jsx-max-depth": "off",
+        // An options relaxation, not an exemption: .tsx is the JSX extension these apps use.
+        "react/jsx-filename-extension": ["error", { "extensions": [".jsx", ".tsx"] }]
+      }
+    },
+    {
+      "files": ["apps/edutech-web/**"],
+      "rules": {
+        // An options relaxation, not an exemption: Next's Image takes a className for its own styling.
+        "react/forbid-component-props": ["error", { "forbid": [{ "propName": "className", "allowedFor": ["Image"] }] }]
+      }
+    },
+    {
+      "files": ["apps/edutech-web/app/**"],
+      "rules": {
+        // An options relaxation, not an exemption: Next.js reads the metadata export of a route file.
+        "react/only-export-components": ["error", { "allowExportNames": ["metadata"] }]
+      }
+    },
     {
       // (e) a typed rule beyond the recommended typed set, on untyped JavaScript, where tsc checkJs owns types.
       "files": ["**/*.{js,mjs,cjs}"],
@@ -1377,7 +1441,7 @@
     },
     // (b) the router's navigation returns a promise that the event handler does not need to await.
     {
-      "files": ["apps/knowledge-base-web/src/routes/**/*.tsx"],
+      "files": ["apps/knowledge-base-web/src/routes/**/*.tsx", "apps/knowledge-base-web/src/*_page.tsx"],
       "rules": {
         // (b) it bans a language feature the code legitimately uses.
         // a navigation started from a form handler is fire-and-forget by design; void marks it as intentional. Awaiting it would hold the handler, and a failed navigation is reported by the router itself.

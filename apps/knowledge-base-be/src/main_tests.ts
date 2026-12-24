@@ -5,6 +5,7 @@ import { createFakePool, createFakePoolConstructor } from "../tests/doubles/fake
 
 describe("start", () => {
   it("builds the app from the environment it is given and listens on its port", async () => {
+    expect.hasAssertions();
     const fake = createFakePool();
     const fakeConstructor = createFakePoolConstructor(fake.pool);
     const listened: number[] = [];
@@ -26,6 +27,7 @@ describe("start", () => {
   });
 
   it("stops before it opens a pool or listens when the environment is invalid", async () => {
+    expect.hasAssertions();
     const fakeConstructor = createFakePoolConstructor(createFakePool().pool);
     const listened: number[] = [];
     await expect(
@@ -47,6 +49,7 @@ describe("start", () => {
 
 describe("listenOn", () => {
   it("passes the port to Fastify's listen", async () => {
+    expect.hasAssertions();
     const calls: unknown[] = [];
     const fakeApp = {
       listen: async (options: unknown) => {

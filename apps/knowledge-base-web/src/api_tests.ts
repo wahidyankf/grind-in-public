@@ -8,6 +8,7 @@ afterEach(() => {
 
 describe("registerUser", () => {
   it("posts JSON to the register route and returns the user", async () => {
+    expect.hasAssertions();
     const fetchMock = stubFetchJson(201, {
       email: "user@example.com",
       id: "1",
@@ -27,6 +28,7 @@ describe("registerUser", () => {
   });
 
   it("throws an ApiError with the server message on failure", async () => {
+    expect.hasAssertions();
     stubFetchJson(409, { message: "Email is already registered" });
 
     const error = await registerUser("user@example.com", "correct horse").catch((error_: unknown) => error_);
@@ -38,6 +40,7 @@ describe("registerUser", () => {
 
 describe("loginUser", () => {
   it("returns the access token and user", async () => {
+    expect.hasAssertions();
     stubFetchJson(200, {
       accessToken: "token",
       expiresIn: 900,
@@ -52,6 +55,7 @@ describe("loginUser", () => {
   });
 
   it("throws an ApiError when a success body does not match the login shape", async () => {
+    expect.hasAssertions();
     stubFetchJson(200, { accessToken: "token" });
 
     const error = await loginUser("user@example.com", "correct horse").catch((error_: unknown) => error_);
@@ -74,6 +78,7 @@ describe("error messages", () => {
   // Each failure body that carries no usable message falls back to the generic text.
 
   it("uses the generic text when the failure body is not JSON", async () => {
+    expect.hasAssertions();
     await expect(messageFor(new Response("upstream down", { status: 502 }))).resolves.toBe("Request failed");
   });
 
@@ -83,6 +88,7 @@ describe("error messages", () => {
     ["an object without a message", { error: "nope" }],
     ["a message that is not text", { message: 42 }],
   ])("uses the generic text when the failure body is %s", async (_label, body) => {
+    expect.hasAssertions();
     await expect(
       messageFor(
         Response.json(body, {

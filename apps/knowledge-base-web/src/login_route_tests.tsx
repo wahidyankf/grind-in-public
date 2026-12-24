@@ -11,6 +11,7 @@ afterEach(() => {
 describe("log in page", () => {
   // @scenario specs/apps/knowledge-base/web/behaviours/login.feature: A valid login shows the signed-in home page
   it("shows the signed-in home page after a valid login", async () => {
+    expect.hasAssertions();
     stubFetchJson(200, {
       accessToken: "token",
       expiresIn: 900,
@@ -26,6 +27,6 @@ describe("log in page", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Log in" }));
 
-    await expect(screen.findByText("Signed in as ada@example.com")).resolves.toBeTruthy();
+    await expect(screen.findByText("Signed in as ada@example.com")).resolves.toBeDefined();
   });
 });

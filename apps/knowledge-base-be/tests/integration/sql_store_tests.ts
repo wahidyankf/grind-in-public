@@ -13,6 +13,7 @@ afterAll(async () => {
 
 describe("SQL auth store", () => {
   it("stores a user and finds it by email", async () => {
+    expect.hasAssertions();
     const email = `user-${randomUUID()}@example.test`;
     const created = await store.createUser({ email, passwordHash: "hash" });
     expect(created?.email).toBe(email);
@@ -22,6 +23,7 @@ describe("SQL auth store", () => {
   });
 
   it("returns null when the email is already stored", async () => {
+    expect.hasAssertions();
     const email = `user-${randomUUID()}@example.test`;
     await store.createUser({ email, passwordHash: "hash" });
     await expect(store.createUser({ email, passwordHash: "other" })).resolves.toBeNull();

@@ -57,27 +57,29 @@ function importBreaches(file: string, source: string): string[] {
   return breaches;
 }
 
+// The text patterns that the domain must never use: process access and the CommonJS require call.
+const FORBIDDEN_READS: readonly (readonly [RegExp, string])[] = [
+  [/\bprocess\b/u, "reads process"],
+  [/\brequire\b/u, "uses require"],
+];
+
 describe("domain boundaries", () => {
   it("reads the domain, so the rules below cannot pass vacuously", () => {
+    expect.hasAssertions();
     expect(modules.length).toBeGreaterThan(0);
   });
 
   it("imports only domain modules, and no package, framework, app, or test code", () => {
+    expect.hasAssertions();
     const breaches = modules.flatMap((file) => importBreaches(file, readFileSync(path.join(DOMAIN, file), "utf8")));
     expect(breaches).toStrictEqual([]);
   });
 
   it("never reads process or calls require", () => {
+    expect.hasAssertions();
     const breaches = modules.flatMap((file) => {
       const source = readFileSync(path.join(DOMAIN, file), "utf8");
-      const found: string[] = [];
-      if (/\bprocess\b/u.test(source)) {
-        found.push(`${file} reads process`);
-      }
-      if (/\brequire\b/u.test(source)) {
-        found.push(`${file} uses require`);
-      }
-      return found;
+      return FORBIDDEN_READS.filter(([pattern]) => pattern.test(source)).map(([, reason]) => `${file} ${reason}`);
     });
     expect(breaches).toStrictEqual([]);
   });

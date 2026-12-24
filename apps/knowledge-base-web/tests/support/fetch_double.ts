@@ -1,8 +1,8 @@
-import { vi } from "vitest";
+import { type Mock, vi } from "vitest";
 
 // Stubs the global fetch with one JSON response, the double the unit tests use for the API.
-export function stubFetchJson(status: number, body: unknown): ReturnType<typeof vi.fn> {
-  const fetchDouble = vi.fn().mockResolvedValue(
+export function stubFetchJson(status: number, body: unknown): Mock<typeof fetch> {
+  const fetchDouble = vi.fn<typeof fetch>().mockResolvedValue(
     Response.json(body, {
       headers: { "Content-Type": "application/json" },
       status,

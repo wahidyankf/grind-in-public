@@ -37,6 +37,7 @@ function fill(email: string, password: string): void {
 describe("LoginForm", () => {
   // @scenario specs/apps/knowledge-base/web/behaviours/login.feature: A wrong password shows the server message
   it("shows the server message for a wrong password", async () => {
+    expect.hasAssertions();
     stubFetchJson(401, { message: "Invalid email or password" });
     renderForm();
 
@@ -51,7 +52,8 @@ describe("LoginForm", () => {
     ["not-an-email", "correct horse battery", "Enter a valid email"],
     ["user@example.com", "", "Enter your password"],
   ])("shows '%s' and '%s' as a validation error without calling the API", (email, password, message) => {
-    const fetchMock = vi.fn();
+    expect.hasAssertions();
+    const fetchMock = vi.fn<typeof globalThis.fetch>();
     vi.stubGlobal("fetch", fetchMock);
     renderForm();
 
@@ -62,6 +64,7 @@ describe("LoginForm", () => {
   });
 
   it("passes the session to onLoggedIn after a successful login", async () => {
+    expect.hasAssertions();
     stubFetchJson(200, {
       accessToken: "token",
       expiresIn: 900,

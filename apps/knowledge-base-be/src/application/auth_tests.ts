@@ -17,24 +17,28 @@ const portsFor = (store: AuthStore): AuthPorts => createTestPorts(store, config.
 
 describe("register", () => {
   it("stores the user with a normalized email", async () => {
+    expect.hasAssertions();
     const store = createFakeAuthStore(fixedId);
     const user = await register(portsFor(store), "  User@Example.COM ", "correct horse");
     expect(user).toStrictEqual({ email: "user@example.com", id: "user-1" });
   });
 
   it("rejects an email that is already registered", async () => {
+    expect.hasAssertions();
     const store = createFakeAuthStore(fixedId);
     await register(portsFor(store), "user@example.com", "correct horse");
     await expect(register(portsFor(store), "USER@example.com", "another horse")).rejects.toThrow(EmailTakenError);
   });
 
   it("rejects an invalid email", async () => {
+    expect.hasAssertions();
     await expect(register(portsFor(createFakeAuthStore(fixedId)), "not-an-email", "correct horse")).rejects.toThrow(
       InvalidEmailError
     );
   });
 
   it("rejects a weak password", async () => {
+    expect.hasAssertions();
     await expect(register(portsFor(createFakeAuthStore(fixedId)), "user@example.com", "password")).rejects.toThrow(
       WeakPasswordError
     );
@@ -43,6 +47,7 @@ describe("register", () => {
 
 describe("login", () => {
   it("returns a bearer token for the right password", async () => {
+    expect.hasAssertions();
     const store = createFakeAuthStore(fixedId);
     const registered = await register(portsFor(store), "user@example.com", "correct horse");
     const session = await login(portsFor(store), config, "user@example.com", "correct horse", NOW);
@@ -53,6 +58,7 @@ describe("login", () => {
   });
 
   it("rejects a wrong password", async () => {
+    expect.hasAssertions();
     const store = createFakeAuthStore(fixedId);
     await register(portsFor(store), "user@example.com", "correct horse");
     await expect(login(portsFor(store), config, "user@example.com", "wrong horse", NOW)).rejects.toThrow(
@@ -63,6 +69,7 @@ describe("login", () => {
   it.each(["nobody@example.com", "someone@example.com"])(
     "rejects the unknown email %s with the same error as a wrong password",
     async (email) => {
+      expect.hasAssertions();
       await expect(login(portsFor(createFakeAuthStore(fixedId)), config, email, "correct horse", NOW)).rejects.toThrow(
         InvalidCredentialsError
       );

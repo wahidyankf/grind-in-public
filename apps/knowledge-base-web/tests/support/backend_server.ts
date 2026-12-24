@@ -6,11 +6,17 @@ import { createFakeAuthStore } from "../../../knowledge-base-be/tests/doubles/fa
 import { createTestPorts, currentSeconds } from "../../../knowledge-base-be/tests/doubles/ports";
 
 // Real adapters for hashing, tokens, and email, over the in-memory store, as the backend's own tests do.
-const config = buildConfig({ NODE_ENV: "test" });
-const app = buildApp({
-  now: currentSeconds,
-  ports: createTestPorts(createFakeAuthStore(), config.jwtSecret),
-  settings: config,
-});
-const origin = await app.listen({ host: "127.0.0.1", port: 0 });
-process.stdout.write(`LISTENING ${origin}\n`);
+async function startBackend(): Promise<string> {
+  const config = buildConfig({ NODE_ENV: "test" });
+  const app = buildApp({
+    now: currentSeconds,
+    ports: createTestPorts(createFakeAuthStore(), config.jwtSecret),
+    settings: config,
+  });
+  const origin = await app.listen({ host: "127.0.0.1", port: 0 });
+  process.stdout.write(`LISTENING ${origin}\n`);
+  return origin;
+}
+
+// The entry process starts the server when it loads; the declaration keeps that start a declaration, not a bare call.
+export const listening = await startBackend();

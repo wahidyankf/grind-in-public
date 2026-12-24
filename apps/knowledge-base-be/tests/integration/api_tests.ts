@@ -55,6 +55,7 @@ async function registerAccount(email: string, password: string): Promise<{ id: s
 describe("API against Postgres", () => {
   // @scenario specs/apps/knowledge-base/be/behaviours/health.feature: Health check answers ok
   it("answers ok on the health route", async () => {
+    expect.hasAssertions();
     const response = await app.inject({ method: "GET", url: "/api/health" });
     expect(response.statusCode).toBe(200);
     expect(response.json()).toStrictEqual({ status: "ok" });
@@ -62,6 +63,7 @@ describe("API against Postgres", () => {
 
   // @scenario specs/apps/knowledge-base/be/behaviours/register.feature: Registering a new user returns 201 with the user
   it("stores the normalized email and returns 201 with the user", async () => {
+    expect.hasAssertions();
     await removeAccount(pool, ADA_EMAIL);
     const response = await post("/api/auth/register", {
       email: "  Ada@Example.COM ",
@@ -78,6 +80,7 @@ describe("API against Postgres", () => {
 
   // @scenario specs/apps/knowledge-base/be/behaviours/register.feature: Registering a taken email returns 409
   it("returns 409 when the email is already stored", async () => {
+    expect.hasAssertions();
     await removeAccount(pool, ADA_EMAIL);
     await registerAccount(ADA_EMAIL, ADA_PASSWORD);
     const response = await post("/api/auth/register", {
@@ -94,6 +97,7 @@ describe("API against Postgres", () => {
     ["65 characters", "a".repeat(65)],
     ["a common password", "PASSWORD"],
   ])("returns 422 for a weak password of %s", async (_label, password) => {
+    expect.hasAssertions();
     await removeAccount(pool, ADA_EMAIL);
     const response = await post("/api/auth/register", {
       email: ADA_EMAIL,
@@ -107,6 +111,7 @@ describe("API against Postgres", () => {
 
   // @scenario specs/apps/knowledge-base/be/behaviours/register.feature: Registering with a malformed email returns 422
   it("returns 422 for a malformed email", async () => {
+    expect.hasAssertions();
     const response = await post("/api/auth/register", {
       email: "not-an-email",
       password: ADA_PASSWORD,
@@ -117,6 +122,7 @@ describe("API against Postgres", () => {
 
   // @scenario specs/apps/knowledge-base/be/behaviours/register.feature: Registering with a body that misses fields returns 422
   it("returns 422 when the body has no password", async () => {
+    expect.hasAssertions();
     const response = await post("/api/auth/register", { email: ADA_EMAIL });
     expect(response.statusCode).toBe(422);
     expect(response.json()).toStrictEqual({ message: "Invalid request body" });
@@ -127,6 +133,7 @@ describe("API against Postgres", () => {
     ["8", "Kd7pQ2mx"],
     ["64", SIXTY_FOUR_CHARACTERS],
   ])("accepts a password of %s characters", async (_length, password) => {
+    expect.hasAssertions();
     await removeAccount(pool, ADA_EMAIL);
     const response = await post("/api/auth/register", {
       email: ADA_EMAIL,
@@ -137,6 +144,7 @@ describe("API against Postgres", () => {
 
   // @scenario specs/apps/knowledge-base/be/behaviours/login.feature: Logging in returns a bearer token, its lifetime and the user
   it("returns a bearer token that the signing secret verifies, with its lifetime and the user", async () => {
+    expect.hasAssertions();
     await removeAccount(pool, ADA_EMAIL);
     const user = await registerAccount(ADA_EMAIL, ADA_PASSWORD);
     const response = await post("/api/auth/login", {
@@ -155,6 +163,7 @@ describe("API against Postgres", () => {
     ["a wrong password", ADA_EMAIL, "wrong password here"],
     ["an unknown email", "nobody@example.com", ADA_PASSWORD],
   ])("returns the same 401 for %s", async (_label, email, password) => {
+    expect.hasAssertions();
     await removeAccount(pool, ADA_EMAIL);
     await registerAccount(ADA_EMAIL, ADA_PASSWORD);
     const response = await post("/api/auth/login", { email, password });
@@ -164,6 +173,7 @@ describe("API against Postgres", () => {
 
   // @scenario specs/apps/knowledge-base/be/behaviours/login.feature: Logging in with a body that misses fields returns 422
   it("returns 422 when the login body has no password", async () => {
+    expect.hasAssertions();
     const response = await post("/api/auth/login", { email: ADA_EMAIL });
     expect(response.statusCode).toBe(422);
     expect(response.json()).toStrictEqual({ message: "Invalid request body" });

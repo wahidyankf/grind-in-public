@@ -119,6 +119,7 @@ function ambientBreaches(m: Module): string[] {
 
 describe("layer boundaries", () => {
   it("reads every layer, so the rules below cannot pass vacuously", () => {
+    expect.hasAssertions();
     for (const layer of ["domain", "application", "inbound", "outbound"] as const) {
       expect(inLayer(layer).length, layer).toBeGreaterThan(0);
     }
@@ -126,6 +127,7 @@ describe("layer boundaries", () => {
   });
 
   it("domain and application import only their own layers, and no package", () => {
+    expect.hasAssertions();
     const breaches = [
       ...inLayer("domain").flatMap((m) => importBreaches(m, ["domain"], false)),
       ...inLayer("application").flatMap((m) => importBreaches(m, ["domain", "application"], false)),
@@ -134,21 +136,25 @@ describe("layer boundaries", () => {
   });
 
   it("domain and application never read process or call require", () => {
+    expect.hasAssertions();
     const breaches = [...inLayer("domain"), ...inLayer("application")].flatMap((m) => ambientBreaches(m));
     expect(breaches).toStrictEqual([]);
   });
 
   it("inbound adapters import no outbound adapter, the app builder, or the composition root", () => {
+    expect.hasAssertions();
     const breaches = inLayer("inbound").flatMap((m) => importBreaches(m, ["domain", "application", "inbound"], true));
     expect(breaches).toStrictEqual([]);
   });
 
   it("outbound adapters import no inbound adapter, the app builder, or the composition root", () => {
+    expect.hasAssertions();
     const breaches = inLayer("outbound").flatMap((m) => importBreaches(m, ["domain", "application", "outbound"], true));
     expect(breaches).toStrictEqual([]);
   });
 
   it("app.ts never imports an outbound adapter or the composition root", () => {
+    expect.hasAssertions();
     const breaches = inLayer("app").flatMap((m) =>
       importBreaches(m, ["domain", "application", "inbound", "app"], true)
     );

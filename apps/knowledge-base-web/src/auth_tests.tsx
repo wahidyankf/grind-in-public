@@ -1,13 +1,14 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
-import { AuthProvider, useAuth } from "./auth";
+import { AuthProvider } from "./auth";
+import { useAuth } from "./auth_context";
 
 afterEach(() => {
   cleanup();
 });
 
-function SessionProbe(): ReactElement {
+export function SessionProbe(): ReactElement {
   const { session, signIn } = useAuth();
   return (
     <div>
@@ -29,21 +30,23 @@ function SessionProbe(): ReactElement {
 
 describe("AuthProvider", () => {
   it("starts with no session and keeps the session it is given", () => {
+    expect.hasAssertions();
     render(
       <AuthProvider>
         <SessionProbe />
       </AuthProvider>
     );
-    expect(screen.getByText("No session")).toBeTruthy();
+    expect(screen.getByText("No session")).toBeDefined();
 
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
 
-    expect(screen.getByText("Signed in as ada@example.com")).toBeTruthy();
+    expect(screen.getByText("Signed in as ada@example.com")).toBeDefined();
   });
 });
 
 describe("useAuth", () => {
   it("throws when it is used outside AuthProvider", () => {
+    expect.hasAssertions();
     expect(() => render(<SessionProbe />)).toThrow("useAuth must be used inside AuthProvider");
   });
 });

@@ -41,7 +41,8 @@ describe("RegisterForm", () => {
     ["user@example.com", "abcdefg", "Password must be at least 8 characters"],
     ["user@example.com", "a".repeat(65), "Password must be at most 64 characters"],
   ])("shows '%s' and '%s' as a validation error without calling the API", (email, password, message) => {
-    const fetchMock = vi.fn();
+    expect.hasAssertions();
+    const fetchMock = vi.fn<typeof globalThis.fetch>();
     vi.stubGlobal("fetch", fetchMock);
     renderForm();
 
@@ -53,6 +54,7 @@ describe("RegisterForm", () => {
 
   // @scenario specs/apps/knowledge-base/web/behaviours/register.feature: A server rejection of the registration shows the server message
   it("shows the server message when the email is taken", async () => {
+    expect.hasAssertions();
     stubFetchJson(409, { message: "Email is already registered" });
     renderForm();
 
@@ -64,6 +66,7 @@ describe("RegisterForm", () => {
 
   // @scenario specs/apps/knowledge-base/web/behaviours/register.feature: A server rejection of the registration shows the server message
   it("shows the server message when the password is refused", async () => {
+    expect.hasAssertions();
     stubFetchJson(422, {
       message: "Password must be 8 to 64 characters and not a common password",
     });
@@ -76,6 +79,7 @@ describe("RegisterForm", () => {
   });
 
   it("calls onRegistered after a successful register", async () => {
+    expect.hasAssertions();
     stubFetchJson(201, { email: "user@example.com", id: "1" });
     const onRegistered = renderForm();
 

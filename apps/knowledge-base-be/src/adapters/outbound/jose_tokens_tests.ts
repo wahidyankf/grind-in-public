@@ -7,21 +7,27 @@ const ISSUED_AT = 1_800_000_000;
 
 describe("access tokens", () => {
   it("verifies a token signed with the same secret before it expires", async () => {
+    expect.hasAssertions();
     const token = await signAccessToken("user-1", SECRET, 900, ISSUED_AT);
     await expect(verifyAccessToken(token, SECRET, ISSUED_AT + 899)).resolves.toBe("user-1");
   });
 
   it("rejects a token signed with another secret", async () => {
+    expect.hasAssertions();
     const token = await signAccessToken("user-1", SECRET, 900, ISSUED_AT);
-    await expect(verifyAccessToken(token, "x".repeat(32), ISSUED_AT)).rejects.toThrow();
+    await expect(verifyAccessToken(token, "x".repeat(32), ISSUED_AT)).rejects.toThrow("signature verification failed");
   });
 
   it("rejects a token once its lifetime has passed", async () => {
+    expect.hasAssertions();
     const token = await signAccessToken("user-1", SECRET, 900, ISSUED_AT);
-    await expect(verifyAccessToken(token, SECRET, ISSUED_AT + 900)).rejects.toThrow();
+    await expect(verifyAccessToken(token, SECRET, ISSUED_AT + 900)).rejects.toThrow(
+      '"exp" claim timestamp check failed'
+    );
   });
 
   it("rejects a valid token that has no subject", async () => {
+    expect.hasAssertions();
     const token = await new SignJWT({})
       .setProtectedHeader({ alg: "HS256" })
       .setIssuedAt(ISSUED_AT)

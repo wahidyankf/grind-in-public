@@ -10,6 +10,7 @@ function firstMessage(result: { success: boolean; error?: { issues: { message: s
 
 describe("registerSchema", () => {
   it("accepts an email and a password of 8 to 64 characters", () => {
+    expect.hasAssertions();
     expect(
       registerSchema.safeParse({
         email: "ada@example.com",
@@ -25,6 +26,7 @@ describe("registerSchema", () => {
   });
 
   it("rejects a malformed email", () => {
+    expect.hasAssertions();
     expect(
       firstMessage(
         registerSchema.safeParse({
@@ -36,6 +38,7 @@ describe("registerSchema", () => {
   });
 
   it("rejects a password shorter than 8 characters", () => {
+    expect.hasAssertions();
     expect(
       firstMessage(
         registerSchema.safeParse({
@@ -47,6 +50,7 @@ describe("registerSchema", () => {
   });
 
   it("rejects a password longer than 64 characters", () => {
+    expect.hasAssertions();
     expect(
       firstMessage(
         registerSchema.safeParse({
@@ -60,10 +64,12 @@ describe("registerSchema", () => {
 
 describe("loginSchema", () => {
   it("rejects an empty password", () => {
+    expect.hasAssertions();
     expect(firstMessage(loginSchema.safeParse({ email: "ada@example.com", password: "" }))).toBe("Enter your password");
   });
 
   it("rejects a malformed email", () => {
+    expect.hasAssertions();
     expect(firstMessage(loginSchema.safeParse({ email: "nope", password: "x" }))).toBe("Enter a valid email");
   });
 });

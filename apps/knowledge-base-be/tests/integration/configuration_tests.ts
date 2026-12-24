@@ -65,6 +65,7 @@ async function registerLoginAndCheckToken(port: number, secret: string, lifetime
 describe("startup configuration", () => {
   // @scenario specs/apps/knowledge-base/be/behaviours/configuration.feature: Startup settings default to local values and are read from the environment
   it("listens on port 8200 and uses the local database address when no setting is given", async () => {
+    expect.hasAssertions();
     const server = startServer({});
     try {
       await waitUntilHealthy(server, 8200);
@@ -76,6 +77,7 @@ describe("startup configuration", () => {
 
   // @scenario specs/apps/knowledge-base/be/behaviours/configuration.feature: Startup settings default to local values and are read from the environment
   it("signs tokens with the development secret and a 900 second lifetime when neither is set", async () => {
+    expect.hasAssertions();
     const server = startServer({ DATABASE_URL: databaseUrl });
     try {
       await waitUntilHealthy(server, 8200);
@@ -87,6 +89,7 @@ describe("startup configuration", () => {
 
   // @scenario specs/apps/knowledge-base/be/behaviours/configuration.feature: Startup settings default to local values and are read from the environment
   it("reads the database address, port, secret and token lifetime from the environment", async () => {
+    expect.hasAssertions();
     const server = startServer({
       ACCESS_TOKEN_TTL_SECONDS: "60",
       DATABASE_URL: databaseUrl,
@@ -109,6 +112,7 @@ describe("startup configuration", () => {
     ["ACCESS_TOKEN_TTL_SECONDS", "0"],
     ["ACCESS_TOKEN_TTL_SECONDS", "1.5"],
   ])("stops at startup with an error when %s is %s", async (variable, value) => {
+    expect.hasAssertions();
     const server = startServer({
       DATABASE_URL: databaseUrl,
       [variable]: value,
@@ -122,6 +126,7 @@ describe("startup configuration", () => {
     ["JWT_SECRET is not set", {}],
     ["JWT_SECRET is 31 characters long", { JWT_SECRET: "s".repeat(31) }],
   ])("stops at startup in production when %s", async (_label, secret) => {
+    expect.hasAssertions();
     const server = startServer({
       DATABASE_URL: databaseUrl,
       NODE_ENV: "production",

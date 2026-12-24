@@ -11,6 +11,7 @@ afterEach(() => {
 describe("session", () => {
   // @scenario specs/apps/knowledge-base/web/behaviours/home.feature: A page reload signs the user out
   it("a page reload signs the user out because the session lives in memory", async () => {
+    expect.hasAssertions();
     stubFetchJson(200, {
       accessToken: "token",
       expiresIn: 900,
@@ -25,12 +26,12 @@ describe("session", () => {
       target: { value: "correct horse battery" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Log in" }));
-    await expect(screen.findByText("Signed in as ada@example.com")).resolves.toBeTruthy();
+    await expect(screen.findByText("Signed in as ada@example.com")).resolves.toBeDefined();
 
     // A reload tears the page down and starts the app again, with no stored session.
     cleanup();
     await renderAtPath("/");
 
-    await expect(screen.findByText("You are not signed in.")).resolves.toBeTruthy();
+    await expect(screen.findByText("You are not signed in.")).resolves.toBeDefined();
   });
 });

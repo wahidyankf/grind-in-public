@@ -5,6 +5,7 @@ import RootLayout from "./layout";
 
 describe("RootLayout", () => {
   it("wraps the page in an English document with the font variables", () => {
+    expect.hasAssertions();
     const markup = renderToStaticMarkup(
       <RootLayout params={Promise.resolve({})}>
         <p>page body</p>

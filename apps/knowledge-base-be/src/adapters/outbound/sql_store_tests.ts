@@ -4,6 +4,7 @@ import { createFakePool } from "../../../tests/doubles/fake_pool.js";
 
 describe("SQL auth store", () => {
   it("inserts the user and returns its id and email", async () => {
+    expect.hasAssertions();
     const fake = createFakePool({
       respond: () => [{ email: "ada@example.com", id: "user-1" }],
     });
@@ -23,6 +24,7 @@ describe("SQL auth store", () => {
   });
 
   it("returns null when the email is already stored", async () => {
+    expect.hasAssertions();
     const store = createSqlAuthStore(createFakePool().pool);
     await expect(
       store.createUser({
@@ -33,6 +35,7 @@ describe("SQL auth store", () => {
   });
 
   it("finds a user by email and maps its stored hash", async () => {
+    expect.hasAssertions();
     const fake = createFakePool({
       respond: () => [{ email: "ada@example.com", id: "user-1", password_hash: "hash" }],
     });
@@ -45,6 +48,7 @@ describe("SQL auth store", () => {
   });
 
   it("returns null when no user has the email", async () => {
+    expect.hasAssertions();
     const store = createSqlAuthStore(createFakePool().pool);
     await expect(store.findUserByEmail("nobody@example.com")).resolves.toBeNull();
   });

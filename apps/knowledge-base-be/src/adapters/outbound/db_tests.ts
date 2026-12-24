@@ -4,6 +4,7 @@ import { createFakePool, createFakePoolConstructor } from "../../../tests/double
 
 describe("createPool", () => {
   it("builds the pool from the database address it is given", () => {
+    expect.hasAssertions();
     const fake = createFakePool();
     const fakeConstructor = createFakePoolConstructor(fake.pool);
     const pool = createPool(fakeConstructor.poolConstructor, "postgresql://example/db");

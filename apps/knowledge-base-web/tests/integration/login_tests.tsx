@@ -31,15 +31,17 @@ function fillLogin(email: string, password: string): void {
 describe("log in page with the real backend", () => {
   // @scenario specs/apps/knowledge-base/web/behaviours/login.feature: A valid login shows the signed-in home page
   it("shows the signed-in home page after a valid login", async () => {
+    expect.hasAssertions();
     await renderRealAppAt("/login");
 
     fillLogin("ada@example.com", "correct horse battery");
 
-    await expect(screen.findByText("Signed in as ada@example.com")).resolves.toBeTruthy();
+    await expect(screen.findByText("Signed in as ada@example.com")).resolves.toBeDefined();
   });
 
   // @scenario specs/apps/knowledge-base/web/behaviours/login.feature: A wrong password shows the server message
   it("shows the server message for a wrong password", async () => {
+    expect.hasAssertions();
     await renderRealAppAt("/login");
 
     fillLogin("ada@example.com", "wrong password here");
@@ -54,6 +56,7 @@ describe("log in page with the real backend", () => {
     ["not-an-email", "correct horse battery", "Enter a valid email"],
     ["ada@example.com", "", "Enter your password"],
   ])("shows '%s' and '%s' as a validation error and sends no request", async (email, password, message) => {
+    expect.hasAssertions();
     await renderRealAppAt("/login");
 
     fillLogin(email, password);
