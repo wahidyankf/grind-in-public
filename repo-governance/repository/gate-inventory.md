@@ -24,7 +24,7 @@ Each row is one gate: a registry entry from `repo-config.yml`, with the surface 
 | pull-request | public-safety-tests            | Regression tests of the public-safety scanner                      |
 | pull-request | repo-config                    | `./rhino repo-config validate`                                     |
 | pull-request | js-toolchain                   | `scripts/check-js-toolchain.mjs`: pins, soak, oxlint exceptions    |
-| pull-request | js-toolchain-tests             | Regression tests of the JS toolchain check                         |
+| pull-request | js-toolchain-tests             | Regression tests of the JS toolchain check and workflow contracts  |
 | pull-request | js-typecheck                   | `tsc -p tsconfig.json`                                             |
 | pull-request | js-audit                       | `pnpm audit --audit-level=low`                                     |
 | pull-request | oxlint                         | `pnpm run lint`: oxlint, type-aware, denying warnings              |
