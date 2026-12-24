@@ -13,11 +13,11 @@ when_to_use: >-
   `pnpm install --frozen-lockfile` after mise provisions Node.js, and first retires the npm and npx launchers that
   Node.js bundles, with `scripts/retire-ci-node-npm.py`.
 - `pnpm-workspace.yaml` sets `minimumReleaseAge: 10080`, seven days in minutes, as the floor for every version the
-  lockfile installs. The repository soak in the
-  [Dependency Bump Policy](../development/workflow/dependency-bump-policy.md) still decides which version a bump may
-  choose.
-- Use caret ranges (`^`) in `package.json` for application dependencies. A package used by more than one app uses the
-  same range. Toolchain pins are exact.
+  lockfile installs. The soak in the [Dependency Bump Policy](../development/workflow/dependency-bump-policy.md) still
+  decides which version a bump may choose, except the toolchain pins, which take the seven-day floor that policy
+  records.
+- Pin each application dependency in `package.json` to one exact version, with no range operator, as the Dependency Bump
+  Policy requires. A package used by more than one app uses the same version. Toolchain pins are exact.
 - Pick a release that passes the repository soak, has no known advisory, and is the latest LTS when an LTS exists. Check
   with `pnpm view <package> time` and `pnpm audit`. Never run `pnpm audit --fix --force`.
 - Keep one copy of each shared package at the root. After a change, run `pnpm why <package>` and look for stale copies
