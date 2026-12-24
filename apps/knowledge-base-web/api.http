@@ -1,6 +1,6 @@
 @baseUrl = http://localhost:3200
 
-### Health check through the web proxy (run with `npx nx dev knowledge-base-web`)
+### Health check through the web proxy (run with `pnpm exec nx dev knowledge-base-web`)
 GET {{baseUrl}}/api/health
 
 ### Register a user through the web proxy

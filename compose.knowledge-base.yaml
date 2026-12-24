@@ -1,4 +1,4 @@
-# Local Postgres for knowledge-base-be. Start it with `npx nx db:up knowledge-base-be`.
+# Local Postgres for knowledge-base-be. Start it with `pnpm exec nx db:up knowledge-base-be`.
 # The defaults match DEFAULT_DATABASE_URL in apps/knowledge-base-be/src/config.ts.
 # Set the variables in a root .env file to change them. Do not use these values outside local development.
 name: knowledge-base

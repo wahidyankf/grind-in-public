@@ -16,6 +16,7 @@ permissions:
   contents: read
 
 env:
+  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
   NX_NO_CLOUD: "true"
   NX_DAEMON: "false"
 
@@ -27,11 +28,16 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          node-version: "24.21.0"
-          cache: npm
+          version: 2026.10.19
+      - name: Retire the bundled npm and npx launchers
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
 
+      - run: pnpm install --frozen-lockfile
+
+      # The end-to-end suites drive a real browser, installed from the workspace's own
+      # @playwright/test version, so the browser always matches the test runner.
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13.18"
@@ -45,12 +51,8 @@ jobs:
         working-directory: apps/edutech-be
         run: uv sync --locked
 
-      - run: npm ci
-
-      # The end-to-end suites drive a real browser, installed from the workspace's own
-      # @playwright/test version, so the browser always matches the test runner.
       - name: Install the Chromium browser for the end-to-end suites
-        run: npm exec -- playwright install --with-deps chromium
+        run: pnpm exec -- playwright install --with-deps chromium
 
       # Proves the pin resolves and verifies on a runner with an empty cache,
       # which is the state every adopter starts from. A failure here is a broken

@@ -1,65 +1,59 @@
 {
   "name": "grind-in-public",
   "version": "1.0.0",
-  "description": "Personal lifelong-learning workspace maintained by **Wahidyan Kresna Fridayoka**.",
-  "main": "index.js",
   "private": true,
-  "engines": {
-    "node": ">=24.15.0 <25"
+  "description": "Personal lifelong-learning workspace maintained by **Wahidyan Kresna Fridayoka**.",
+  "keywords": [],
+  "homepage": "https://github.com/wahidyankf/grind-in-public#readme",
+  "bugs": {
+    "url": "https://github.com/wahidyankf/grind-in-public/issues"
   },
-  "volta": {
-    "node": "24.21.0",
-    "npm": "11.11.0"
+  "license": "ISC",
+  "author": "",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wahidyankf/grind-in-public.git"
   },
-  "workspaces": [
-    "apps/*",
-    "libs/*"
-  ],
+  "type": "commonjs",
+  "main": "index.js",
   "scripts": {
-    "bootstrap": "npm ci && bash scripts/check-hooks.sh",
+    "bootstrap": "pnpm install && bash scripts/check-hooks.sh",
     "build": "nx run-many -t build",
     "check:hooks": "bash scripts/check-hooks.sh",
     "check:markdown-line-length": "markdownlint-cli2",
     "check:markdown-links": "./rhino md internal-link validate",
     "check:spelling": "bash scripts/check-spelling.sh",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "lint": "nx run-many -t lint",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
+    "lint": "pnpm --filter knowledge-base-web run generate && oxlint -c .oxlintrc.json --deny-warnings --type-aware .",
     "prepare": "husky && bash scripts/generate-local-adapters.sh",
-    "test": "npm run test:quick",
+    "test": "pnpm run test:quick",
     "test:behaviour:coverage": "./rhino behaviour coverage validate",
     "test:e2e": "nx run-many -t test:e2e",
     "test:integration": "nx run-many -t test:integration",
     "test:quick": "nx run-many -t test:quick",
     "test:unit": "nx run-many -t test:unit",
     "typecheck": "nx run-many -t typecheck",
-    "validate:config": "./rhino repo-config validate"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/wahidyankf/grind-in-public.git"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
-  "bugs": {
-    "url": "https://github.com/wahidyankf/grind-in-public/issues"
-  },
-  "homepage": "https://github.com/wahidyankf/grind-in-public#readme",
-  "overrides": {
-    "brace-expansion": "5.0.12",
-    "undici": "7.29.1"
+    "validate:config": "./rhino repo-config validate",
+    "check:audit": "pnpm audit --audit-level=low"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.15",
     "@commitlint/cli": "21.2.3",
     "@commitlint/config-conventional": "21.2.3",
+    "@types/js-yaml": "4.0.9",
+    "@types/node": "24.19.2",
     "husky": "9.1.7",
+    "js-yaml": "4.3.2",
     "markdownlint-cli2": "0.23.3",
     "nx": "23.3.0",
-    "prettier": "3.9.9",
+    "oxfmt": "0.74.0",
+    "oxlint": "1.89.0",
+    "oxlint-tsgolint": "7.0.2005",
     "tsx": "4.23.15",
     "typescript": "7.0.2"
-  }
+  },
+  "engines": {
+    "node": ">=24.24.0 <25"
+  },
+  "packageManager": "pnpm@12.15.0"
 }

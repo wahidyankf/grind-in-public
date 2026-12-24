@@ -1,10 +1,5 @@
 import { expect, test } from "@playwright/test";
-import {
-  PASSWORD,
-  logInThroughUi,
-  newEmail,
-  registerThroughUi,
-} from "./support/ui";
+import { PASSWORD, logInThroughUi, newEmail, registerThroughUi } from "./support/ui";
 
 // @scenario specs/apps/knowledge-base/web/behaviours/home.feature: A page reload signs the user out
 test("a page reload signs the user out", async ({ page }) => {

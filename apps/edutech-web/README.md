@@ -6,7 +6,7 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with
 First, run the development server:
 
 ```bash
-npm run dev
+pnpm run dev
 # or
 yarn dev
 # or

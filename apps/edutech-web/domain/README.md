@@ -4,11 +4,11 @@ The domain holds the service's values and rules as plain TypeScript.
 
 ## What the checks reject
 
-- Any import that is not relative, such as a package or a framework: `domain/architecture_tests.ts`. Biome also names
+- Any import that is not relative, such as a package or a framework: `domain/architecture_tests.ts`. oxlint also names
   next, react, and react-dom, with their subpaths.
 - Any relative import that leaves this folder, so no `app/` or `tests/` import: `domain/architecture_tests.ts`, and
-  Biome in `biome.json`.
-- Reads of `process` and calls of `require`: `domain/architecture_tests.ts`. Biome also rejects the globals `process`,
+  oxlint in `.oxlintrc.json`.
+- Reads of `process` and calls of `require`: `domain/architecture_tests.ts`. oxlint also rejects the globals `process`,
   `fetch`, timers, `XMLHttpRequest`, `WebSocket`, `require`, and `Buffer`.
 
 ## Files

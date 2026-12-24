@@ -5,7 +5,7 @@ React 19, and Vite. It calls the API through `/api`, which the dev and preview s
 
 ## Test levels
 
-- **Unit**: `src/*_tests.ts(x)`, run by `test:unit` with V8 coverage. Biome keeps these files hermetic: they may not
+- **Unit**: `src/*_tests.ts(x)`, run by `test:unit` with V8 coverage. oxlint keeps these files hermetic: they may not
   import file, network, process or timer modules, or use the matching globals. A `fetch` double is set with
   `vi.stubGlobal`.
 - **Integration**: `tests/integration/*_tests.tsx`, run by `test:integration`. The real router renders the real routes,
@@ -19,9 +19,10 @@ are excluded:
 
 - `src/**/*_tests.{ts,tsx}`: category non-production. Test files are not shipped code.
 - `src/**/*.d.ts`: category declarative. Type declarations have no runtime statements.
-- `src/routeTree.gen.ts`: category generated. The TanStack Router plugin writes it.
+- `src/routeTree.gen.ts`: category generated. It is untracked and ignored by Git. `pnpm run generate` writes it before
+  typecheck, lint, test and build; the TanStack Router plugin also writes it on each build.
 
 Test doubles and support code live under `tests/`, outside `src/`, so the coverage set never includes them.
 
-Lint also skips `src/routeTree.gen.ts`, because the generated file asks to be excluded from the linter. The `next` lint
-domain is off, because this app uses TanStack, not Next.js.
+Lint also skips `src/routeTree.gen.ts`, because it is generated output, not authored code. The `next` lint domain is
+off, because this app uses TanStack, not Next.js.

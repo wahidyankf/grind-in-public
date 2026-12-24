@@ -26,24 +26,24 @@ Keep changes small.
 
 ## Commands
 
-Run from the repository root with `npm run <script>`:
+Run from the repository root with `pnpm run <script>`:
 
-- `npm run test:quick`: quick tests for every project. It does not select only affected projects.
-- `npm run test:integration` and `npm run test:e2e`: integration and end-to-end tests, for the projects that declare
+- `pnpm run test:quick`: quick tests for every project. It does not select only affected projects.
+- `pnpm run test:integration` and `pnpm run test:e2e`: integration and end-to-end tests, for the projects that declare
   them.
-- `npm run test:behaviour:coverage`: checks the Gherkin bindings. See
+- `pnpm run test:behaviour:coverage`: checks the Gherkin bindings. See
   [Behaviour specs](repo-governance/repository/architecture-and-behaviour.md#behaviour-specs).
-- `npm run check:markdown-links`, `npm run check:markdown-line-length`: Markdown checks.
-- `npm run check:spelling`, `npm run check:hooks`: British spelling and Git hook health.
-- `npm run validate:config`: validates `repo-config.yml`.
-- `npm run format` and `npm run format:check`: Prettier.
-- `npm run lint`, `npm run typecheck`, `npm run build`: Nx tasks for each project.
+- `pnpm run check:markdown-links`, `pnpm run check:markdown-line-length`: Markdown checks.
+- `pnpm run check:spelling`, `pnpm run check:hooks`: British spelling and Git hook health.
+- `pnpm run validate:config`: validates `repo-config.yml`.
+- `pnpm run format` and `pnpm run format:check`: oxfmt.
+- `pnpm run lint`, `pnpm run typecheck`, `pnpm run build`: Nx tasks for each project.
 
 Nx is only a raw task runner; do not add Nx plugins.
 
 ## Conventions
 
-- Prettier is the formatter. Markdown lines stay within 120 columns.
+- oxfmt is the formatter. Markdown lines stay within 120 columns.
 - Commit messages follow Conventional Commits. The `commit-message` gate checks them with commitlint, at commit time and
   on the pull request.
 - Third-party actions are pinned to a full commit SHA, with the release tag in a trailing comment. The versions are held
@@ -99,7 +99,7 @@ Read the covering document before starting; its rules bind like the ones above.
 - One person's models go in the ignored `repo-config.local.yml`, shaped like
   [repo-config.local.example.yml](repo-config.local.example.yml): see
   [Local Configuration](repo-governance/conventions/structure/local-configuration.md).
-- Git hooks, `npm install`, and harness session starts regenerate adapters. A `git pull --rebase` that replays local
+- Git hooks, `pnpm install`, and harness session starts regenerate adapters. A `git pull --rebase` that replays local
   commits skips `post-merge`: see
   [Adapter Generation Hooks](repo-governance/development/agents/harness-adapters/004-adapter-generation-hooks.md).
 

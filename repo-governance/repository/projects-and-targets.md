@@ -7,7 +7,7 @@ when_to_use: >-
 
 # Projects and Targets
 
-Run one target with `npx nx <target> <project>`. Every app is an Nx project with its own `project.json`.
+Run one target with `pnpm exec nx <target> <project>`. Every app is an Nx project with its own `project.json`.
 
 - `edutech-be` (`apps/edutech-be`, FastAPI on Python 3.13). Run `uv sync` in `apps/edutech-be` before its targets.
   - `dev` and `start`: run uvicorn on port 8000. `dev` reloads on change.
@@ -20,7 +20,7 @@ Run one target with `npx nx <target> <project>`. Every app is an Nx project with
 - `edutech-web` (`apps/edutech-web`, Next.js):
   - `dev` and `start`: run the site on port 3000. `start` runs after `build`.
   - `build`: make a production build.
-  - `typecheck`, `lint` (Biome, which skips `public/`), and `test:unit` (Vitest).
+  - `typecheck`, `lint` (oxlint, which skips `public/`), and `test:unit` (Vitest).
   - `test:quick`: typecheck, lint, unit tests (99% coverage floor), then the behaviour coverage check.
 - `edutech-web-e2e` (`apps/edutech-web-e2e`, Playwright):
   - `test:e2e`: run the browser tests. Its Playwright config builds and starts `edutech-web` on port 3000, then waits
@@ -28,7 +28,7 @@ Run one target with `npx nx <target> <project>`. Every app is an Nx project with
   - `lint`, `typecheck`, and `test:quick`.
 - `knowledge-base-be` (`apps/knowledge-base-be`, Fastify on Node 24, TypeScript). Its REST API lives under `/api`.
   - `dev` runs `tsx watch` on port 8200. `build` compiles to `dist/`, and `start` runs `dist/main.js` after `build`.
-  - `lint` (Biome), `format` (Prettier), `typecheck` (`tsc`), and `test:unit` (Vitest, with the in-memory store).
+  - `lint` (oxlint), `format` (oxfmt), `typecheck` (`tsc`), and `test:unit` (Vitest, with the in-memory store).
   - `test:integration`: Vitest against Postgres. Run `db:up` and `db:migrate` first.
   - `db:up` and `db:down`: start and stop Postgres on port 5232, from `compose.knowledge-base.yaml`. `db:migrate`
     applies `migrations/*.sql` once each, in order. `db:reset` deletes all data, then starts and migrates again.
@@ -37,7 +37,7 @@ Run one target with `npx nx <target> <project>`. Every app is an Nx project with
 - `knowledge-base-web` (`apps/knowledge-base-web`, TanStack Start in SPA mode, so pages render in the browser only, with
   TanStack Router and TanStack Query):
   - `dev` and `start` (Vite preview) run the site on port 3200. Both forward `/api` to the backend on port 8200.
-  - `build`, `typecheck`, `lint` (Biome), `test:unit` (Vitest with jsdom), and `test:quick`.
+  - `build`, `typecheck`, `lint` (oxlint), `test:unit` (Vitest with jsdom), and `test:quick`.
 - `knowledge-base-web-e2e` (`apps/knowledge-base-web-e2e`, Playwright):
   - `test:e2e`: run the browser tests. It depends on `knowledge-base-be:db:migrate`. Its Playwright config builds and
     starts the backend and the web app, then waits for `/api/health` on each.

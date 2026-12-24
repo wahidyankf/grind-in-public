@@ -1,0 +1,73 @@
+packages:
+  - apps/*
+  - libs/*
+# Seven days in minutes, the floor for toolchain pins; see javascript-toolchain/001-package-manager-and-node.md rule 3.
+minimumReleaseAge: 10080
+# Public hoisting copies @types/chai to the root beside its store copy, and tsc then reports duplicates.
+publicHoistPattern: []
+# Native builds that run by default under npm; pnpm needs each one named.
+allowBuilds:
+  argon2: true
+  esbuild: true
+  nx: true
+# Audit remediation for `pnpm audit --audit-level=low`, with no ignores. An override is either a release at least
+# 60 days old on 2026-10-25 (the cutoff), or a release named in the owner waiver register below.
+overrides:
+  brace-expansion: 5.0.12
+  nx>undici: 7.30.1
+  "undici@^8": 8.12.2
+  "fast-uri@^3": 3.1.9
+  nx>minimatch: 11.0.10
+  nx>semver: 7.8.6
+  "semver@^7": 7.8.6
+  "semver@^6": 6.3.2
+  markdownlint-cli2>markdown-it: 15.0.3
+  markdownlint-cli2>smol-toml: 1.9.1
+  katex: 0.18.2
+  vite: 8.3.7
+  parse5: 8.1.1
+  es-toolkit: 1.53.1
+  cross-spawn: 7.1.1
+# Waiver register. Owner waivers of the 60-day soak, approved by the repository owner on 2026-12-24 and applied by the
+# swe-developer agent. Each waived release is at least seven days old and advisory-free. Soak clears = release + 60
+# days.
+# Every other changed or added version is on or before the cutoff, 2026-10-25, or is forced by a waived release.
+#
+# Waived releases (approval: repository owner 2026-12-24; applied by: swe-developer; cutoff: 2026-10-25)
+#   vite 8.3.7 (override vite): clears GHSA-p4f5-76q4-ffq7 (critical),
+#     https://github.com/advisories/GHSA-p4f5-76q4-ffq7. Affected >=8.3.0 <8.3.7. Previous 8.3.5, released 2026-10-21.
+#     Released 2026-11-09; soak clears 2027-01-08. Justification: the lowest release that clears the critical advisory.
+#     Forces rolldown 1.2.19 (released 2026-11-11, soak clears 2027-01-10) and its wasm binding chain, with no waiver
+#     of their own. All are advisory-free: @emnapi/core and @emnapi/runtime 2.0.0-beta.2 (2026-10-15),
+#     @emnapi/wasi-threads 2.2.0 (2026-10-05), @napi-rs/wasm-runtime 1.2.6 (2026-10-25), @tybys/wasm-util 0.10.5
+#     (2026-11-16).
+#   parse5 8.1.1 (override parse5): clears GHSA-wp8c-jm64-5g84 (high),
+#     https://github.com/advisories/GHSA-wp8c-jm64-5g84. Affected >=7.0.0 <8.1.1. Previous 8.0.1, released 2026-04-19.
+#     Released 2026-11-07; soak clears 2027-01-06. Forces entities 9.0.0 (released 2026-10-29, soak clears 2026-12-28),
+#     with no waiver of its own.
+#   es-toolkit 1.53.1 (override es-toolkit): clears GHSA-mc5p-3gj7-h877 (high),
+#     https://github.com/advisories/GHSA-mc5p-3gj7-h877. Affected >=1.26.0 <1.53.1. Previous 1.52.0, released
+#     2026-08-28. Released 2026-10-30; soak clears 2026-12-29.
+#   cross-spawn 7.1.1 (override cross-spawn): clears GHSA-ghv9-86vm-4v8m (critical),
+#     https://github.com/advisories/GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh (high),
+#     https://github.com/advisories/GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f (high),
+#     https://github.com/advisories/GHSA-w3gc-668g-rf8f. Affected >=7.0.0 <7.1.1. Previous
+#     7.0.6, released 2024-11-18. Released 2026-11-28; soak clears 2027-01-27.
+#   minimatch 11.0.10 (override nx>minimatch): clears GHSA-g3hv-75wg-m249 (moderate),
+#     https://github.com/advisories/GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4 (moderate),
+#     https://github.com/advisories/GHSA-c859-jr93-m5j4. Affected >=7.0.0 <11.0.1 and >=7.4.0 <=11.0.7. Previous 10.2.5,
+#     released 2026-03-30. Released 2026-11-30; soak clears 2027-01-29. The owner chose 11.0.10 over 11.0.1. Forces
+#     @isaacs/nonrecursive-glob-match 1.1.0 (released 2026-11-05, soak clears 2027-01-04), with no waiver of its own.
+#   semver 7.8.6 (overrides nx>semver and semver@^7): clears GHSA-rfgr-cjwv-66j6 (moderate),
+#     https://github.com/advisories/GHSA-rfgr-cjwv-66j6. Affected >=7.0.0 <7.8.6. Previous 7.8.5, released 2026-06-19.
+#     Released 2026-11-02; soak clears 2027-01-01.
+#   semver 6.3.2 (override semver@^6): clears GHSA-rfgr-cjwv-66j6 (moderate),
+#     https://github.com/advisories/GHSA-rfgr-cjwv-66j6. Affected >=6.0.0 <6.3.2. Previous 6.3.1, released 2023-07-10.
+#     Released 2026-11-02; soak clears 2027-01-01. Justification: the fixed release on the 6.x line, with no
+#     other release forced.
+#
+# Not waived, because each is on or before the cutoff: undici 7.30.1 and 8.12.2 (released 2026-10-15), fast-uri 3.1.9
+#   (2026-10-19), katex 0.18.2 (2026-08-08; 0.18.5 and later require commander 15, which is inside the soak),
+#   markdown-it 15.0.3 (2026-10-16), smol-toml 1.9.1 (2026-10-09), argparse 3.0.4 (2026-10-24), entities 8.1.0
+#   (2026-09-07), tinypool 2.2.0 (2026-09-13), @types/js-yaml 4.0.9 (2023-11-07), @types/node 24.19.2 (existing),
+#   oxlint 1.89.0 and oxfmt 0.74.0 (2026-10-19), oxlint-tsgolint 7.0.2005 (2026-10-22), pnpm 12.15.0 (2026-10-21).

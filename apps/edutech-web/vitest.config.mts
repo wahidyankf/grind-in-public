@@ -8,26 +8,26 @@ export default defineConfig({
     alias: [
       {
         // The real font loader fetches font files; unit tests use a double instead.
-        find: /^next\/font\/google$/,
-        replacement: fileURLToPath(new URL("./tests/doubles/next-font-google.ts", import.meta.url)),
+        find: /^next\/font\/google$/u,
+        replacement: fileURLToPath(new URL("tests/doubles/next-font-google.ts", import.meta.url)),
       },
     ],
   },
   test: {
-    environment: "jsdom",
-    // Unit tests sit next to the source as *_tests.ts(x) under app/ and domain/.
-    include: ["app/**/*_tests.{ts,tsx}", "domain/**/*_tests.ts"],
     coverage: {
-      provider: "v8",
-      include: ["app/**/*.{ts,tsx}", "domain/**/*.ts"],
       exclude: ["**/*_tests.{ts,tsx}", "**/*.d.ts", "next-env.d.ts"],
+      include: ["app/**/*.{ts,tsx}", "domain/**/*.ts"],
+      provider: "v8",
       reportOnFailure: true,
       thresholds: {
-        statements: 99,
         branches: 99,
         functions: 99,
         lines: 99,
+        statements: 99,
       },
     },
+    environment: "jsdom",
+    // Unit tests sit next to the source as *_tests.ts(x) under app/ and domain/.
+    include: ["app/**/*_tests.{ts,tsx}", "domain/**/*_tests.ts"],
   },
 });

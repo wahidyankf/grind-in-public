@@ -7,9 +7,7 @@ const LOGIN = `${API_ORIGIN}/api/auth/login`;
 const PASSWORD = "correct horse battery";
 
 // @scenario specs/apps/knowledge-base/be/behaviours/login.feature: Logging in returns a bearer token, its lifetime and the user
-test("logging in returns a bearer token, its lifetime and the user", async ({
-  request,
-}) => {
+test("logging in returns a bearer token, its lifetime and the user", async ({ request }) => {
   // The backend under test runs with its default token lifetime, so the lifetime is 900 seconds.
   const email = `ada.${randomUUID()}@example.test`;
   await request.post(REGISTER, { data: { email, password: PASSWORD } });
@@ -19,31 +17,28 @@ test("logging in returns a bearer token, its lifetime and the user", async ({
   });
 
   expect(response.status()).toBe(200);
-  const body = await response.json();
-  expect(body.accessToken).toEqual(expect.any(String));
-  expect(body.tokenType).toBe("bearer");
-  expect(body.expiresIn).toBe(900);
-  expect(body.user.id).toEqual(expect.any(String));
-  expect(body.user.email).toBe(email);
+  const body: unknown = await response.json();
+  expect(body).toMatchObject({
+    accessToken: expect.any(String),
+    expiresIn: 900,
+    tokenType: "bearer",
+    user: { email, id: expect.any(String) },
+  });
 });
 
 for (const failure of [
   {
     label: "a wrong password",
-    wrongEmail: false,
     password: "wrong password here",
+    wrongEmail: false,
   },
-  { label: "an unknown email", wrongEmail: true, password: PASSWORD },
+  { label: "an unknown email", password: PASSWORD, wrongEmail: true },
 ]) {
   // @scenario specs/apps/knowledge-base/be/behaviours/login.feature: Every login failure returns the same 401
-  test(`every login failure returns the same 401, for ${failure.label}`, async ({
-    request,
-  }) => {
+  test(`every login failure returns the same 401, for ${failure.label}`, async ({ request }) => {
     const email = `ada.${randomUUID()}@example.test`;
     await request.post(REGISTER, { data: { email, password: PASSWORD } });
-    const address = failure.wrongEmail
-      ? `nobody.${randomUUID()}@example.test`
-      : email;
+    const address = failure.wrongEmail ? `nobody.${randomUUID()}@example.test` : email;
 
     const response = await request.post(LOGIN, {
       data: { email: address, password: failure.password },
@@ -57,9 +52,7 @@ for (const failure of [
 }
 
 // @scenario specs/apps/knowledge-base/be/behaviours/login.feature: Logging in with a body that misses fields returns 422
-test("logging in with a body that misses fields returns 422", async ({
-  request,
-}) => {
+test("logging in with a body that misses fields returns 422", async ({ request }) => {
   const response = await request.post(LOGIN, {
     data: { email: "ada@example.test" },
   });

@@ -109,10 +109,10 @@
       "executor": "nx:run-commands",
       "options": {
         "commands": [
-          "npx nx typecheck edutech-be",
-          "npx nx lint edutech-be",
-          "npx nx test:unit edutech-be",
-          "npx nx test:behaviour:coverage edutech-be"
+          "pnpm exec nx typecheck edutech-be",
+          "pnpm exec nx lint edutech-be",
+          "pnpm exec nx test:unit edutech-be",
+          "pnpm exec nx test:behaviour:coverage edutech-be"
         ],
         "cwd": ".",
         "parallel": false
@@ -121,7 +121,7 @@
     "test:quick:watch": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "npx nx watch --projects=edutech-be --initialRun -- npx nx run-many -t typecheck lint test:unit -p edutech-be --output-style=stream",
+        "command": "pnpm exec nx watch --projects=edutech-be --initialRun -- pnpm exec nx run-many -t typecheck lint test:unit -p edutech-be --output-style=stream",
         "cwd": "."
       }
     }

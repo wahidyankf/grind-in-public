@@ -7,8 +7,8 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: "jsdom",
-    include: ["tests/integration/*_tests.tsx"],
     fileParallelism: false,
+    include: ["tests/integration/*_tests.tsx"],
     testTimeout: 30_000,
   },
 });

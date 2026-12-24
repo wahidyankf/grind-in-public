@@ -1,11 +1,6 @@
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  type Backend,
-  createAccount,
-  pointFetchAt,
-  startBackend,
-} from "../support/backend";
+import { type Backend, createAccount, pointFetchAt, startBackend } from "../support/backend";
 import { renderRealAppAt } from "../support/real_app";
 
 let backend: Backend;
@@ -14,11 +9,7 @@ let requested: string[];
 beforeEach(async () => {
   backend = await startBackend();
   requested = pointFetchAt(backend.origin);
-  await createAccount(
-    backend.origin,
-    "ada@example.com",
-    "correct horse battery",
-  );
+  await createAccount(backend.origin, "ada@example.com", "correct horse battery");
 });
 
 afterEach(async () => {
@@ -27,7 +18,7 @@ afterEach(async () => {
   await backend.close();
 });
 
-function fillLogin(email: string, password: string) {
+function fillLogin(email: string, password: string): void {
   fireEvent.change(screen.getByLabelText("Email"), {
     target: { value: email },
   });
@@ -40,41 +31,39 @@ function fillLogin(email: string, password: string) {
 describe("log in page with the real backend", () => {
   // @scenario specs/apps/knowledge-base/web/behaviours/login.feature: A valid login shows the signed-in home page
   it("shows the signed-in home page after a valid login", async () => {
+    expect.hasAssertions();
     await renderRealAppAt("/login");
 
     fillLogin("ada@example.com", "correct horse battery");
 
-    expect(
-      await screen.findByText("Signed in as ada@example.com"),
-    ).toBeTruthy();
+    await expect(screen.findByText("Signed in as ada@example.com")).resolves.toBeDefined();
   });
 
   // @scenario specs/apps/knowledge-base/web/behaviours/login.feature: A wrong password shows the server message
   it("shows the server message for a wrong password", async () => {
+    expect.hasAssertions();
     await renderRealAppAt("/login");
 
     fillLogin("ada@example.com", "wrong password here");
 
-    expect((await screen.findByRole("alert")).textContent).toBe(
-      "Invalid email or password",
-    );
+    const alert = await screen.findByRole("alert");
+
+    expect(alert.textContent).toBe("Invalid email or password");
   });
 
   // @scenario specs/apps/knowledge-base/web/behaviours/login.feature: An invalid email or an empty password shows a validation error and sends no request
   it.each([
     ["not-an-email", "correct horse battery", "Enter a valid email"],
     ["ada@example.com", "", "Enter your password"],
-  ])(
-    "shows '%s' and '%s' as a validation error and sends no request",
-    async (email, password, message) => {
-      await renderRealAppAt("/login");
+  ])("shows '%s' and '%s' as a validation error and sends no request", async (email, password, message) => {
+    expect.hasAssertions();
+    await renderRealAppAt("/login");
 
-      fillLogin(email, password);
+    fillLogin(email, password);
 
-      expect((await screen.findByRole("alert")).textContent).toBe(message);
-      expect(
-        requested.filter((url) => url.includes("/api/auth/login")),
-      ).toEqual([]);
-    },
-  );
+    const alert = await screen.findByRole("alert");
+
+    expect(alert.textContent).toBe(message);
+    expect(requested.filter((url) => url.includes("/api/auth/login"))).toStrictEqual([]);
+  });
 });

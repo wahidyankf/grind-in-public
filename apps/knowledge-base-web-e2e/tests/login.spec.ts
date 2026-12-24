@@ -2,9 +2,7 @@ import { expect, test } from "@playwright/test";
 import { recordRequests } from "./support/ui";
 
 // @scenario specs/apps/knowledge-base/web/behaviours/login.feature: An invalid email or an empty password shows a validation error and sends no request
-test("shows a validation error for a malformed email and sends no request", async ({
-  page,
-}) => {
+test("shows a validation error for a malformed email and sends no request", async ({ page }) => {
   const loginRequests = recordRequests(page, "/api/auth/login");
   await page.goto("/login");
   await page.getByLabel("Email").fill("not-an-email");
@@ -17,9 +15,7 @@ test("shows a validation error for a malformed email and sends no request", asyn
 });
 
 // @scenario specs/apps/knowledge-base/web/behaviours/login.feature: An invalid email or an empty password shows a validation error and sends no request
-test("shows a validation error for an empty password and sends no request", async ({
-  page,
-}) => {
+test("shows a validation error for an empty password and sends no request", async ({ page }) => {
   const loginRequests = recordRequests(page, "/api/auth/login");
   await page.goto("/login");
   await page.getByLabel("Email").fill("ada@example.com");

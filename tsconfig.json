@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowJs": true,
+    "checkJs": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": [
+    "scripts/**/*.mjs",
+    "scripts/**/*.cjs",
+    "scripts/**/*.js",
+    ".opencode/plugins/**/*.js",
+    ".opencode/plugins/**/*.ts",
+    ".pi/extensions/**/*.js",
+    "commitlint.config.mjs"
+  ]
+}

@@ -11,11 +11,12 @@ afterEach(() => {
 describe("log in page", () => {
   // @scenario specs/apps/knowledge-base/web/behaviours/login.feature: A valid login shows the signed-in home page
   it("shows the signed-in home page after a valid login", async () => {
+    expect.hasAssertions();
     stubFetchJson(200, {
       accessToken: "token",
-      tokenType: "bearer",
       expiresIn: 900,
-      user: { id: "1", email: "ada@example.com" },
+      tokenType: "bearer",
+      user: { email: "ada@example.com", id: "1" },
     });
     await renderAtPath("/login");
     fireEvent.change(screen.getByLabelText("Email"), {
@@ -26,8 +27,6 @@ describe("log in page", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Log in" }));
 
-    expect(
-      await screen.findByText("Signed in as ada@example.com"),
-    ).toBeTruthy();
+    await expect(screen.findByText("Signed in as ada@example.com")).resolves.toBeDefined();
   });
 });

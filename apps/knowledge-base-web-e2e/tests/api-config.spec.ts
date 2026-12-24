@@ -1,25 +1,22 @@
-import { spawn, type ChildProcess } from "node:child_process";
+import { type ChildProcess, spawn } from "node:child_process";
 import { createHmac, randomUUID } from "node:crypto";
 import { createServer } from "node:net";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 
 // The built backend entry, which `npm run start` runs. The web and API servers start before these tests.
-const BACKEND_ENTRY = path.resolve(
-  __dirname,
-  "../../knowledge-base-be/dist/main.js",
-);
+const BACKEND_ENTRY = path.resolve(__dirname, "../../knowledge-base-be/dist/main.js");
 const DEVELOPMENT_SECRET = "development-only-secret-do-not-use-in-production";
 const CUSTOM_SECRET = "c".repeat(32);
 const PASSWORD = "correct horse battery";
 const HOST_DATABASE_URL = process.env.DATABASE_URL;
 
-type Server = {
+interface Server {
   child: ChildProcess;
   output: () => string;
   errors: () => string;
   exited: Promise<number | null>;
-};
+}
 
 // Starts the built backend in a child process that inherits only PATH and the given variables.
 function startServer(env: Record<string, string>): Server {
@@ -29,21 +26,23 @@ function startServer(env: Record<string, string>): Server {
   });
   let output = "";
   let errors = "";
-  child.stdout?.on("data", (chunk: Buffer) => {
+  child.stdout.on("data", (chunk: Buffer) => {
     output += chunk.toString();
   });
-  child.stderr?.on("data", (chunk: Buffer) => {
+  child.stderr.on("data", (chunk: Buffer) => {
     errors += chunk.toString();
   });
   const exited = new Promise<number | null>((resolve) => {
-    child.on("exit", (code) => resolve(code));
+    child.on("exit", (code) => {
+      resolve(code);
+    });
   });
-  return { child, output: () => output, errors: () => errors, exited };
+  return { child, errors: () => errors, exited, output: () => output };
 }
 
 // The settings every case shares: the host database, plus what the case itself sets.
 function envWith(extra: Record<string, string>): Record<string, string> {
-  if (!HOST_DATABASE_URL) {
+  if (HOST_DATABASE_URL === undefined || HOST_DATABASE_URL === "") {
     throw new Error("DATABASE_URL must be set to the e2e database");
   }
   return { DATABASE_URL: HOST_DATABASE_URL, ...extra };
@@ -58,23 +57,21 @@ function redacted(databaseUrl: string): string {
 }
 
 // Waits until the server logs its port and answers its health check, or fails if it exits first.
-async function waitUntilListening(server: Server, port: number) {
+async function waitUntilListening(server: Server, port: number): Promise<void> {
   const deadline = Date.now() + 30_000;
   while (Date.now() < deadline) {
     if (server.child.exitCode !== null) {
-      throw new Error(
-        `server exited with ${server.child.exitCode}: ${server.errors()}`,
-      );
+      throw new Error(`server exited with ${server.child.exitCode}: ${server.errors()}`);
     }
     if (server.output().includes(`:${port}`)) {
-      const response = await fetch(`http://localhost:${port}/api/health`).catch(
-        () => null,
-      );
+      const response = await fetch(`http://localhost:${port}/api/health`).catch(() => null);
       if (response?.status === 200) {
         return;
       }
     }
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 200);
+    });
   }
   throw new Error(`server did not listen on ${port}: ${server.errors()}`);
 }
@@ -82,8 +79,10 @@ async function waitUntilListening(server: Server, port: number) {
 // Resolves with the exit code, and fails if the server is still running after 20 seconds.
 async function waitForExit(server: Server): Promise<number | null> {
   let timer: NodeJS.Timeout | undefined;
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error("server kept running")), 20_000);
+  const timeout = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error("server kept running"));
+    }, 20_000);
   });
   try {
     return await Promise.race([server.exited, timeout]);
@@ -92,7 +91,7 @@ async function waitForExit(server: Server): Promise<number | null> {
   }
 }
 
-async function stopServer(server: Server) {
+async function stopServer(server: Server): Promise<void> {
   if (server.child.exitCode === null) {
     server.child.kill("SIGTERM");
   }
@@ -100,7 +99,7 @@ async function stopServer(server: Server) {
 }
 
 // Asks the operating system for a port that is free now.
-function freePort(): Promise<number> {
+async function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
     const probe = createServer();
     probe.once("error", reject);
@@ -110,15 +109,30 @@ function freePort(): Promise<number> {
         reject(new Error("no port was assigned"));
         return;
       }
-      probe.close(() => resolve(address.port));
+      probe.close(() => {
+        resolve(address.port);
+      });
     });
   });
 }
 
+/**
+ * @param {unknown} value
+ * @returns {value is { accessToken: string; expiresIn: number }}
+ */
+function isLogin(value: unknown): value is { accessToken: string; expiresIn: number } {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "accessToken" in value &&
+    typeof value.accessToken === "string" &&
+    "expiresIn" in value &&
+    typeof value.expiresIn === "number"
+  );
+}
+
 // Registers an account and logs in on the running server, as a client would.
-async function registerAndLogIn(
-  port: number,
-): Promise<{ accessToken: string; expiresIn: number }> {
+async function registerAndLogIn(port: number): Promise<{ accessToken: string; expiresIn: number }> {
   const base = `http://localhost:${port}/api/auth`;
   const json = { "content-type": "application/json" };
   const credentials = JSON.stringify({
@@ -126,33 +140,48 @@ async function registerAndLogIn(
     password: PASSWORD,
   });
   const registered = await fetch(`${base}/register`, {
-    method: "POST",
-    headers: json,
     body: credentials,
+    headers: json,
+    method: "POST",
   });
   expect(registered.status).toBe(201);
   const login = await fetch(`${base}/login`, {
-    method: "POST",
-    headers: json,
     body: credentials,
+    headers: json,
+    method: "POST",
   });
   expect(login.status).toBe(200);
-  return (await login.json()) as { accessToken: string; expiresIn: number };
+  const body: unknown = await login.json();
+  if (!isLogin(body)) {
+    throw new Error("login response has no access token");
+  }
+  return body;
+}
+
+/**
+ * @param {unknown} value
+ * @returns {value is { iat: number; exp: number }}
+ */
+function isTimes(value: unknown): value is { iat: number; exp: number } {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "iat" in value &&
+    typeof value.iat === "number" &&
+    "exp" in value &&
+    typeof value.exp === "number"
+  );
 }
 
 // Checks an HS256 token's signature with the given secret, and reports its lifetime in seconds.
-function verifyToken(
-  token: string,
-  secret: string,
-): { valid: boolean; lifetime: number } {
+function verifyToken(token: string, secret: string): { valid: boolean; lifetime: number } {
   const [header, payload, signature] = token.split(".");
-  const expected = createHmac("sha256", secret)
-    .update(`${header}.${payload}`)
-    .digest("base64url");
-  const claims = JSON.parse(
-    Buffer.from(payload, "base64url").toString("utf8"),
-  ) as { iat: number; exp: number };
-  return { valid: expected === signature, lifetime: claims.exp - claims.iat };
+  const expected = createHmac("sha256", secret).update(`${header}.${payload}`).digest("base64url");
+  const claims: unknown = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+  if (!isTimes(claims)) {
+    throw new Error("token has no iat or exp claim");
+  }
+  return { lifetime: claims.exp - claims.iat, valid: expected === signature };
 }
 
 // @scenario specs/apps/knowledge-base/be/behaviours/configuration.feature: Startup settings default to local values and are read from the environment
@@ -162,9 +191,7 @@ test("with no settings, the API listens on port 8200 and logs the local database
   const server = startServer({});
   try {
     await waitUntilListening(server, 8200);
-    expect(server.output()).toContain(
-      '"database":"postgresql://localhost:5232/knowledge_base_be"',
-    );
+    expect(server.output()).toContain('"database":"postgresql://localhost:5232/knowledge_base_be"');
   } finally {
     await stopServer(server);
   }
@@ -180,8 +207,8 @@ test("with no secret or lifetime set, tokens use the development secret and last
 
     expect(login.expiresIn).toBe(900);
     expect(verifyToken(login.accessToken, DEVELOPMENT_SECRET)).toEqual({
-      valid: true,
       lifetime: 900,
+      valid: true,
     });
   } finally {
     await stopServer(server);
@@ -193,22 +220,20 @@ test("reads the database address, port, secret and token lifetime from the envir
   const port = await freePort();
   const server = startServer(
     envWith({
-      PORT: String(port),
-      JWT_SECRET: CUSTOM_SECRET,
       ACCESS_TOKEN_TTL_SECONDS: "60",
-    }),
+      JWT_SECRET: CUSTOM_SECRET,
+      PORT: String(port),
+    })
   );
   try {
     await waitUntilListening(server, port);
-    expect(server.output()).toContain(
-      `"database":"${redacted(HOST_DATABASE_URL ?? "")}"`,
-    );
+    expect(server.output()).toContain(`"database":"${redacted(HOST_DATABASE_URL ?? "")}"`);
     const login = await registerAndLogIn(port);
 
     expect(login.expiresIn).toBe(60);
     expect(verifyToken(login.accessToken, CUSTOM_SECRET)).toEqual({
-      valid: true,
       lifetime: 60,
+      valid: true,
     });
   } finally {
     await stopServer(server);
@@ -226,9 +251,7 @@ for (const [variable, value] of [
     const server = startServer(envWith({ [variable]: value }));
     try {
       expect(await waitForExit(server)).not.toBe(0);
-      expect(server.errors()).toContain(
-        `${variable} must be a positive integer`,
-      );
+      expect(server.errors()).toContain(`${variable} must be a positive integer`);
     } finally {
       await stopServer(server);
     }
@@ -245,9 +268,7 @@ for (const [label, secret] of productionCases) {
     const server = startServer({ NODE_ENV: "production", ...secret });
     try {
       expect(await waitForExit(server)).not.toBe(0);
-      expect(server.errors()).toContain(
-        "JWT_SECRET must be at least 32 characters in production",
-      );
+      expect(server.errors()).toContain("JWT_SECRET must be at least 32 characters in production");
     } finally {
       await stopServer(server);
     }

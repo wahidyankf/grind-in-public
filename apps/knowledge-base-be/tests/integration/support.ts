@@ -1,4 +1,4 @@
-import { spawn, type ChildProcess } from "node:child_process";
+import { type ChildProcess, spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { Pool } from "pg";
 import { DEFAULT_DATABASE_URL } from "../../src/config.js";
@@ -18,12 +18,12 @@ export async function removeAccount(pool: Pool, email: string): Promise<void> {
   await pool.query("delete from users where email = $1", [email]);
 }
 
-export type ServerProcess = {
+export interface ServerProcess {
   child: ChildProcess;
   stdout: () => string;
   stderr: () => string;
   exited: Promise<number | null>;
-};
+}
 
 // Starts the real server entry in a child process. The child inherits only PATH and the given variables.
 export function startServer(env: Record<string, string>): ServerProcess {
@@ -41,22 +41,19 @@ export function startServer(env: Record<string, string>): ServerProcess {
     stderr += chunk.toString();
   });
   const exited = new Promise<number | null>((resolve) => {
-    child.on("exit", (code) => resolve(code));
+    child.on("exit", (code) => {
+      resolve(code);
+    });
   });
-  return { child, stdout: () => stdout, stderr: () => stderr, exited };
+  return { child, exited, stderr: () => stderr, stdout: () => stdout };
 }
 
 // Polls the health route with a deadline. Fails at once if the server exits first.
-export async function waitUntilHealthy(
-  server: ServerProcess,
-  port: number,
-): Promise<void> {
+export async function waitUntilHealthy(server: ServerProcess, port: number): Promise<void> {
   const deadline = Date.now() + 20_000;
   while (Date.now() < deadline) {
     if (server.child.exitCode !== null) {
-      throw new Error(
-        `server exited with ${server.child.exitCode}: ${server.stderr()}`,
-      );
+      throw new Error(`server exited with ${server.child.exitCode}: ${server.stderr()}`);
     }
     try {
       const response = await fetch(`http://localhost:${port}/api/health`);
@@ -66,7 +63,9 @@ export async function waitUntilHealthy(
     } catch {
       // Not listening yet, so try again shortly.
     }
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 200);
+    });
   }
   throw new Error(`server did not answer on port ${port}: ${server.stderr()}`);
 }

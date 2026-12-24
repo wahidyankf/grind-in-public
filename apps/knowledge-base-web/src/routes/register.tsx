@@ -1,16 +1,6 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { RegisterForm } from "../register_form";
+import { createFileRoute } from "@tanstack/react-router";
+import { RegisterPage } from "../register_page";
 
 export const Route = createFileRoute("/register")({
   component: RegisterPage,
 });
-
-function RegisterPage() {
-  const navigate = useNavigate();
-  return (
-    <section>
-      <h1>Register</h1>
-      <RegisterForm onRegistered={() => navigate({ to: "/login" })} />
-    </section>
-  );
-}

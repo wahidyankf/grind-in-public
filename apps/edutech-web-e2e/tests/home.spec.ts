@@ -9,9 +9,7 @@ test("home page shows the logo and main heading", async ({ page }) => {
 });
 
 // @scenario specs/apps/edutech/web/behaviours/home.feature: The home page links open in a new tab without access to the opener
-test("home page links open in a new tab without access to the opener", async ({
-  page,
-}) => {
+test("home page links open in a new tab without access to the opener", async ({ page }) => {
   await page.goto("/");
 
   for (const name of ["Templates", "Learning", "Deploy Now", "Documentation"]) {

@@ -1,0 +1,130 @@
+// Keeps the hermetic unit-test rule of the former Biome grit plugin: a unit test reads no real clock, so new Date()
+// with no argument is refused in the unit-test scopes. Run from the repository root; it reads tracked files only.
+// The scan is oxlint's own parse through the no-clock-new-date rule, so a regex, a string, or JSX text cannot hide a call.
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+/** Unit-test scopes: the paths the Biome plugin covered. */
+export const HERMETIC_SCOPES = [
+  "apps/knowledge-base-be/src/**/*_tests.ts",
+  "apps/knowledge-base-be/tests/doubles/**/*.ts",
+  "apps/edutech-web/app/**/*_tests.ts",
+  "apps/edutech-web/app/**/*_tests.tsx",
+  "apps/edutech-web/domain/**/*_tests.ts",
+  "apps/edutech-web/tests/doubles/**/*.ts",
+];
+
+const MESSAGE = "Hermetic unit test: new Date() with no arguments reads the real clock. Pass a fixed time.";
+const DOUBLE_STAR = "**";
+const DOUBLE_STAR_SLASH = "**/";
+const REGEXP_SPECIAL = /[.+^${}()|[\]\\]/u;
+const BACKSLASH = "\\";
+const OXLINT = path.join(import.meta.dirname, "..", "node_modules", ".bin", "oxlint");
+const CONFIG = path.join(import.meta.dirname, "hermetic-clock.oxlintrc.json");
+const CLOCK_DIAGNOSTIC = /^(?<file>.+?):(?<line>\d+):\d+: .* \[Error\/wkf\(no-clock-new-date\)\]$/u;
+
+/**
+ * Converts a repository glob with ** and * into an anchored regular expression.
+ * @param {string} glob
+ * @returns {RegExp}
+ */
+export function globToRegExp(glob) {
+  let out = "";
+  let i = 0;
+  while (i < glob.length) {
+    if (glob.startsWith(DOUBLE_STAR_SLASH, i)) {
+      out += "(?:.*/)?";
+      i += DOUBLE_STAR_SLASH.length;
+    } else if (glob.startsWith(DOUBLE_STAR, i)) {
+      out += ".*";
+      i += DOUBLE_STAR.length;
+    } else if (glob.charAt(i) === "*") {
+      out += "[^/]*";
+      i += 1;
+    } else {
+      const ch = glob.charAt(i);
+      out += REGEXP_SPECIAL.test(ch) ? BACKSLASH + ch : ch;
+      i += 1;
+    }
+  }
+  return new RegExp(`^${out}$`, "u");
+}
+
+/**
+ * Runs oxlint with only the clock rule over the paths, and maps each finding to its file and line numbers.
+ * @param {string} cwd The directory the paths are relative to.
+ * @param {string[]} paths
+ * @returns {Map<string, number[]>}
+ */
+function clockReadsIn(cwd, paths) {
+  /** @type {Map<string, number[]>} */
+  const found = new Map();
+  if (paths.length === 0) {
+    return found;
+  }
+  const run = spawnSync(OXLINT, ["-c", CONFIG, "--format", "unix", ...paths], {
+    cwd,
+    encoding: "utf8",
+    maxBuffer: 134_217_728,
+  });
+  const matches = run.stdout
+    .split("\n")
+    .map((line) => CLOCK_DIAGNOSTIC.exec(line)?.groups)
+    .filter((groups) => groups !== undefined);
+  if (run.error !== undefined || (run.status !== 0 && matches.length === 0)) {
+    throw new Error(`oxlint could not run the clock rule (status ${run.status}): ${run.stderr || run.error?.message}`);
+  }
+  for (const { file = "", line = "" } of matches) {
+    found.set(file, [...(found.get(file) ?? []), Number(line)]);
+  }
+  return found;
+}
+
+/**
+ * Finds each zero-argument Date construction in a source text.
+ * @param {string} source
+ * @param {string} fileName The extension decides the grammar: a .tsx file keeps its JSX text out of the code.
+ * @returns {number[]} One-based line numbers.
+ */
+export function findClockReads(source, fileName = "source.ts") {
+  const dir = mkdtempSync(path.join(tmpdir(), "hermetic-clock-"));
+  try {
+    writeFileSync(path.join(dir, fileName), source);
+    return clockReadsIn(dir, [fileName]).get(fileName) ?? [];
+  } finally {
+    rmSync(dir, { force: true, recursive: true });
+  }
+}
+
+/**
+ * @param {string[]} files Repository-relative tracked paths.
+ * @returns {{ file: string, line: number, message: string }[]}
+ */
+export function checkFiles(files) {
+  const regexps = HERMETIC_SCOPES.map((glob) => globToRegExp(glob));
+  const scoped = files.filter((file) => regexps.some((re) => re.test(file)));
+  const found = clockReadsIn(process.cwd(), scoped);
+  const findings = [];
+  for (const file of scoped) {
+    for (const line of found.get(file) ?? []) {
+      findings.push({ file, line, message: MESSAGE });
+    }
+  }
+  return findings;
+}
+
+const isMain = process.argv[1] !== undefined && path.resolve(process.argv[1]) === import.meta.filename;
+if (isMain) {
+  const files = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8", maxBuffer: 134_217_728 })
+    .split("\0")
+    .filter((file) => file !== "");
+  const findings = checkFiles(files);
+  for (const f of findings) {
+    process.stderr.write(`${f.file}:${f.line}: ${f.message}\n`);
+  }
+  if (findings.length > 0) {
+    process.exitCode = 1;
+  }
+}

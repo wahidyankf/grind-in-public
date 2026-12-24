@@ -1,24 +1,26 @@
 import { useMutation } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { type ReactElement, type SyntheticEvent, useState } from "react";
 import { loginUser } from "./api";
 import type { Session } from "./auth";
 import { loginSchema } from "./validation";
 
-type Props = { onLoggedIn: (session: Session) => void };
+interface Props {
+  readonly onLoggedIn: (session: Session) => void;
+}
 
-export function LoginForm({ onLoggedIn }: Props) {
+export function LoginForm({ onLoggedIn }: Props): ReactElement {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [validationError, setValidationError] = useState<string | null>(null);
-
   const mutation = useMutation({
-    mutationFn: (input: { email: string; password: string }) =>
+    mutationFn: async (input: { readonly email: string; readonly password: string }) =>
       loginUser(input.email, input.password),
-    onSuccess: (data) =>
-      onLoggedIn({ accessToken: data.accessToken, user: data.user }),
+    onSuccess: (data) => {
+      onLoggedIn({ accessToken: data.accessToken, user: data.user });
+    },
   });
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: SyntheticEvent<HTMLFormElement>): void {
     event.preventDefault();
     const parsed = loginSchema.safeParse({ email, password });
     if (!parsed.success) {
@@ -39,7 +41,9 @@ export function LoginForm({ onLoggedIn }: Props) {
           id="login-email"
           type="email"
           value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          onChange={(event) => {
+            setEmail(event.target.value);
+          }}
         />
       </div>
       <div>
@@ -48,10 +52,12 @@ export function LoginForm({ onLoggedIn }: Props) {
           id="login-password"
           type="password"
           value={password}
-          onChange={(event) => setPassword(event.target.value)}
+          onChange={(event) => {
+            setPassword(event.target.value);
+          }}
         />
       </div>
-      {errorMessage && <p role="alert">{errorMessage}</p>}
+      {errorMessage !== null && errorMessage !== "" ? <p role="alert">{errorMessage}</p> : null}
       <button type="submit" disabled={mutation.isPending}>
         Log in
       </button>

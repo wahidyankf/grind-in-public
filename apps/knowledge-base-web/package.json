@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "generate": "node generate-route-tree.mts",
+    "build": "pnpm run generate && vite build",
     "start": "vite preview",
-    "lint": "biome lint --error-on-warnings .",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "lint": "pnpm run generate && oxlint -c ../../.oxlintrc.json --deny-warnings --type-aware .",
+    "typecheck": "pnpm run generate && tsc --noEmit",
+    "test": "pnpm run generate && vitest run"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.105.1",

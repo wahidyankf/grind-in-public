@@ -75,9 +75,8 @@ harness:
         format: front-matter
         route-field: body
         route:
-          "Before acting, read the complete canonical agent definition at the
-          repository-root path {path} and follow it as authoritative. If it
-          cannot be read, stop and report the missing path."
+          "Before acting, read the complete canonical agent definition at the repository-root path {path} and follow it
+          as authoritative. If it cannot be read, stop and report the missing path."
         identity:
           name: name
           description: description
@@ -182,8 +181,8 @@ harness:
         format: front-matter
         route-field: body
         route:
-          "Read {path} completely, resolve every relative resource from that
-          skill directory, and follow it as authoritative before acting."
+          "Read {path} completely, resolve every relative resource from that skill directory, and follow it as
+          authoritative before acting."
         identity:
           name: name
           description: description
@@ -221,9 +220,8 @@ harness:
         format: toml
         route-field: developer_instructions
         route:
-          "Before acting, read the complete canonical agent definition at the
-          repository-root path {path} and follow it as authoritative. If it
-          cannot be read, stop and report the missing path."
+          "Before acting, read the complete canonical agent definition at the repository-root path {path} and follow it
+          as authoritative. If it cannot be read, stop and report the missing path."
         identity:
           name: name
           description: description
@@ -289,9 +287,8 @@ harness:
         format: front-matter
         route-field: body
         route:
-          "Before acting, read the complete canonical agent definition at the
-          repository-root path {path} and follow it as authoritative. If it
-          cannot be read, stop and report the missing path."
+          "Before acting, read the complete canonical agent definition at the repository-root path {path} and follow it
+          as authoritative. If it cannot be read, stop and report the missing path."
         identity:
           description: description
         fixed:
@@ -521,9 +518,8 @@ harness:
         format: front-matter
         route-field: body
         route:
-          "Before acting, read the complete canonical agent definition at the
-          repository-root path\n{path} and follow it as authoritative.\nIf it
-          cannot be read, stop and report the missing path."
+          "Before acting, read the complete canonical agent definition at the repository-root path\n{path} and follow it
+          as authoritative.\nIf it cannot be read, stop and report the missing path."
         identity:
           name: name
           description: description
@@ -591,9 +587,8 @@ harness:
         format: front-matter
         route-field: body
         route:
-          "Before acting, read the complete canonical agent definition at the
-          repository-root path {path} and follow it as authoritative. If it
-          cannot be read, stop and report the missing path."
+          "Before acting, read the complete canonical agent definition at the repository-root path {path} and follow it
+          as authoritative. If it cannot be read, stop and report the missing path."
         identity:
           name: name
           description: description
@@ -756,6 +751,15 @@ gates:
         pull-request:
           bind:
             staged: { source: explicit-range, range: explicit }
+    - id: format-staged-tests
+      type: check
+      command:
+        executable: bash
+        args:
+          - { literal: scripts/format-staged.test.sh }
+      run-on:
+        pull-request:
+          reason: "C6: a check outside the local hooks' allowed lists runs at pull-request only."
     - id: staged-environment
       type: check
       command:
@@ -764,9 +768,7 @@ gates:
           - { literal: scripts/check-tracked-paths.sh }
       run-on:
         pre-commit:
-          reason:
-            "A forced add of a secret or machine-local file is refused before it
-            enters history."
+          reason: "A forced add of a secret or machine-local file is refused before it enters history."
         pull-request:
           reason: "C8: the pull-request surface replays every hook check."
     - id: commit-message
@@ -817,8 +819,7 @@ gates:
       run-on:
         pull-request:
           reason:
-            "Commitlint must receive each immutable commit separately, rather
-            than one concatenated message stream."
+            "Commitlint must receive each immutable commit separately, rather than one concatenated message stream."
           bind:
             range: { source: explicit-range, range: explicit }
     - id: public-safety-tree
@@ -829,9 +830,7 @@ gates:
           - { literal: scripts/public-safety/check.sh }
       run-on:
         pull-request:
-          reason:
-            "C11: the tree scan runs at pull-request; pre-push screens the
-            pushed range alone."
+          reason: "C11: the tree scan runs at pull-request; pre-push screens the pushed range alone."
     - id: public-safety-message
       type: check
       inputs:
@@ -844,9 +843,7 @@ gates:
           PUBLIC_SAFETY_MESSAGE: { input: message.text }
       run-on:
         pull-request:
-          reason:
-            "C11: messages are screened at pull-request and again at pre-push
-            over the range."
+          reason: "C11: messages are screened at pull-request and again at pre-push over the range."
           bind:
             message: { source: explicit-range, range: explicit }
     - id: public-safety-tests
@@ -857,9 +854,7 @@ gates:
           - { literal: scripts/public-safety/tests/run.sh }
       run-on:
         pull-request:
-          reason:
-            "The scanner regression suite needs the pull-request checkout; local
-            hooks must remain bounded."
+          reason: "The scanner regression suite needs the pull-request checkout; local hooks must remain bounded."
     - id: repo-config
       type: check
       command:
@@ -869,9 +864,79 @@ gates:
           - { literal: validate }
       run-on:
         pull-request:
-          reason:
-            "C6: a check outside the local hooks' allowed lists runs at
-            pull-request only."
+          reason: "C6: a check outside the local hooks' allowed lists runs at pull-request only."
+    - id: js-toolchain
+      type: check
+      command:
+        executable: node
+        args:
+          - { literal: scripts/check-js-toolchain.mjs }
+      run-on:
+        pull-request:
+          reason: "C6: a check outside the local hooks' allowed lists runs at pull-request only."
+    - id: js-toolchain-tests
+      type: check
+      command:
+        executable: node
+        args:
+          - { literal: --test }
+          - { literal: scripts/check-js-toolchain.test.mjs }
+      run-on:
+        pull-request:
+          reason: "C6: a check outside the local hooks' allowed lists runs at pull-request only."
+    - id: js-typecheck
+      type: check
+      command:
+        executable: pnpm
+        args:
+          - { literal: exec }
+          - { literal: -- }
+          - { literal: tsc }
+          - { literal: -p }
+          - { literal: tsconfig.json }
+      run-on:
+        pull-request:
+          reason: "C6: a check outside the local hooks' allowed lists runs at pull-request only."
+    - id: js-audit
+      type: check
+      command:
+        executable: pnpm
+        args:
+          - { literal: audit }
+          - { literal: --audit-level=low }
+      run-on:
+        pull-request:
+          reason: "C6: a check outside the local hooks' allowed lists runs at pull-request only."
+    - id: oxlint
+      type: check
+      command:
+        executable: pnpm
+        args:
+          - { literal: run }
+          - { literal: lint }
+      run-on:
+        pull-request:
+          reason: "C6: a check outside the local hooks' allowed lists runs at pull-request only."
+    - id: hermetic-clock
+      type: check
+      command:
+        executable: node
+        args:
+          - { literal: scripts/check-hermetic-clock.mjs }
+      run-on:
+        pull-request:
+          reason: "C6: a check outside the local hooks' allowed lists runs at pull-request only."
+    - id: hermetic-clock-tests
+      type: check
+      command:
+        executable: node
+        args:
+          - { literal: --test }
+          - { literal: scripts/check-hermetic-clock.test.mjs }
+          - { literal: scripts/oxlint-wkf-rules.test.mjs }
+      run-on:
+        pull-request:
+          reason: "C6: a check outside the local hooks' allowed lists runs at pull-request only."
     - id: internal-link
       type: check
       command:
@@ -882,9 +947,7 @@ gates:
           - { literal: validate }
       run-on:
         pull-request:
-          reason:
-            "C6: a check outside the local hooks' allowed lists runs at
-            pull-request only."
+          reason: "C6: a check outside the local hooks' allowed lists runs at pull-request only."
     - id: mermaid
       type: check
       command:
@@ -895,37 +958,31 @@ gates:
           - { literal: validate }
       run-on:
         pull-request:
-          reason:
-            "C6: a check outside the local hooks' allowed lists runs at
-            pull-request only."
+          reason: "C6: a check outside the local hooks' allowed lists runs at pull-request only."
     - id: markdownlint
       type: check
       command:
-        executable: npm
+        executable: pnpm
         args:
           - { literal: run }
           - { literal: check:markdown-line-length }
       run-on:
         pull-request:
-          reason:
-            "C6: a check outside the local hooks' allowed lists runs at
-            pull-request only."
+          reason: "C6: a check outside the local hooks' allowed lists runs at pull-request only."
     - id: format-check
       type: check
       command:
-        executable: npm
+        executable: pnpm
         args:
           - { literal: run }
           - { literal: format:check }
       run-on:
         pull-request:
-          reason:
-            "C6: a check outside the local hooks' allowed lists runs at
-            pull-request only."
+          reason: "C6: a check outside the local hooks' allowed lists runs at pull-request only."
     - id: python-format
       type: check
       command:
-        executable: npm
+        executable: pnpm
         args:
           - { literal: exec }
           - { literal: -- }
@@ -934,9 +991,7 @@ gates:
           - { literal: edutech-be:format }
       run-on:
         pull-request:
-          reason:
-            "C6: a check outside the local hooks' allowed lists runs at
-            pull-request only."
+          reason: "C6: a check outside the local hooks' allowed lists runs at pull-request only."
     - id: british-spelling
       type: check
       command:
@@ -945,9 +1000,7 @@ gates:
           - { literal: scripts/check-spelling.sh }
       run-on:
         pull-request:
-          reason:
-            "C6: a check outside the local hooks' allowed lists runs at
-            pull-request only."
+          reason: "C6: a check outside the local hooks' allowed lists runs at pull-request only."
     - id: hooks-health
       type: check
       command:
@@ -956,9 +1009,7 @@ gates:
           - { literal: scripts/check-hooks.sh }
       run-on:
         pull-request:
-          reason:
-            "C6: a check outside the local hooks' allowed lists runs at
-            pull-request only."
+          reason: "C6: a check outside the local hooks' allowed lists runs at pull-request only."
     - id: behaviour-coverage
       type: check
       command:
@@ -969,9 +1020,7 @@ gates:
           - { literal: validate }
       run-on:
         pull-request:
-          reason:
-            "C13: the behaviour corpus is bound at pull-request, and the scan
-            needs the whole tree."
+          reason: "C13: the behaviour corpus is bound at pull-request, and the scan needs the whole tree."
     - id: word-budget
       type: check
       command:
@@ -982,9 +1031,7 @@ gates:
           - { literal: validate }
       run-on:
         pull-request:
-          reason:
-            "C6: a check outside the local hooks' allowed lists runs at
-            pull-request only."
+          reason: "C6: a check outside the local hooks' allowed lists runs at pull-request only."
     - id: harness-adapters
       type: check
       command:
@@ -995,9 +1042,7 @@ gates:
           - { literal: validate }
       run-on:
         pull-request:
-          reason:
-            "C6: a check outside the local hooks' allowed lists runs at
-            pull-request only."
+          reason: "C6: a check outside the local hooks' allowed lists runs at pull-request only."
     - id: tracked-paths-tests
       type: check
       command:
@@ -1006,9 +1051,7 @@ gates:
           - { literal: scripts/check-tracked-paths.test.sh }
       run-on:
         pull-request:
-          reason:
-            "C6: a check outside the local hooks' allowed lists runs at
-            pull-request only."
+          reason: "C6: a check outside the local hooks' allowed lists runs at pull-request only."
     - id: local-adapters-tests
       type: check
       command:
@@ -1017,9 +1060,7 @@ gates:
           - { literal: scripts/generate-local-adapters.test.sh }
       run-on:
         pull-request:
-          reason:
-            "C6: a check outside the local hooks' allowed lists runs at
-            pull-request only."
+          reason: "C6: a check outside the local hooks' allowed lists runs at pull-request only."
     - id: pi-agent-policy-tests
       type: check
       command:
@@ -1028,9 +1069,7 @@ gates:
           - { literal: scripts/pi-agent-policy.test.sh }
       run-on:
         pull-request:
-          reason:
-            "C6: a check outside the local hooks' allowed lists runs at
-            pull-request only."
+          reason: "C6: a check outside the local hooks' allowed lists runs at pull-request only."
     - id: remote-dispatch-refusal
       type: check
       command:
@@ -1039,9 +1078,7 @@ gates:
           - { literal: scripts/check-remote-dispatch-refusal.sh }
       run-on:
         pull-request:
-          reason:
-            "C6: a check outside the local hooks' allowed lists runs at
-            pull-request only."
+          reason: "C6: a check outside the local hooks' allowed lists runs at pull-request only."
     - id: remote-dispatch-tests
       type: check
       command:
@@ -1050,13 +1087,11 @@ gates:
           - { literal: scripts/check-remote-dispatch-refusal.test.sh }
       run-on:
         pull-request:
-          reason:
-            "C6: a check outside the local hooks' allowed lists runs at
-            pull-request only."
+          reason: "C6: a check outside the local hooks' allowed lists runs at pull-request only."
     - id: quick-edutech-be
       type: check
       command:
-        executable: npm
+        executable: pnpm
         args:
           - { literal: exec }
           - { literal: -- }
@@ -1065,13 +1100,11 @@ gates:
           - { literal: edutech-be:test:quick }
       run-on:
         pull-request:
-          reason:
-            "C6 and C17: a quick suite outside the local hooks' allowed lists
-            runs on every pull request."
+          reason: "C6 and C17: a quick suite outside the local hooks' allowed lists runs on every pull request."
     - id: quick-edutech-web
       type: check
       command:
-        executable: npm
+        executable: pnpm
         args:
           - { literal: exec }
           - { literal: -- }
@@ -1080,13 +1113,11 @@ gates:
           - { literal: edutech-web:test:quick }
       run-on:
         pull-request:
-          reason:
-            "C6 and C17: a quick suite outside the local hooks' allowed lists
-            runs on every pull request."
+          reason: "C6 and C17: a quick suite outside the local hooks' allowed lists runs on every pull request."
     - id: quick-edutech-web-e2e
       type: check
       command:
-        executable: npm
+        executable: pnpm
         args:
           - { literal: exec }
           - { literal: -- }
@@ -1095,13 +1126,11 @@ gates:
           - { literal: edutech-web-e2e:test:quick }
       run-on:
         pull-request:
-          reason:
-            "C6 and C17: a quick suite outside the local hooks' allowed lists
-            runs on every pull request."
+          reason: "C6 and C17: a quick suite outside the local hooks' allowed lists runs on every pull request."
     - id: quick-knowledge-base-be
       type: check
       command:
-        executable: npm
+        executable: pnpm
         args:
           - { literal: exec }
           - { literal: -- }
@@ -1110,13 +1139,11 @@ gates:
           - { literal: knowledge-base-be:test:quick }
       run-on:
         pull-request:
-          reason:
-            "C6 and C17: a quick suite outside the local hooks' allowed lists
-            runs on every pull request."
+          reason: "C6 and C17: a quick suite outside the local hooks' allowed lists runs on every pull request."
     - id: quick-knowledge-base-web
       type: check
       command:
-        executable: npm
+        executable: pnpm
         args:
           - { literal: exec }
           - { literal: -- }
@@ -1125,13 +1152,11 @@ gates:
           - { literal: knowledge-base-web:test:quick }
       run-on:
         pull-request:
-          reason:
-            "C6 and C17: a quick suite outside the local hooks' allowed lists
-            runs on every pull request."
+          reason: "C6 and C17: a quick suite outside the local hooks' allowed lists runs on every pull request."
     - id: quick-knowledge-base-web-e2e
       type: check
       command:
-        executable: npm
+        executable: pnpm
         args:
           - { literal: exec }
           - { literal: -- }
@@ -1140,9 +1165,7 @@ gates:
           - { literal: knowledge-base-web-e2e:test:quick }
       run-on:
         pull-request:
-          reason:
-            "C6 and C17: a quick suite outside the local hooks' allowed lists
-            runs on every pull request."
+          reason: "C6 and C17: a quick suite outside the local hooks' allowed lists runs on every pull request."
     - id: integration-edutech-be
       type: check
       command:
@@ -1151,7 +1174,7 @@ gates:
           - { literal: scripts/tee-output.sh }
           - { literal: local-tmp/gate-logs/integration-edutech-be.log }
           - { literal: -- }
-          - { literal: npm }
+          - { literal: pnpm }
           - { literal: exec }
           - { literal: -- }
           - { literal: nx }
@@ -1169,7 +1192,7 @@ gates:
           - { literal: scripts/tee-output.sh }
           - { literal: local-tmp/gate-logs/integration-edutech-web.log }
           - { literal: -- }
-          - { literal: npm }
+          - { literal: pnpm }
           - { literal: exec }
           - { literal: -- }
           - { literal: nx }
@@ -1187,7 +1210,7 @@ gates:
           - { literal: scripts/tee-output.sh }
           - { literal: local-tmp/gate-logs/integration-knowledge-base-be.log }
           - { literal: -- }
-          - { literal: npm }
+          - { literal: pnpm }
           - { literal: exec }
           - { literal: -- }
           - { literal: nx }
@@ -1205,7 +1228,7 @@ gates:
           - { literal: scripts/tee-output.sh }
           - { literal: local-tmp/gate-logs/integration-knowledge-base-web.log }
           - { literal: -- }
-          - { literal: npm }
+          - { literal: pnpm }
           - { literal: exec }
           - { literal: -- }
           - { literal: nx }
@@ -1218,7 +1241,7 @@ gates:
     - id: e2e-edutech-be
       type: check
       command:
-        executable: npm
+        executable: pnpm
         args:
           - { literal: exec }
           - { literal: -- }
@@ -1227,13 +1250,11 @@ gates:
           - { literal: edutech-be:test:e2e }
       run-on:
         scheduled:
-          reason:
-            "C17: end-to-end runs in the scheduled and main workflow, never per
-            pull request."
+          reason: "C17: end-to-end runs in the scheduled and main workflow, never per pull request."
     - id: e2e-edutech-web
       type: check
       command:
-        executable: npm
+        executable: pnpm
         args:
           - { literal: exec }
           - { literal: -- }
@@ -1242,13 +1263,11 @@ gates:
           - { literal: edutech-web-e2e:test:e2e }
       run-on:
         scheduled:
-          reason:
-            "C17: end-to-end runs in the scheduled and main workflow, never per
-            pull request."
+          reason: "C17: end-to-end runs in the scheduled and main workflow, never per pull request."
     - id: e2e-knowledge-base
       type: check
       command:
-        executable: npm
+        executable: pnpm
         args:
           - { literal: exec }
           - { literal: -- }
@@ -1257,6 +1276,4 @@ gates:
           - { literal: knowledge-base-web-e2e:test:e2e }
       run-on:
         scheduled:
-          reason:
-            "C17: end-to-end runs in the scheduled and main workflow, never per
-            pull request."
+          reason: "C17: end-to-end runs in the scheduled and main workflow, never per pull request."

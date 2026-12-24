@@ -11,7 +11,7 @@ Each row is one gate: a registry entry from `repo-config.yml`, with the surface 
 
 | Surface      | Entry id                       | What it checks                                                     |
 | ------------ | ------------------------------ | ------------------------------------------------------------------ |
-| pre-commit   | format-staged                  | Prettier on the staged files only                                  |
+| pre-commit   | format-staged                  | oxfmt on the staged files only                                     |
 | pre-commit   | staged-environment             | Refuses a secret, environment, or machine-local path in the index  |
 | commit-msg   | commit-message                 | Conventional Commits for the message                               |
 | pre-push     | public-safety-range            | Public-safety scan of the pushed range                             |
@@ -23,10 +23,17 @@ Each row is one gate: a registry entry from `repo-config.yml`, with the surface 
 | pull-request | public-safety-tree             | Public-safety scan of the tracked tree                             |
 | pull-request | public-safety-tests            | Regression tests of the public-safety scanner                      |
 | pull-request | repo-config                    | `./rhino repo-config validate`                                     |
+| pull-request | js-toolchain                   | `scripts/check-js-toolchain.mjs`: pins, soak, oxlint exceptions    |
+| pull-request | js-toolchain-tests             | Regression tests of the JS toolchain check                         |
+| pull-request | js-typecheck                   | `tsc -p tsconfig.json`                                             |
+| pull-request | js-audit                       | `pnpm audit --audit-level=low`                                     |
+| pull-request | oxlint                         | `pnpm run lint`: oxlint, type-aware, denying warnings              |
+| pull-request | hermetic-clock                 | `scripts/check-hermetic-clock.mjs`: no zero-argument new Date()    |
+| pull-request | hermetic-clock-tests           | Regression tests of the clock check and the wkf oxlint rules       |
 | pull-request | internal-link                  | `./rhino md internal-link validate`                                |
 | pull-request | mermaid                        | `./rhino md mermaid validate`                                      |
 | pull-request | markdownlint                   | Markdown line length (markdownlint-cli2)                           |
-| pull-request | format-check                   | `prettier --check .`                                               |
+| pull-request | format-check                   | `oxfmt --check .`                                                  |
 | pull-request | python-format                  | `ruff format --check .` in edutech-be                              |
 | pull-request | british-spelling               | Forbidden non-British spellings                                    |
 | pull-request | hooks-health                   | Husky hooks are installed and executable                           |
@@ -46,6 +53,7 @@ Each row is one gate: a registry entry from `repo-config.yml`, with the surface 
 | pull-request | harness-adapters               | `./rhino harness adapters validate`                                |
 | pull-request | tracked-paths-tests            | Regression tests of the tracked-path guard                         |
 | pull-request | local-adapters-tests           | Adapter generation script and its hook bindings                    |
+| pull-request | format-staged-tests            | Regression tests of the staged formatter                           |
 | pull-request | pi-agent-policy-tests          | The Pi protected-path extension                                    |
 | pull-request | remote-dispatch-refusal        | The remote-dispatch rule keeps each refusal                        |
 | pull-request | remote-dispatch-tests          | Regression tests of that check                                     |

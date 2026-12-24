@@ -4,9 +4,9 @@ import { defineConfig } from "vitest/config";
 // They share one database, so files run one at a time.
 export default defineConfig({
   test: {
-    include: ["tests/integration/**/*_tests.ts"],
     fileParallelism: false,
-    testTimeout: 60_000,
     hookTimeout: 60_000,
+    include: ["tests/integration/**/*_tests.ts"],
+    testTimeout: 60_000,
   },
 });

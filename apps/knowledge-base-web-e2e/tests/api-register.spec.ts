@@ -11,9 +11,7 @@ function freshEmail(): string {
 }
 
 // @scenario specs/apps/knowledge-base/be/behaviours/register.feature: Registering a new user returns 201 with the user
-test("registering a new user returns 201 with the user", async ({
-  request,
-}) => {
+test("registering a new user returns 201 with the user", async ({ request }) => {
   const local = randomUUID();
 
   const response = await request.post(REGISTER, {
@@ -21,9 +19,8 @@ test("registering a new user returns 201 with the user", async ({
   });
 
   expect(response.status()).toBe(201);
-  const body = await response.json();
-  expect(body.id).toEqual(expect.any(String));
-  expect(body.email).toBe(`ada.${local}@example.com`);
+  const body: unknown = await response.json();
+  expect(body).toMatchObject({ email: `ada.${local}@example.com`, id: expect.any(String) });
 });
 
 // @scenario specs/apps/knowledge-base/be/behaviours/register.feature: Registering a taken email returns 409
@@ -49,9 +46,7 @@ test("registering a taken email returns 409", async ({ request }) => {
 
 for (const password of ["abcdefg", "a".repeat(65), "PASSWORD"]) {
   // @scenario specs/apps/knowledge-base/be/behaviours/register.feature: Registering with a weak password returns 422
-  test(`registering with a weak password of ${password.length} characters returns 422`, async ({
-    request,
-  }) => {
+  test(`registering with a weak password of ${password.length} characters returns 422`, async ({ request }) => {
     const response = await request.post(REGISTER, {
       data: { email: freshEmail(), password },
     });
@@ -74,9 +69,7 @@ test("registering with a malformed email returns 422", async ({ request }) => {
 });
 
 // @scenario specs/apps/knowledge-base/be/behaviours/register.feature: Registering with a body that misses fields returns 422
-test("registering with a body that misses fields returns 422", async ({
-  request,
-}) => {
+test("registering with a body that misses fields returns 422", async ({ request }) => {
   const response = await request.post(REGISTER, {
     data: { email: freshEmail() },
   });
@@ -87,9 +80,7 @@ test("registering with a body that misses fields returns 422", async ({
 
 for (const password of ["Kd7pQ2mx", "Kd7pQ2mx".repeat(8)]) {
   // @scenario specs/apps/knowledge-base/be/behaviours/register.feature: A password of exactly 8 or 64 characters is accepted
-  test(`accepts a password of ${password.length} characters`, async ({
-    request,
-  }) => {
+  test(`accepts a password of ${password.length} characters`, async ({ request }) => {
     const response = await request.post(REGISTER, {
       data: { email: freshEmail(), password },
     });

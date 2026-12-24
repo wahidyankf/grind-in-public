@@ -1,4 +1,4 @@
-import { spawn, type ChildProcess } from "node:child_process";
+import { type ChildProcess, spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { createServer } from "node:net";
 import path from "node:path";
@@ -15,7 +15,7 @@ const appDir = fileURLToPath(new URL("../..", import.meta.url));
 const readyTimeoutMs = 60_000;
 
 // Asks the OS for an unused loopback port. The window between closing it and the server binding it is small.
-function freePort(): Promise<number> {
+async function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
     const probe = createServer();
     probe.once("error", reject);
@@ -32,23 +32,19 @@ function freePort(): Promise<number> {
   });
 }
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+async function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
 }
 
 // Waits for the health route, not just an open port, so tests start only when the app answers.
-async function waitUntilReady(
-  baseUrl: string,
-  child: ChildProcess,
-  output: () => string,
-): Promise<void> {
+async function waitUntilReady(baseUrl: string, child: Readonly<ChildProcess>, output: () => string): Promise<void> {
   const deadline = Date.now() + readyTimeoutMs;
   let lastError = "no response yet";
   while (Date.now() < deadline) {
     if (child.exitCode !== null) {
-      throw new Error(
-        `next start exited with code ${child.exitCode}: ${output()}`,
-      );
+      throw new Error(`next start exited with code ${child.exitCode}: ${output()}`);
     }
     try {
       const response = await fetch(new URL("/api/health", baseUrl));
@@ -63,17 +59,17 @@ async function waitUntilReady(
     }
     await sleep(250);
   }
-  throw new Error(
-    `next start was not ready within ${readyTimeoutMs} ms: ${lastError}`,
-  );
+  throw new Error(`next start was not ready within ${readyTimeoutMs} ms: ${lastError}`);
 }
 
-function stop(child: ChildProcess): Promise<void> {
+async function stop(child: Readonly<ChildProcess>): Promise<void> {
   if (child.exitCode !== null || child.signalCode !== null) {
-    return Promise.resolve();
+    return;
   }
   return new Promise((resolve) => {
-    const killTimer = setTimeout(() => child.kill("SIGKILL"), 5_000);
+    const killTimer = setTimeout(() => {
+      child.kill("SIGKILL");
+    }, 5000);
     child.once("exit", () => {
       clearTimeout(killTimer);
       resolve();
@@ -82,25 +78,20 @@ function stop(child: ChildProcess): Promise<void> {
   });
 }
 
-export default async function setup(
-  project: TestProject,
-): Promise<() => Promise<void>> {
+export default async function setup(project: Readonly<TestProject>): Promise<() => Promise<void>> {
   const port = await freePort();
   const baseUrl = `http://127.0.0.1:${port}`;
-  const nextPackage = createRequire(import.meta.url).resolve(
-    "next/package.json",
-  );
+  const nextPackage = createRequire(import.meta.url).resolve("next/package.json");
   const nextBin = path.join(path.dirname(nextPackage), "dist/bin/next");
 
   let output = "";
-  const keepOutput = (chunk: Buffer) => {
-    output = (output + chunk.toString()).slice(-4_000);
+  const keepOutput = (chunk: Readonly<Buffer>): void => {
+    output = (output + chunk.toString()).slice(-4000);
   };
-  const child = spawn(
-    process.execPath,
-    [nextBin, "start", "--hostname", "127.0.0.1", "--port", String(port)],
-    { cwd: appDir, stdio: ["ignore", "pipe", "pipe"] },
-  );
+  const child = spawn(process.execPath, [nextBin, "start", "--hostname", "127.0.0.1", "--port", String(port)], {
+    cwd: appDir,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
   child.stdout.on("data", keepOutput);
   child.stderr.on("data", keepOutput);
 
@@ -112,5 +103,5 @@ export default async function setup(
   }
 
   project.provide("integrationBaseUrl", baseUrl);
-  return () => stop(child);
+  return async () => stop(child);
 }
