@@ -5,7 +5,10 @@ import path from "node:path";
 import { test } from "node:test";
 import { load } from "js-yaml";
 
-// What the workflows rely on but no pull request exercises, because it only runs on the scheduled surface.
+// What the workflows rely on. Only main-test.yml, the scheduled workflow, installs the browser and runs the end-to-end
+// suites: no pull request does, since its quick e2e jobs only typecheck and lint those packages. Each backend's
+// pull-request integration job starts its Postgres with `docker compose -f compose.<name>.yaml up -d --wait`, so a
+// healthcheck race there is one of timing; this test pins the form of the probe.
 
 const root = path.resolve(import.meta.dirname, "..");
 const workflows = path.join(root, ".github/workflows");
@@ -60,14 +63,50 @@ await test("every binary a workflow runs through pnpm exec resolves where the st
   }
 });
 
+/**
+ * @param {string} file
+ * @returns {[string, Record<string, unknown>][]} each service of a compose file, with its name
+ */
+function servicesUnder(file) {
+  const document = load(readFileSync(file, "utf8"));
+  assert.ok(isMapping(document), file);
+  assert.ok(isMapping(document.services), file);
+  return Object.entries(document.services).map(([name, service]) => {
+    assert.ok(isMapping(service), `${file}: service ${name}`);
+    return [name, service];
+  });
+}
+
+/**
+ * @param {Record<string, unknown>} service
+ * @returns {boolean} whether the compose service runs a Postgres image, with or without a registry prefix
+ */
+function isPostgresService(service) {
+  return typeof service.image === "string" && /^(?:[^/\s]+\/)*postgres(?::|@|$)/u.test(service.image);
+}
+
+// Compose services that hold no database, each as `<compose file>:<service>`. Empty today: a service that is neither
+// Postgres nor listed here fails, so a new service is examined before it can pass.
+/** @type {Set<string>} */
+const NON_DATABASE_SERVICES = new Set();
+
 await test("each local database reports healthy only once it accepts TCP connections", () => {
-  const files = readdirSync(root).filter((name) => /^compose\..+\.yaml$/u.test(name));
+  const files = readdirSync(root).filter((name) => /^compose\..+\.ya?ml$/u.test(name));
   assert.ok(files.length > 0, "no compose file was found");
+  let databases = 0;
   for (const name of files) {
-    for (const service of mappingsUnder(path.join(root, name), "services")) {
+    for (const [serviceName, service] of servicesUnder(path.join(root, name))) {
+      const where = `${name}: service ${serviceName}`;
+      if (!isPostgresService(service)) {
+        const allowed = NON_DATABASE_SERVICES.has(`${name}:${serviceName}`);
+        assert.ok(allowed, `${where} is neither Postgres nor non-database`);
+        continue;
+      }
+      databases += 1;
       const check = isMapping(service.healthcheck) ? service.healthcheck.test : undefined;
       // On its first start the image runs a temporary server on the Unix socket alone, which a socket probe accepts.
-      assert.match(Array.isArray(check) ? check.join(" ") : "", /\bpg_isready -h 127\.0\.0\.1 /u, name);
+      assert.match(Array.isArray(check) ? check.join(" ") : "", /\bpg_isready -h 127\.0\.0\.1 /u, where);
     }
   }
+  assert.ok(databases > 0, "no Postgres service was found in the compose files");
 });

@@ -11,8 +11,13 @@ const CUSTOM_SECRET = "c".repeat(32);
 const PASSWORD = "correct horse battery";
 // The compose database, unless DATABASE_URL names another. It spells the host as an address, unlike the backend's
 // default, so a case that expects it still shows that the server read the variable.
+// An empty DATABASE_URL counts as unset, so the server never gets an empty address.
+const DEFAULT_HOST_DATABASE_URL = "postgresql://knowledge_base_be:knowledge_base_be@127.0.0.1:5232/knowledge_base_be";
+const configuredDatabaseUrl = process.env.DATABASE_URL;
 const HOST_DATABASE_URL =
-  process.env.DATABASE_URL ?? "postgresql://knowledge_base_be:knowledge_base_be@127.0.0.1:5232/knowledge_base_be";
+  configuredDatabaseUrl === undefined || configuredDatabaseUrl === ""
+    ? DEFAULT_HOST_DATABASE_URL
+    : configuredDatabaseUrl;
 
 interface Server {
   child: ChildProcess;
