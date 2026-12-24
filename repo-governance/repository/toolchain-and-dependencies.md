@@ -18,8 +18,9 @@ when_to_use: >-
   records.
 - Pin each application dependency in `package.json` to one exact version, with no range operator, as the Dependency Bump
   Policy requires. A package used by more than one app uses the same version. Toolchain pins are exact.
-- Pick a release that passes the repository soak, has no known advisory, and is the latest LTS when an LTS exists. Check
-  with `pnpm view <package> time` and `pnpm audit`. Never run `pnpm audit --fix --force`.
+- Pick a release that passes the repository soak, or for a toolchain pin the seven-day floor above, has no known
+  advisory, and is the latest LTS when an LTS exists. Check with `pnpm view <package> time` and `pnpm audit`. Never run
+  `pnpm audit --fix --force`.
 - Keep one copy of each shared package at the root. After a change, run `pnpm why <package>` and look for stale copies
   under `apps/*/node_modules`. A second React copy causes "Invalid hook call".
 - oxlint is the only linter. The root `.oxlintrc.json` holds the strict profile, and each app lints with
