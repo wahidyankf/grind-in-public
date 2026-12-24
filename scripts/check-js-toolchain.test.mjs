@@ -1993,3 +1993,60 @@ await test("the checker reads a tracked tree whose path list exceeds one mebibyt
     rmSync(fixture, { force: true, recursive: true });
   }
 });
+
+await test("the checker retires formatter and linter configs at any depth", () => {
+  const fixture = mkdtempSync(path.join(os.tmpdir(), "toolchain-retired-"));
+  try {
+    const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
+    Object.assign(env, {
+      GIT_CEILING_DIRECTORIES: path.dirname(fixture),
+      GIT_CONFIG_GLOBAL: os.devNull,
+      GIT_CONFIG_SYSTEM: os.devNull,
+    });
+    const files = [
+      "package.json",
+      "pnpm-lock.yaml",
+      "pnpm-workspace.yaml",
+      ".mise.toml",
+      "tsconfig.json",
+      "repo-config.yml",
+      ".oxlintrc.json",
+      "scripts/check-js-toolchain.mjs",
+    ];
+    for (const name of files) {
+      mkdirSync(path.dirname(path.join(fixture, name)), { recursive: true });
+      copyFileSync(path.join(root, name), path.join(fixture, name));
+    }
+    mkdirSync(path.join(fixture, "node_modules"));
+    symlinkSync(realpathSync(path.join(root, "node_modules/js-yaml")), path.join(fixture, "node_modules/js-yaml"));
+    execFileSync("git", ["init", "--quiet", fixture], { env });
+    execFileSync("git", ["add", "--", ...files], { cwd: fixture, env });
+    const check = () =>
+      spawnSync(process.execPath, ["scripts/check-js-toolchain.mjs"], { cwd: fixture, encoding: "utf8", env });
+    assert.equal(check().status, 0, "the clean fixture must pass before a retired config is added");
+    /** @type {[string, string][]} */
+    const cases = [
+      ["a root Prettier ignore file", ".prettierignore"],
+      ["a nested Prettier ignore file", "apps/knowledge-base-be/.prettierignore"],
+      ["a nested Biome config", "packages/demo/biome.json"],
+      ["a nested ESLint config", "apps/demo/eslint.config.mjs"],
+    ];
+    /** @type {string[]} */
+    const errors = [];
+    for (const [label, name] of cases) {
+      mkdirSync(path.dirname(path.join(fixture, name)), { recursive: true });
+      writeFileSync(path.join(fixture, name), "{}\n");
+      execFileSync("git", ["add", "--", name], { cwd: fixture, env });
+      const run = check();
+      if (run.status !== 1 || !/rule 9:/u.test(run.stderr) || !run.stderr.includes(name)) {
+        errors.push(`${label}: expected rule 9 to name ${name}, got ${run.status}: ${run.stderr}`);
+      }
+      execFileSync("git", ["rm", "--cached", "--quiet", "--", name], { cwd: fixture, env });
+      rmSync(path.join(fixture, name));
+    }
+    assert.deepEqual(errors, []);
+    assert.equal(check().status, 0, "the fixture must pass again once the retired configs are gone");
+  } finally {
+    rmSync(fixture, { force: true, recursive: true });
+  }
+});
