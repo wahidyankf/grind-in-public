@@ -3,6 +3,12 @@ import { API_ORIGIN, API_PORT, WEB_ORIGIN, WEB_PORT } from "./tests/support/port
 
 // The API gets its port from the e2e settings and its other settings from its own defaults, so the
 // token lifetime and secret the tests expect are the backend's defaults.
+// Playwright merges the process environment into each web server's, so an empty DATABASE_URL is removed here,
+// as if unset.
+if (process.env.DATABASE_URL === "") {
+  delete process.env.DATABASE_URL;
+}
+
 const apiEnv: Record<string, string> = {
   ...Object.fromEntries(
     Object.entries(process.env).filter((entry): entry is [string, string] => entry[1] !== undefined)

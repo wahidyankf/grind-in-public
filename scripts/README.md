@@ -21,6 +21,12 @@ validation.
 - [check-hooks.sh](check-hooks.sh): checks that Git runs the husky hooks and that each hook file is executable.
 - [tee-output.sh](tee-output.sh): runs one command, streams its output, and keeps the whole output in a log file. The
   integration gates run through it, so a failing pull-request job can show and upload its log.
+- [workflow-contract.test.mjs](workflow-contract.test.mjs): checks what the workflows rely on: that each binary run
+  through `pnpm exec` resolves, and that each compose service is a Postgres service, healthy only once it accepts TCP
+  connections, or listed as a non-database service. No pull request runs an end-to-end suite, since its quick e2e jobs
+  only typecheck and lint those packages. Only `main-test.yml` installs the browser and runs them. Each backend's
+  pull-request integration job starts its Postgres through its `db:up` target, which runs
+  `docker compose -f compose.<name>.yaml up -d --wait`.
 - [public-safety/](public-safety/README.md): the public-safety scanner, with its regression tests under
   `public-safety/tests/`.
 - [check-tracked-paths.sh](check-tracked-paths.sh): refuses a secret, environment, or machine-local path anywhere in the

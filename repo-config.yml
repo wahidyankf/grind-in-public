@@ -881,6 +881,7 @@ gates:
         args:
           - { literal: --test }
           - { literal: scripts/check-js-toolchain.test.mjs }
+          - { literal: scripts/workflow-contract.test.mjs }
       run-on:
         pull-request:
           reason: "C6: a check outside the local hooks' allowed lists runs at pull-request only."

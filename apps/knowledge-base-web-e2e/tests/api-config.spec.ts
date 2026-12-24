@@ -9,7 +9,15 @@ const BACKEND_ENTRY = path.resolve(__dirname, "../../knowledge-base-be/dist/main
 const DEVELOPMENT_SECRET = "development-only-secret-do-not-use-in-production";
 const CUSTOM_SECRET = "c".repeat(32);
 const PASSWORD = "correct horse battery";
-const HOST_DATABASE_URL = process.env.DATABASE_URL;
+// The compose database, unless DATABASE_URL names another. It spells the host as an address, unlike the backend's
+// default, so a case that expects it still shows that the server read the variable.
+// An empty DATABASE_URL counts as unset, so the server never gets an empty address.
+const DEFAULT_HOST_DATABASE_URL = "postgresql://knowledge_base_be:knowledge_base_be@127.0.0.1:5232/knowledge_base_be";
+const configuredDatabaseUrl = process.env.DATABASE_URL;
+const HOST_DATABASE_URL =
+  configuredDatabaseUrl === undefined || configuredDatabaseUrl === ""
+    ? DEFAULT_HOST_DATABASE_URL
+    : configuredDatabaseUrl;
 
 interface Server {
   child: ChildProcess;
@@ -42,9 +50,6 @@ function startServer(env: Record<string, string>): Server {
 
 // The settings every case shares: the host database, plus what the case itself sets.
 function envWith(extra: Record<string, string>): Record<string, string> {
-  if (HOST_DATABASE_URL === undefined || HOST_DATABASE_URL === "") {
-    throw new Error("DATABASE_URL must be set to the e2e database");
-  }
   return { DATABASE_URL: HOST_DATABASE_URL, ...extra };
 }
 
@@ -227,7 +232,7 @@ test("reads the database address, port, secret and token lifetime from the envir
   );
   try {
     await waitUntilListening(server, port);
-    expect(server.output()).toContain(`"database":"${redacted(HOST_DATABASE_URL ?? "")}"`);
+    expect(server.output()).toContain(`"database":"${redacted(HOST_DATABASE_URL)}"`);
     const login = await registerAndLogIn(port);
 
     expect(login.expiresIn).toBe(60);

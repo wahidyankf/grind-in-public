@@ -51,8 +51,12 @@ jobs:
         working-directory: apps/edutech-be
         run: uv sync --locked
 
+      # pnpm links a binary only into the package that declares it, so this runs in each end-to-end package.
+      # One at a time, because each call takes the system package manager's lock.
       - name: Install the Chromium browser for the end-to-end suites
-        run: pnpm exec -- playwright install --with-deps chromium
+        run: >-
+          pnpm --filter "./apps/*-e2e" --fail-if-no-match --workspace-concurrency=1 exec playwright install --with-deps
+          chromium
 
       # Proves the pin resolves and verifies on a runner with an empty cache,
       # which is the state every adopter starts from. A failure here is a broken
