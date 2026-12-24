@@ -1972,7 +1972,6 @@ await test("the checker reads a tracked tree whose path list exceeds one mebibyt
     mkdirSync(templates);
     execFileSync("git", ["init", "--quiet", `--template=${templates}`, fixture], { env });
     assertFixture(fixture, env);
-    assertFixture(fixture, env);
     execFileSync("git", ["add", "--", ...files], { cwd: fixture, env });
     assertFixture(fixture, env);
     const blob = execFileSync("git", ["hash-object", "-w", "--stdin"], {
@@ -2030,7 +2029,6 @@ await test("the checker retires formatter and linter configs at any depth", () =
     const templates = path.join(fixture, "empty-templates");
     mkdirSync(templates);
     execFileSync("git", ["init", "--quiet", `--template=${templates}`, fixture], { env });
-    assertFixture(fixture, env);
     assertFixture(fixture, env);
     execFileSync("git", ["add", "--", ...files], { cwd: fixture, env });
     const check = () =>
