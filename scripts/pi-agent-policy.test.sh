@@ -127,6 +127,13 @@ await expect("block", "bash", { command: "cat .env" });
 await expect("block", "powershell", { command: "cat .env" });
 await expect("block", "custom_reader", { path: ".env" });
 await expect("block", "custom_reader", { file_path: "secrets/token" });
+// A malformed working directory refuses a call whatever the path: an absolute path ignores it, a relative one needs it.
+for (const workdir of [7, false, ["docs"], {}]) {
+  await expect("block", "custom_reader", { path: join(root, "docs/note.md"), workdir }, `absolute path, workdir ${JSON.stringify(workdir)}`);
+  await expect("block", "custom_reader", { file_path: "docs/note.md", workdir }, `relative path, workdir ${JSON.stringify(workdir)}`);
+}
+// A null working directory means the checkout root, as an absent one does.
+await expect("allow", "custom_reader", { path: join(root, "docs/note.md"), workdir: null });
 // This repository tracks no compute guard, so the extension judges paths only.
 await expect("allow", "bash", { command: "pnpm install --frozen-lockfile" });
 
