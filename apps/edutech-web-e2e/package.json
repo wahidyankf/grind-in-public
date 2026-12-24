@@ -8,8 +8,8 @@
     "lint": "oxlint -c ../../.oxlintrc.json --deny-warnings --type-aware ."
   },
   "devDependencies": {
-    "@playwright/test": "^1.64.0",
-    "@types/node": "^24.19.2",
-    "typescript": "^7.0.2"
+    "@playwright/test": "1.64.0",
+    "@types/node": "24.19.2",
+    "typescript": "7.0.2"
   }
 }
