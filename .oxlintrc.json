@@ -1366,6 +1366,15 @@
         "typescript/prefer-readonly-parameter-types": "off"
       }
     },
+    // (b) the framework declares the props of its root layout, and Next.js constructs them; they cannot be readonly here.
+    {
+      "files": ["apps/edutech-web/app/layout.tsx"],
+      "rules": {
+        // (b) it bans a language feature the code legitimately uses.
+        // the layout props type comes from Next.js, so its properties are mutable by the framework's declaration. The layout only reads the children, and the framework's type is the one the page router passes.
+        "prefer-readonly-parameter-types": "off"
+      }
+    },
     // (b) the router's navigation returns a promise that the event handler does not need to await.
     {
       "files": ["apps/knowledge-base-web/src/routes/**/*.tsx"],
