@@ -1950,6 +1950,7 @@ await test("the checker reads a tracked tree whose path list exceeds one mebibyt
       GIT_CEILING_DIRECTORIES: path.dirname(fixture),
       GIT_CONFIG_GLOBAL: os.devNull,
       GIT_CONFIG_SYSTEM: os.devNull,
+      GIT_DIR: path.join(fixture, ".git"),
     });
     const files = [
       "package.json",
@@ -1967,8 +1968,13 @@ await test("the checker reads a tracked tree whose path list exceeds one mebibyt
     }
     mkdirSync(path.join(fixture, "node_modules"));
     symlinkSync(realpathSync(path.join(root, "node_modules/js-yaml")), path.join(fixture, "node_modules/js-yaml"));
-    execFileSync("git", ["init", "--quiet", fixture], { env });
+    const templates = path.join(fixture, "empty-templates");
+    mkdirSync(templates);
+    execFileSync("git", ["init", "--quiet", `--template=${templates}`, fixture], { env });
+    assertFixture(fixture, env);
+    assertFixture(fixture, env);
     execFileSync("git", ["add", "--", ...files], { cwd: fixture, env });
+    assertFixture(fixture, env);
     const blob = execFileSync("git", ["hash-object", "-w", "--stdin"], {
       cwd: fixture,
       encoding: "utf8",
@@ -1980,6 +1986,7 @@ await test("the checker reads a tracked tree whose path list exceeds one mebibyt
       (_, index) =>
         `100644 ${blob} 0\tfiller/${String(index).padStart(INDEX_DIGITS, "0")}-${"x".repeat(NAME_FILLER_LENGTH)}.txt\n`
     ).join("");
+    assertFixture(fixture, env);
     execFileSync("git", ["update-index", "--index-info"], { cwd: fixture, env, input: entries });
     const listed = execFileSync("git", ["ls-files", "-z"], { cwd: fixture, env, maxBuffer: ARCHIVE_BUFFER_BYTES });
     assert.ok(listed.length > ONE_MIB, "the fixture must list more than one mebibyte of paths");
@@ -2002,6 +2009,7 @@ await test("the checker retires formatter and linter configs at any depth", () =
       GIT_CEILING_DIRECTORIES: path.dirname(fixture),
       GIT_CONFIG_GLOBAL: os.devNull,
       GIT_CONFIG_SYSTEM: os.devNull,
+      GIT_DIR: path.join(fixture, ".git"),
     });
     const files = [
       "package.json",
@@ -2019,7 +2027,11 @@ await test("the checker retires formatter and linter configs at any depth", () =
     }
     mkdirSync(path.join(fixture, "node_modules"));
     symlinkSync(realpathSync(path.join(root, "node_modules/js-yaml")), path.join(fixture, "node_modules/js-yaml"));
-    execFileSync("git", ["init", "--quiet", fixture], { env });
+    const templates = path.join(fixture, "empty-templates");
+    mkdirSync(templates);
+    execFileSync("git", ["init", "--quiet", `--template=${templates}`, fixture], { env });
+    assertFixture(fixture, env);
+    assertFixture(fixture, env);
     execFileSync("git", ["add", "--", ...files], { cwd: fixture, env });
     const check = () =>
       spawnSync(process.execPath, ["scripts/check-js-toolchain.mjs"], { cwd: fixture, encoding: "utf8", env });
@@ -2036,11 +2048,13 @@ await test("the checker retires formatter and linter configs at any depth", () =
     for (const [label, name] of cases) {
       mkdirSync(path.dirname(path.join(fixture, name)), { recursive: true });
       writeFileSync(path.join(fixture, name), "{}\n");
+      assertFixture(fixture, env);
       execFileSync("git", ["add", "--", name], { cwd: fixture, env });
       const run = check();
       if (run.status !== 1 || !/rule 9:/u.test(run.stderr) || !run.stderr.includes(name)) {
         errors.push(`${label}: expected rule 9 to name ${name}, got ${run.status}: ${run.stderr}`);
       }
+      assertFixture(fixture, env);
       execFileSync("git", ["rm", "--cached", "--quiet", "--", name], { cwd: fixture, env });
       rmSync(path.join(fixture, name));
     }
