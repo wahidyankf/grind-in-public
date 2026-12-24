@@ -32,6 +32,10 @@ version that path allows. An update bot may open a bump, but a person classifies
   - Take: the most recent version that patches the vulnerabilities, or the security-recommended long-term-support
     release
 
+The owner's 2026-12-19 direction sets a seven-day floor and an advisory check, not the soak, for the toolchain pins:
+pnpm, oxlint, oxlint-tsgolint, oxfmt, mise, and typescript. A later bump of one of them is judged by that floor and the
+advisory check.
+
 A long-term-support line already carries the upstream's own soak and curation. Sixty days is the minimum window for a
 community to surface regressions and security issues; upstreams without such a line commonly ship patches about monthly,
 so the window takes in the next cycle's fixes.

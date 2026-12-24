@@ -37,6 +37,12 @@
     },
     "lint": {
       "executor": "nx:run-commands",
+      "inputs": [
+        "default",
+        "^default",
+        "{workspaceRoot}/.oxlintrc.json",
+        "{workspaceRoot}/scripts/oxlint-wkf-rules.mjs"
+      ],
       "options": {
         "command": "pnpm run lint",
         "cwd": "apps/knowledge-base-web"

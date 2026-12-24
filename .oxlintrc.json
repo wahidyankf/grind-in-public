@@ -87,7 +87,9 @@
     "func-style": "off",
     // Where a variable takes its initializer is a contested style choice; oxlint has no autofix for it.
     "init-declarations": "off",
+    // Offsets -1, 0 and 1 and array indexes are counts or positions, not magic numbers.
     "eslint/no-magic-numbers": ["error", { "ignore": [-1, 0, 1], "ignoreArrayIndexes": true }],
+    // Callbacks and typed function values take their return type from context, so only other functions state one.
     "typescript/explicit-function-return-type": [
       "error",
       { "allowExpressions": true, "allowTypedFunctionExpressions": true, "allowHigherOrderFunctions": true }

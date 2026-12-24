@@ -30,10 +30,10 @@ Violated when: `pnpm-lock.yaml` is missing, or another lockfile is tracked.
 
 Reason: 10080 minutes is seven days, the floor for every version a project installs. A younger version installs only
 under a recorded security waiver. The 60-day soak in the
-[Dependency Bump Stability Policy](../../../development/workflow/dependency-bump-policy.md) does not apply to the
-toolchain pins: pnpm, oxlint, oxlint-tsgolint, oxfmt, mise, and typescript. On 2026-12-19 the owner directed that those
-pins need only be at least seven days old and free of known CVEs. A later bump of one of them is judged by that floor
-plus an advisory check. Other dependencies keep the full soak.
+[Dependency Bump Policy](../../../development/workflow/dependency-bump-policy.md) does not apply to the toolchain pins:
+pnpm, oxlint, oxlint-tsgolint, oxfmt, mise, and typescript. On 2026-12-19 the owner directed that those pins need only
+be at least seven days old and free of known CVEs. A later bump of one of them is judged by that floor plus an advisory
+check. Other dependencies keep the full soak.
 
 Followed when: `pnpm-workspace.yaml` sets `minimumReleaseAge` to exactly `10080`, and each toolchain pin is at least
 seven days old and clear of known CVEs.

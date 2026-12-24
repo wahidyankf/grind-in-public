@@ -19,8 +19,7 @@ Keep changes small.
 - `scripts/` repository-local automation for the hooks and gates. See [scripts/README.md](scripts/README.md).
 - `.husky/` git hooks. Each one runs `./rhino gate run` for its own surface; see
   [Git hooks](repo-governance/repository/hooks-and-gates.md).
-- `repo-config.yml` holds the RHINO policy: the harness profiles, the staged-path and word-budget rules, the Markdown
-  link and Mermaid rules, the behaviour corpus, and the gate registry.
+- `repo-config.yml` holds the RHINO policy, including the word-budget rules and the gate registry.
 - `agents/`, `.agents/`, and `repo-governance/` hold the coding agents, their skills, and the rules they follow.
 - `exercises/` and `local-tmp/` are personal, untracked work areas. Do not edit or commit them.
 
@@ -37,7 +36,8 @@ Run from the repository root with `pnpm run <script>`:
 - `pnpm run check:spelling`, `pnpm run check:hooks`: British spelling and Git hook health.
 - `pnpm run validate:config`: validates `repo-config.yml`.
 - `pnpm run format` and `pnpm run format:check`: oxfmt.
-- `pnpm run lint`, `pnpm run typecheck`, `pnpm run build`: Nx tasks for each project.
+- `pnpm run lint`: repository-wide oxlint. Lint `edutech-be` (Python, ruff) with `pnpm exec nx lint edutech-be`.
+- `pnpm run typecheck`, `pnpm run build`: Nx tasks for each project.
 
 Nx is only a raw task runner; do not add Nx plugins.
 

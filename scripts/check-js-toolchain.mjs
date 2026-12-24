@@ -2803,7 +2803,7 @@ checkDockerfiles(files, nodeVersion);
 checkSources(files);
 checkOxlintConfig(files);
 checkTypeCheck(files);
-for (const name of files.filter((file) => FORMATTER_FILE.test(file))) {
+for (const name of files.filter((file) => FORMATTER_FILE.test(path.posix.basename(file)))) {
   fail("9", `${name} configures a formatter or linter the convention retires`);
 }
 
