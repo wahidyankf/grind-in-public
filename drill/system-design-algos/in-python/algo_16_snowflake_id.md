@@ -12,7 +12,7 @@ Code: [algo_16_snowflake_id.py](algo_16_snowflake_id.py). Tests:
 The bit layout, from the highest bit to the lowest:
 
 ```mermaid
-flowchart LR
+flowchart TD
   accTitle: Snowflake bit layout
   accDescr {
     Shows the 64-bit ID as four fields, from the highest bit to the lowest.

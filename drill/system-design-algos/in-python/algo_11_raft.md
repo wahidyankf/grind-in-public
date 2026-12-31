@@ -12,6 +12,7 @@ Each node is in one of three roles:
 
 ```mermaid
 stateDiagram-v2
+  direction TB
   accTitle: Raft node roles
   accDescr {
     Shows the three roles a node moves between: follower, candidate, and leader.

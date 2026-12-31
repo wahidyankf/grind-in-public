@@ -35,7 +35,7 @@ Append-only log:
 Work queue:
 
 ```mermaid
-flowchart LR
+flowchart TD
   accTitle: Work queue, first in first out
   accDescr {
     Items join at the back and leave from the front. Dequeue returns x first, then y, then z.
@@ -57,7 +57,7 @@ Append-only log:
 producer: append(record) at the end
 
 ```mermaid
-flowchart LR
+flowchart TD
   accTitle: Append-only log with two groups
   accDescr {
     Records stay in the log from offset 0 on.
