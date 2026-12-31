@@ -214,7 +214,7 @@
     },
     {
       // (c) it bans the platform the code runs on, scoped here to the Node tooling paths.
-      "files": ["scripts/**", ".opencode/plugins/**", ".pi/extensions/**"],
+      "files": ["scripts/**"],
       "rules": {
         // These paths are Node tooling, and Node tooling imports the Node standard library.
         "import/no-nodejs-modules": "off",
@@ -229,14 +229,6 @@
       "files": ["commitlint.config.mjs"],
       "rules": {
         // commitlint reads its configuration through the default export, the shape its loader requires.
-        "import/no-default-export": "off"
-      }
-    },
-    {
-      // (c) it bans the platform the code runs on; OpenCode and Pi load these plugins by their default export.
-      "files": [".opencode/plugins/**", ".pi/extensions/**"],
-      "rules": {
-        // The host loader reads each plugin through its default export.
         "import/no-default-export": "off"
       }
     },
@@ -1389,33 +1381,6 @@
         // (b) it bans a language feature the code legitimately uses.
         // vitest loads a global setup through its default export, the shape its loader requires.
         "import/no-default-export": "off"
-      }
-    },
-    // (c) the platform the code runs on includes the host console: the plugins report warnings through it.
-    {
-      "files": [".opencode/plugins/**"],
-      "rules": {
-        // (c) it bans the platform the code runs on, scoped here to the platform paths.
-        // the OpenCode host shows a plugin's console output as its warnings channel. The adapter generator reports its failure through that channel, once per failure.
-        "no-console": "off"
-      }
-    },
-    // (b) the generator runs in the background, so the plugin deliberately does not await it.
-    {
-      "files": [".opencode/plugins/generate-adapters.ts"],
-      "rules": {
-        // (b) it bans a language feature the code legitimately uses.
-        // a fire-and-forget background run is the design: void marks the promise as intentionally unawaited. Awaiting it would hold plugin setup for up to the generator's timeout.
-        "no-void": "off"
-      }
-    },
-    // (b) the promisify typing expects a callback that returns void, while execFile returns a child process handle.
-    {
-      "files": [".opencode/plugins/generate-adapters.ts"],
-      "rules": {
-        // (b) it bans a language feature the code legitimately uses.
-        // promisify takes a function whose callback form returns void; the child handle it discards is not a result. The promisified call reports only the output and the error, so the value the typing flags is never read.
-        "typescript/strict-void-return": "off"
       }
     },
     // (b) the test code receives framework fixtures and DOM and Node objects whose types the framework declares mutable.

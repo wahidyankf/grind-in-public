@@ -1,7 +1,7 @@
 packages:
   - apps/*
   - libs/*
-# Seven days in minutes, the floor for toolchain pins; see javascript-toolchain/001-package-manager-and-node.md rule 3.
+# Seven days in minutes, the floor for toolchain pins; see docs/reference/javascript-toolchain.md rule 3.
 minimumReleaseAge: 10080
 # Public hoisting copies @types/chai to the root beside its store copy, and tsc then reports duplicates.
 publicHoistPattern: []

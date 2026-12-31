@@ -12,13 +12,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": [
-    "scripts/**/*.mjs",
-    "scripts/**/*.cjs",
-    "scripts/**/*.js",
-    ".opencode/plugins/**/*.js",
-    ".opencode/plugins/**/*.ts",
-    ".pi/extensions/**/*.js",
-    "commitlint.config.mjs"
-  ]
+  "include": ["scripts/**/*.mjs", "scripts/**/*.cjs", "scripts/**/*.js", "commitlint.config.mjs"]
 }

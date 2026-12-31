@@ -26,7 +26,7 @@
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
     "lint": "pnpm --filter knowledge-base-web run generate && oxlint -c .oxlintrc.json --deny-warnings --type-aware .",
-    "prepare": "husky && bash scripts/generate-local-adapters.sh",
+    "prepare": "husky",
     "test": "pnpm run test:quick",
     "test:behaviour:coverage": "./rhino behaviour coverage validate",
     "test:e2e": "nx run-many -t test:e2e",
