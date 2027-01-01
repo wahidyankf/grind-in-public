@@ -19,6 +19,9 @@ validation.
 - [check-spelling.sh](check-spelling.sh): fails on forbidden non-British spellings in `apps`, `specs`, `scripts`, and
   `.husky`.
 - [check-hooks.sh](check-hooks.sh): checks that Git runs the husky hooks and that each hook file is executable.
+- [check-hermetic-clock.mjs](check-hermetic-clock.mjs): refuses `new Date()` with no argument in the unit-test scopes
+  that the `.oxlintrc.json` override of `wkf/no-clock-new-date` names. Its test is
+  [check-hermetic-clock.test.mjs](check-hermetic-clock.test.mjs).
 - [tee-output.sh](tee-output.sh): runs one command, streams its output, and keeps the whole output in a log file. The
   integration gates run through it, so a failing pull-request job can show and upload its log.
 - [workflow-contract.test.mjs](workflow-contract.test.mjs): checks what the workflows rely on: that each binary run
@@ -32,10 +35,6 @@ validation.
 - [check-tracked-paths.sh](check-tracked-paths.sh): refuses a secret, environment, or machine-local path anywhere in the
   Git index. The pre-commit hook and the pull request run it; [check-tracked-paths.test.sh](check-tracked-paths.test.sh)
   is its test.
-- [generate-local-adapters.sh](generate-local-adapters.sh): generates this machine's agent adapters without ever failing
-  its caller. [generate-local-adapters.test.sh](generate-local-adapters.test.sh) is its test.
-- [agent-secret-guard.mjs](agent-secret-guard.mjs): classifies a tool call against the agent path policy. The Pi
-  extension uses it; [pi-agent-policy.test.sh](pi-agent-policy.test.sh) is the test.
-- [check-remote-dispatch-refusal.sh](check-remote-dispatch-refusal.sh): checks that the remote-dispatch rule keeps each
-  target and refusal obligation. [check-remote-dispatch-refusal.test.sh](check-remote-dispatch-refusal.test.sh) is its
-  test.
+- [protected-paths.json](protected-paths.json): the protected path policy. Git must ignore each protected path, and a
+  search must not list one. [protected-paths-ignore.test.sh](protected-paths-ignore.test.sh) checks both, and needs
+  ripgrep.

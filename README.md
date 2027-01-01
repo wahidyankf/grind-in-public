@@ -58,8 +58,9 @@ message, and pre-push screens the pushed commits. The pull request runs every ot
 
 Node.js and pnpm versions are pinned with [mise](https://mise.jdx.dev) in `.mise.toml`. Install mise, then run
 `pnpm install` from the repository root. oxlint lints, and oxfmt formats. Every app pins exact dependency versions, and
-a package shared by two apps has the same version in both. Each version passes the repository soak or is covered by the
-waiver register in `pnpm-workspace.yaml`, and has no known advisory.
+a package shared by two apps has the same version in both. Each version passes the soak in the
+[Dependency Bump Policy](docs/reference/dependency-bump-policy.md) or is covered by the waiver register in
+`pnpm-workspace.yaml`, and has no known advisory.
 
 The `edutech-*` and `knowledge-base-*` apps live here and are standalone. Their behaviour is specified in Gherkin under
 [`specs/`](specs/README.md). Their local Postgres databases run from the root Compose files `compose.edutech.yaml` and
@@ -67,15 +68,9 @@ The `edutech-*` and `knowledge-base-*` apps live here and are standalone. Their 
 
 ## Coding Agents
 
-The repository carries agent definitions in [`agents/`](agents/README.md) and skills in
-[`.agents/skills/`](.agents/skills/README.md) for Claude Code, Codex, OpenCode, Command Code, Muse, and Pi.
-
-- `pnpm install` generates this machine's agent adapters; `./rhino harness adapters generate` does it by hand.
-- To use your own models, copy `repo-config.local.example.yml` to `repo-config.local.yml`.
-- To tell agents about your other projects or machines, copy `agent-context.local.example.yml` to
-  `agent-context.local.yml`, then check it with `./rhino context list`.
-
-Git ignores both local files.
+Coding agents read [AGENTS.md](AGENTS.md), which holds their instructions and safety rules. To tell agents about your
+other projects or machines, copy `agent-context.local.example.yml` to `agent-context.local.yml`, then check it with
+`./rhino context list`. Git ignores that local file.
 
 ## Specs
 

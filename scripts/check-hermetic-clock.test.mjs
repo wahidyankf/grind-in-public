@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { findClockReads, globToRegExp } from "./check-hermetic-clock.mjs";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { findClockReads, globToRegExp, hermeticScopesFrom, scopeFiles } from "./check-hermetic-clock.mjs";
 
 const DOLLAR = String.fromCodePoint(36);
 
@@ -53,4 +55,52 @@ await test("globs match nested test paths and not sibling directories", () => {
   assert.equal(re.test("apps/edutech-web/app/deep/x/a_tests.tsx"), true);
   assert.equal(re.test("apps/edutech-web/app/page.tsx"), false);
   assert.equal(re.test("apps/edutech-web/domain/a_tests.tsx"), false);
+});
+
+const ROOT_CONFIG = path.join(import.meta.dirname, "..", ".oxlintrc.json");
+const SIX_SCOPES = [
+  "apps/knowledge-base-be/src/**/*_tests.ts",
+  "apps/knowledge-base-be/tests/doubles/**/*.ts",
+  "apps/edutech-web/app/**/*_tests.ts",
+  "apps/edutech-web/app/**/*_tests.tsx",
+  "apps/edutech-web/domain/**/*_tests.ts",
+  "apps/edutech-web/tests/doubles/**/*.ts",
+];
+const CONFIG = `{
+  // Comments may hold "quotes" and // markers.
+  "overrides": [
+    {
+      "files": ["apps/x/**/*_tests.ts", "apps/y/*.ts"],
+      "rules": {
+        // The reason for this override.
+        "wkf/no-clock-new-date": "error"
+      }
+    }
+  ]
+}`;
+
+await test("the root oxlint config holds the six hermetic clock scopes", () => {
+  assert.deepEqual(hermeticScopesFrom(readFileSync(ROOT_CONFIG, "utf8")), SIX_SCOPES);
+});
+
+await test("the scopes are the files of the override that enables the clock rule, comments ignored", () => {
+  assert.deepEqual(hermeticScopesFrom(CONFIG), ["apps/x/**/*_tests.ts", "apps/y/*.ts"]);
+});
+
+await test("a config with no override that enables the clock rule is refused", () => {
+  assert.throws(() => hermeticScopesFrom(CONFIG.replace('"error"', '"off"')), /enables wkf\/no-clock-new-date/u);
+  assert.throws(() => hermeticScopesFrom('{"overrides": []}'), /enables wkf\/no-clock-new-date/u);
+});
+
+await test("a scope with glob syntax this check cannot read is refused", () => {
+  assert.throws(() => hermeticScopesFrom(CONFIG.replace("apps/y/*.ts", "apps/{y,z}/*.ts")), /unsupported scope/u);
+});
+
+await test("each scope selects only the tracked files it names", () => {
+  const files = ["apps/x/a_tests.ts", "apps/x/a.ts", "apps/y/b.ts"];
+  assert.deepEqual(scopeFiles(files, ["apps/x/**/*_tests.ts", "apps/y/*.ts"]), ["apps/x/a_tests.ts", "apps/y/b.ts"]);
+});
+
+await test("scopes that match no tracked file are refused", () => {
+  assert.throws(() => scopeFiles(["apps/z.ts"], ["apps/x/**/*_tests.ts"]), /match no file/u);
 });
