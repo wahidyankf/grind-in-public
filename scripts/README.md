@@ -19,6 +19,9 @@ validation.
 - [check-spelling.sh](check-spelling.sh): fails on forbidden non-British spellings in `apps`, `specs`, `scripts`, and
   `.husky`.
 - [check-hooks.sh](check-hooks.sh): checks that Git runs the husky hooks and that each hook file is executable.
+- [check-hermetic-clock.mjs](check-hermetic-clock.mjs): refuses `new Date()` with no argument in the unit-test scopes
+  that the `.oxlintrc.json` override of `wkf/no-clock-new-date` names. Its test is
+  [check-hermetic-clock.test.mjs](check-hermetic-clock.test.mjs).
 - [tee-output.sh](tee-output.sh): runs one command, streams its output, and keeps the whole output in a log file. The
   integration gates run through it, so a failing pull-request job can show and upload its log.
 - [workflow-contract.test.mjs](workflow-contract.test.mjs): checks what the workflows rely on: that each binary run
