@@ -17,8 +17,9 @@ when_to_use: >-
 - `pnpm-workspace.yaml` sets `minimumReleaseAge: 10080`, seven days in minutes, as the floor for every version the
   lockfile installs. The sixty-day soak in the [Dependency Bump Policy](dependency-bump-policy.md) still decides which
   version a bump may choose, except the toolchain pins, which take the seven-day floor that policy records.
-- Pin each application dependency in `package.json` to one exact version, with no range operator, as the Dependency Bump
-  Policy requires. A package used by more than one app uses the same version. Toolchain pins are exact.
+- Pin each application dependency in `package.json` and in each Python `pyproject.toml` to one exact version, with no
+  range operator, as the Dependency Bump Policy requires. A Python pin is written `==<version>`. A package used by more
+  than one app uses the same version. Toolchain pins are exact.
 - Pick a release that passes the repository soak, or for a toolchain pin the seven-day floor above, has no known
   advisory, and is the latest LTS when an LTS exists. Check with `pnpm view <package> time` and `pnpm audit`. Never run
   `pnpm audit --fix --force`.
